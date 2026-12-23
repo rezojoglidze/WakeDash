@@ -8,7 +8,7 @@ struct AlarmRow: View {
     let onTap: () -> Void
     let onToggle: (Bool) -> Void
 
-    @ScaledMetric(relativeTo: .largeTitle) private var timeSize = 36
+    @ScaledMetric(relativeTo: .largeTitle) private var timeSize = 44
 
     private var time: String { ClockTime.formatted(hour: alarm.hour, minute: alarm.minute) }
 

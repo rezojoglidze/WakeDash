@@ -9,8 +9,8 @@ public struct ChallengeView: View {
     private let onClose: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .largeTitle) private var problemSize = 50
-    @ScaledMetric(relativeTo: .largeTitle) private var answerSize = 34
+    @ScaledMetric(relativeTo: .largeTitle) private var problemSize = 58
+    @ScaledMetric(relativeTo: .largeTitle) private var answerSize = 38
 
     public init(model: ChallengeViewModel, onClose: @escaping () -> Void) {
         _model = State(initialValue: model)

@@ -7,8 +7,8 @@ public struct OnboardingView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .largeTitle) private var headlineSize = 40
-    @ScaledMetric(relativeTo: .largeTitle) private var demoSize = 48
+    @ScaledMetric(relativeTo: .largeTitle) private var headlineSize = 44
+    @ScaledMetric(relativeTo: .largeTitle) private var demoSize = 56
     @State private var hasAppeared = false
 
     public init(model: OnboardingViewModel) {

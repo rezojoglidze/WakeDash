@@ -9,6 +9,9 @@ public enum Palette {
     public static let success = Color("Success", bundle: .module)
     public static let danger = Color("Danger", bundle: .module)
 
+    /// The ground below the horizon of `SkyScene`.
+    public static let ink = Sky.ink
+
     /// The accent for the system's alarm alert. A fixed color, because iOS draws the alert in another
     /// process, where the app's asset catalog isn't available and the accent would turn blue.
     public static let alarmAlert = Color(red: 1, green: 0.478, blue: 0.278)
@@ -41,22 +44,21 @@ public enum Radius {
     public static let card: CGFloat = 26
 }
 
-/// SF Pro Expanded for moments and numerals: wide and forward-leaning, like the dash.
-/// Regular San Francisco for everything you read or operate.
+/// San Francisco at its natural width throughout. Size sets the hierarchy, not weight: large text stays light.
 public enum Typography {
-    public static let hero = Font.system(.title, weight: .bold).width(.expanded)
-    public static let title = Font.system(.title3, weight: .bold).width(.expanded)
-    public static let figure = Font.system(.title2, weight: .semibold).width(.expanded)
-    public static let example = Font.system(.body, weight: .semibold).width(.expanded)
+    public static let hero = Font.system(.title, weight: .semibold)
+    public static let title = Font.system(.title3, weight: .semibold)
+    public static let figure = Font.system(.title2, weight: .medium)
+    public static let example = Font.system(.body, weight: .medium)
 
     /// The large headline of the first launch. Pass a `@ScaledMetric` size.
     public static func display(_ size: CGFloat) -> Font {
-        .system(size: size, weight: .heavy).width(.expanded)
+        .system(size: size, weight: .semibold)
     }
 
     /// Clock times and equations. Pass a `@ScaledMetric` size.
     public static func numerals(_ size: CGFloat) -> Font {
-        .system(size: size, weight: .semibold).width(.expanded).monospacedDigit()
+        .system(size: size, weight: .regular).monospacedDigit()
     }
 }
 

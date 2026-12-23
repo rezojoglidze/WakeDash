@@ -52,7 +52,7 @@ public struct NumberPad: View {
     private func key(_ digit: Int) -> some View {
         Button { onDigit(digit) } label: {
             Text(digit, format: .number)
-                .font(.title.weight(.medium))
+                .font(.title.weight(.regular))
                 .foregroundStyle(.primary)
                 .frame(maxWidth: .infinity, minHeight: 58)
                 .skySurface()
