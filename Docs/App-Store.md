@@ -22,7 +22,9 @@ The texts are in `AppStore/metadata/en-US/`, one file per field (the layout fast
 - Category: Lifestyle (as in the build settings). Consider Health & Fitness as the secondary one.
 - Age rating: 4+. Price: free, no in-app purchases.
 - App Privacy: **Data Not Collected**. Matches `PrivacyInfo.xcprivacy`.
-- Export compliance: the app contains no encryption of its own and makes no network requests.
+- Export compliance: none. The app contains no encryption of its own and makes no network requests, which
+  `ITSAppUsesNonExemptEncryption = NO` in `Info.plist` declares, so App Store Connect doesn't ask for each build.
+  Revisit it if the app ever adds encryption.
 - Privacy policy URL (required): publish `Docs/Privacy-Policy.md`. Support URL (required): still to be chosen.
 
 ## Screenshots
