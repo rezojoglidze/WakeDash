@@ -1,0 +1,51 @@
+import Foundation
+import Observation
+import WakeDashCore
+
+@MainActor
+@Observable
+public final class SettingsViewModel {
+    let version: String
+
+    @ObservationIgnored private let engine: WakeEngine
+    @ObservationIgnored private let preferences: Preferences
+    @ObservationIgnored private let router: AppRouter
+
+    public init(engine: WakeEngine, preferences: Preferences, router: AppRouter, version: String) {
+        self.engine = engine
+        self.preferences = preferences
+        self.router = router
+        self.version = version
+    }
+
+    var appearance: AppearanceMode {
+        get { preferences.appearance }
+        set { preferences.appearance = newValue }
+    }
+
+    var sleepGoal: Double {
+        get { preferences.sleepGoalHours }
+        set { preferences.sleepGoalHours = newValue }
+    }
+
+    var bedtimeReminders: Bool {
+        get { preferences.bedtimeReminders }
+        set { preferences.bedtimeReminders = newValue }
+    }
+
+    var permission: AlarmPermission { engine.permission }
+    var remindersAreBlocked: Bool { bedtimeReminders && engine.notificationPermission == .denied }
+
+    func sleepGoalChanged() async { await engine.refreshReminders() }
+
+    func bedtimeRemindersChanged() async {
+        if bedtimeReminders {
+            await engine.requestNotificationAuthorization()
+        } else {
+            await engine.refreshReminders()
+        }
+    }
+
+    func requestAlarmPermission() async { await engine.requestAuthorization() }
+    func practice() { router.presentPreview(.practice) }
+}

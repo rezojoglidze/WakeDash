@@ -1,0 +1,59 @@
+import Foundation
+import Observation
+
+/// The user's light/dark preference. `system` follows the device setting.
+public enum AppearanceMode: String, CaseIterable, Identifiable, Sendable {
+    case system
+    case light
+    case dark
+
+    public var id: String { rawValue }
+
+    public var title: LocalizedStringResource {
+        switch self {
+        case .system: "System"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
+}
+
+/// The single source of preferences. Every change is written through immediately.
+@MainActor
+@Observable
+public final class Preferences {
+    /// Persisted: renaming one resets that preference for existing users.
+    public enum Key {
+        public static let appearance = "appearance"
+        public static let sleepGoal = "sleepGoalHours"
+        public static let bedtimeReminders = "bedtimeReminders"
+        public static let hasOnboarded = "hasOnboarded"
+    }
+
+    public static let sleepGoalRange: ClosedRange<Double> = 5...10
+
+    @ObservationIgnored private let defaults: UserDefaults
+
+    public var appearance: AppearanceMode {
+        didSet { defaults.set(appearance.rawValue, forKey: Key.appearance) }
+    }
+    public var sleepGoalHours: Double {
+        didSet { defaults.set(sleepGoalHours, forKey: Key.sleepGoal) }
+    }
+    public var bedtimeReminders: Bool {
+        didSet { defaults.set(bedtimeReminders, forKey: Key.bedtimeReminders) }
+    }
+    public var hasOnboarded: Bool {
+        didSet { defaults.set(hasOnboarded, forKey: Key.hasOnboarded) }
+    }
+
+    public init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        appearance = defaults.string(forKey: Key.appearance).flatMap(AppearanceMode.init) ?? .system
+        let goal = defaults.object(forKey: Key.sleepGoal) == nil ? 8 : defaults.double(forKey: Key.sleepGoal)
+        sleepGoalHours = min(max(goal, Self.sleepGoalRange.lowerBound), Self.sleepGoalRange.upperBound)
+        bedtimeReminders = defaults.object(forKey: Key.bedtimeReminders) == nil
+            || defaults.bool(forKey: Key.bedtimeReminders)
+        hasOnboarded = defaults.bool(forKey: Key.hasOnboarded)
+    }
+}

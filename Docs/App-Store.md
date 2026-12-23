@@ -1,0 +1,53 @@
+# App Store
+
+The texts are in `AppStore/metadata/en-US/`, one file per field (the layout fastlane `deliver` reads).
+`Scripts/check-metadata.sh` checks every length limit and repeated keywords.
+
+## Search strategy
+
+| Field | Text | Why |
+|---|---|---|
+| Name | WakeDash: Math Alarm Clock | Brand first, then the category term and what sets the app apart |
+| Subtitle | No snooze for heavy sleepers | The audience and the promise, in the words people search for |
+| Keywords | see `keywords.txt` | Only words that aren't in the name or subtitle; single words, because Apple combines them |
+
+- Don't add competitors' names (guideline 2.3.7) or "loud": iOS decides the volume.
+- These choices follow how comparable apps describe themselves, not measured search volume. Check them with
+  an ASO tool or Apple Ads search popularity before launch, then change one field per release.
+- A web search in December 2026 found no app called WakeDash. That isn't a trademark search: do one, and
+  reserve the name in App Store Connect, before spending on the brand.
+
+## Settings
+
+- Category: Lifestyle (as in the build settings). Consider Health & Fitness as the secondary one.
+- Age rating: 4+. Price: free, no in-app purchases.
+- App Privacy: **Data Not Collected**. Matches `PrivacyInfo.xcprivacy`.
+- Export compliance: the app contains no encryption of its own and makes no network requests.
+- Privacy policy URL (required): publish `Docs/Privacy-Policy.md`. Support URL (required): still to be chosen.
+
+## Screenshots
+
+Capture on a 6.9-inch simulator with `Scripts/screenshots.sh`, in this order. The first three show in search.
+
+| # | Screen | Caption |
+|---|---|---|
+| 1 | `challenge` | Don't snooze. Dash. |
+| 2 | `onboarding-solved` | Solve it. Raise the sun. |
+| 3 | `alarms-light` | Know exactly when you'll wake |
+| 4 | `editor-light` | As easy or as tough as you like |
+| 5 | `insights-dark` | Keep your streak alive |
+
+## Review notes
+
+> WakeDash uses AlarmKit. Finish the welcome with "Wake me at …" and allow alarms, then set a one-time alarm
+> for the next minute. When it rings, tap "Solve to wake up" and answer the questions. Tapping Stop makes it
+> ring again after two minutes by design: that is what the app is for, and it is explained on first launch.
+> It stops by itself after 10 rings (20 with Tough love), and deleting or allowing alarms stays under the
+> user's control in Settings.
+
+## Before submitting
+
+- [ ] Register `com.joglika.wakedash` and create the app record. It is a new app to iOS: it can't update, or
+      read the data of, an app with another bundle identifier.
+- [ ] Complete `Docs/QA-Checklist.md` on a real iPhone.
+- [ ] Archive with a distribution profile and validate in Organizer.

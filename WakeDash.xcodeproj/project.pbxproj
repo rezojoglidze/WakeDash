@@ -1,0 +1,695 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000000000000000000200 /* WakeDashCore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000300 /* WakeDashCore */; };
+		A10000000000000000000201 /* WakeDashServices in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000301 /* WakeDashServices */; };
+		A10000000000000000000202 /* WakeDashDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000302 /* WakeDashDesignSystem */; };
+		A10000000000000000000203 /* AlarmsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000303 /* AlarmsFeature */; };
+		A10000000000000000000204 /* ChallengeFeature in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000304 /* ChallengeFeature */; };
+		A10000000000000000000205 /* InsightsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000305 /* InsightsFeature */; };
+		A10000000000000000000206 /* SettingsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000306 /* SettingsFeature */; };
+		A10000000000000000000207 /* OnboardingFeature in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000307 /* OnboardingFeature */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A10000000000000000000014 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000008;
+			remoteInfo = WakeDash;
+		};
+		A10000000000000000000050 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000008;
+			remoteInfo = WakeDash;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A10000000000000000000002 /* WakeDash.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WakeDash.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000003 /* WakeDashTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WakeDashTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000100 /* WakeDashCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = WakeDashCore; path = Packages/WakeDashCore; sourceTree = SOURCE_ROOT; };
+		A10000000000000000000101 /* WakeDashServices */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = WakeDashServices; path = Packages/WakeDashServices; sourceTree = SOURCE_ROOT; };
+		A10000000000000000000102 /* WakeDashDesignSystem */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = WakeDashDesignSystem; path = Packages/WakeDashDesignSystem; sourceTree = SOURCE_ROOT; };
+		A10000000000000000000103 /* AlarmsFeature */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = AlarmsFeature; path = Packages/AlarmsFeature; sourceTree = SOURCE_ROOT; };
+		A10000000000000000000104 /* ChallengeFeature */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = ChallengeFeature; path = Packages/ChallengeFeature; sourceTree = SOURCE_ROOT; };
+		A10000000000000000000105 /* InsightsFeature */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = InsightsFeature; path = Packages/InsightsFeature; sourceTree = SOURCE_ROOT; };
+		A10000000000000000000106 /* SettingsFeature */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = SettingsFeature; path = Packages/SettingsFeature; sourceTree = SOURCE_ROOT; };
+		A10000000000000000000107 /* OnboardingFeature */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = OnboardingFeature; path = Packages/OnboardingFeature; sourceTree = SOURCE_ROOT; };
+		A10000000000000000000051 /* WakeDashUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WakeDashUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A10000000000000000000040 /* Exceptions */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A10000000000000000000008 /* WakeDash */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A10000000000000000000005 /* WakeDashApp */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A10000000000000000000040 /* Exceptions */,
+			);
+			path = WakeDashApp;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000006 /* WakeDashTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WakeDashTests;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000052 /* WakeDashUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WakeDashUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A10000000000000000000009 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000200 /* WakeDashCore in Frameworks */,
+				A10000000000000000000201 /* WakeDashServices in Frameworks */,
+				A10000000000000000000202 /* WakeDashDesignSystem in Frameworks */,
+				A10000000000000000000203 /* AlarmsFeature in Frameworks */,
+				A10000000000000000000204 /* ChallengeFeature in Frameworks */,
+				A10000000000000000000205 /* InsightsFeature in Frameworks */,
+				A10000000000000000000206 /* SettingsFeature in Frameworks */,
+				A10000000000000000000207 /* OnboardingFeature in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000000C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000056 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A10000000000000000000010 = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000005 /* WakeDashApp */,
+				A10000000000000000000006 /* WakeDashTests */,
+				A10000000000000000000052 /* WakeDashUITests */,
+				A10000000000000000000041 /* Packages */,
+				A10000000000000000000012 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A10000000000000000000012 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000002 /* WakeDash.app */,
+				A10000000000000000000003 /* WakeDashTests.xctest */,
+				A10000000000000000000051 /* WakeDashUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000041 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000100 /* WakeDashCore */,
+				A10000000000000000000101 /* WakeDashServices */,
+				A10000000000000000000102 /* WakeDashDesignSystem */,
+				A10000000000000000000103 /* AlarmsFeature */,
+				A10000000000000000000104 /* ChallengeFeature */,
+				A10000000000000000000105 /* InsightsFeature */,
+				A10000000000000000000106 /* SettingsFeature */,
+				A10000000000000000000107 /* OnboardingFeature */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A10000000000000000000008 /* WakeDash */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000020 /* Build configuration list for PBXNativeTarget "WakeDash" */;
+			buildPhases = (
+				A1000000000000000000000A /* Sources */,
+				A10000000000000000000009 /* Frameworks */,
+				A1000000000000000000000B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000005 /* WakeDashApp */,
+			);
+			name = WakeDash;
+			packageProductDependencies = (
+				A10000000000000000000300 /* WakeDashCore */,
+				A10000000000000000000301 /* WakeDashServices */,
+				A10000000000000000000302 /* WakeDashDesignSystem */,
+				A10000000000000000000303 /* AlarmsFeature */,
+				A10000000000000000000304 /* ChallengeFeature */,
+				A10000000000000000000305 /* InsightsFeature */,
+				A10000000000000000000306 /* SettingsFeature */,
+				A10000000000000000000307 /* OnboardingFeature */,
+			);
+			productName = WakeDash;
+			productReference = A10000000000000000000002 /* WakeDash.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A1000000000000000000000D /* WakeDashTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000021 /* Build configuration list for PBXNativeTarget "WakeDashTests" */;
+			buildPhases = (
+				A1000000000000000000000E /* Sources */,
+				A1000000000000000000000C /* Frameworks */,
+				A1000000000000000000000F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10000000000000000000013 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000006 /* WakeDashTests */,
+			);
+			name = WakeDashTests;
+			productName = WakeDashTests;
+			productReference = A10000000000000000000003 /* WakeDashTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A10000000000000000000053 /* WakeDashUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000054 /* Build configuration list for PBXNativeTarget "WakeDashUITests" */;
+			buildPhases = (
+				A10000000000000000000055 /* Sources */,
+				A10000000000000000000056 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10000000000000000000057 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000052 /* WakeDashUITests */,
+			);
+			name = WakeDashUITests;
+			productName = WakeDashUITests;
+			productReference = A10000000000000000000051 /* WakeDashUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A10000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					A10000000000000000000008 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					A1000000000000000000000D = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = A10000000000000000000008;
+					};
+					A10000000000000000000053 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = A10000000000000000000008;
+					};
+				};
+			};
+			buildConfigurationList = A1000000000000000000001F /* Build configuration list for PBXProject "WakeDash" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A10000000000000000000010;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A10000000000000000000400 /* XCLocalSwiftPackageReference "Packages/WakeDashCore" */,
+				A10000000000000000000401 /* XCLocalSwiftPackageReference "Packages/WakeDashServices" */,
+				A10000000000000000000402 /* XCLocalSwiftPackageReference "Packages/WakeDashDesignSystem" */,
+				A10000000000000000000403 /* XCLocalSwiftPackageReference "Packages/AlarmsFeature" */,
+				A10000000000000000000404 /* XCLocalSwiftPackageReference "Packages/ChallengeFeature" */,
+				A10000000000000000000405 /* XCLocalSwiftPackageReference "Packages/InsightsFeature" */,
+				A10000000000000000000406 /* XCLocalSwiftPackageReference "Packages/SettingsFeature" */,
+				A10000000000000000000407 /* XCLocalSwiftPackageReference "Packages/OnboardingFeature" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A10000000000000000000012 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A10000000000000000000008 /* WakeDash */,
+				A1000000000000000000000D /* WakeDashTests */,
+				A10000000000000000000053 /* WakeDashUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A1000000000000000000000B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000000F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A1000000000000000000000A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000000E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000055 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A10000000000000000000013 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000008 /* WakeDash */;
+			targetProxy = A10000000000000000000014 /* PBXContainerItemProxy */;
+		};
+		A10000000000000000000057 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000008 /* WakeDash */;
+			targetProxy = A10000000000000000000050 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A10000000000000000000030 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A10000000000000000000031 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A10000000000000000000032 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YC9A76K73N;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WakeDashApp/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = WakeDash;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.joglika.wakedash;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A10000000000000000000033 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YC9A76K73N;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WakeDashApp/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = WakeDash;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.joglika.wakedash;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A10000000000000000000034 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.joglika.wakedash.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WakeDash.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/WakeDash";
+			};
+			name = Debug;
+		};
+		A10000000000000000000035 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.joglika.wakedash.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WakeDash.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/WakeDash";
+			};
+			name = Release;
+		};
+		A10000000000000000000058 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YC9A76K73N;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.joglika.wakedash.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = WakeDash;
+			};
+			name = Debug;
+		};
+		A10000000000000000000059 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YC9A76K73N;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.joglika.wakedash.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = WakeDash;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A1000000000000000000001F /* Build configuration list for PBXProject "WakeDash" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000030 /* Debug */,
+				A10000000000000000000031 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000020 /* Build configuration list for PBXNativeTarget "WakeDash" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000032 /* Debug */,
+				A10000000000000000000033 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000021 /* Build configuration list for PBXNativeTarget "WakeDashTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000034 /* Debug */,
+				A10000000000000000000035 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000054 /* Build configuration list for PBXNativeTarget "WakeDashUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000058 /* Debug */,
+				A10000000000000000000059 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A10000000000000000000400 /* XCLocalSwiftPackageReference "Packages/WakeDashCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/WakeDashCore;
+		};
+		A10000000000000000000401 /* XCLocalSwiftPackageReference "Packages/WakeDashServices" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/WakeDashServices;
+		};
+		A10000000000000000000402 /* XCLocalSwiftPackageReference "Packages/WakeDashDesignSystem" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/WakeDashDesignSystem;
+		};
+		A10000000000000000000403 /* XCLocalSwiftPackageReference "Packages/AlarmsFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/AlarmsFeature;
+		};
+		A10000000000000000000404 /* XCLocalSwiftPackageReference "Packages/ChallengeFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ChallengeFeature;
+		};
+		A10000000000000000000405 /* XCLocalSwiftPackageReference "Packages/InsightsFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/InsightsFeature;
+		};
+		A10000000000000000000406 /* XCLocalSwiftPackageReference "Packages/SettingsFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/SettingsFeature;
+		};
+		A10000000000000000000407 /* XCLocalSwiftPackageReference "Packages/OnboardingFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/OnboardingFeature;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A10000000000000000000300 /* WakeDashCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WakeDashCore;
+		};
+		A10000000000000000000301 /* WakeDashServices */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WakeDashServices;
+		};
+		A10000000000000000000302 /* WakeDashDesignSystem */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WakeDashDesignSystem;
+		};
+		A10000000000000000000303 /* AlarmsFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AlarmsFeature;
+		};
+		A10000000000000000000304 /* ChallengeFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ChallengeFeature;
+		};
+		A10000000000000000000305 /* InsightsFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = InsightsFeature;
+		};
+		A10000000000000000000306 /* SettingsFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SettingsFeature;
+		};
+		A10000000000000000000307 /* OnboardingFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = OnboardingFeature;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A10000000000000000000001 /* Project object */;
+}
