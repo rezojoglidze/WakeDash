@@ -84,11 +84,21 @@ public struct ChallengeRequest: Identifiable, Equatable, Sendable {
     }
 }
 
+/// A screen that opens from the sea.
+public enum AppPlace: String, Identifiable, Sendable {
+    case raft
+    case settings
+
+    public var id: String { rawValue }
+}
+
 /// App-wide navigation state.
 @MainActor
 @Observable
 public final class AppRouter {
     public var challenge: ChallengeRequest?
+    /// Features can't show each other, so they ask here.
+    public var place: AppPlace?
 
     public init() {}
 
