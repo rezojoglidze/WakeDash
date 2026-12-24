@@ -13,6 +13,8 @@ public final class TestEnvironment {
     public let router = AppRouter()
     /// Wednesday 2026-12-02 06:00 UTC.
     public var now = Date(timeIntervalSince1970: 1_796_191_200)
+    /// Change it to simulate travelling.
+    public var calendar = TestEnvironment.calendar
     public private(set) var engine: WakeEngine!
 
     public nonisolated static let calendar: Calendar = {
@@ -35,7 +37,7 @@ public final class TestEnvironment {
             preferences: preferences,
             router: router,
             now: { [unowned self] in now },
-            calendar: { Self.calendar }
+            calendar: { [unowned self] in calendar }
         )
     }
 

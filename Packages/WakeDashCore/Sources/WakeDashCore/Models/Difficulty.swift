@@ -1,6 +1,6 @@
 import Foundation
 
-/// How hard the wake-up math problems are. Cases are declared from easiest to hardest.
+/// How hard the wake-up mission is. Cases are declared from easiest to hardest.
 public enum Difficulty: String, Codable, CaseIterable, Identifiable, Comparable, Sendable {
     case easy
     case medium
@@ -18,7 +18,7 @@ public enum Difficulty: String, Codable, CaseIterable, Identifiable, Comparable,
 
     public var example: String {
         switch self {
-        case .easy: "4 + 5"
+        case .easy: "12 + 7"
         case .medium: "8 × 14"
         case .hard: "(13 × 7) + 46"
         }

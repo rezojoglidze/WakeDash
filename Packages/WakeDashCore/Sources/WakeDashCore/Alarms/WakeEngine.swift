@@ -5,16 +5,17 @@ import OSLog
 /// A failure the user needs to know about.
 public enum EngineIssue: Equatable, Sendable {
     case scheduling
+    case tooManyAlarms
     case saving
     case loading
 }
 
 /// The single source of alarm state: the stored alarms, what the system has scheduled for them,
-/// and the unsolved wake-up, if any.
+/// and the unfinished wake-up, if any.
 ///
 /// Every operation that touches the system runs one at a time, in the order requested. App Intents,
-/// the challenge screen and the alarm list all change the same alarms, and interleaving them at an `await`
-/// used to leave re-rings behind that nothing could cancel.
+/// the mission screen and the alarm list all change the same alarms, and interleaving them at an `await`
+/// would leave re-rings behind that nothing could cancel.
 @MainActor
 @Observable
 public final class WakeEngine {
@@ -25,6 +26,8 @@ public final class WakeEngine {
     public private(set) var notificationPermission: NotificationPermission = .notDetermined
     /// Enabled alarms the system refused or lost: they will not ring.
     public private(set) var unscheduled: Set<UUID> = []
+    /// Wake-up checks still to come or waiting for an answer, earliest first.
+    public private(set) var wakeChecks: [WakeCheck] = []
     public var issue: EngineIssue?
 
     @ObservationIgnored private let system: any AlarmSystem
@@ -38,9 +41,26 @@ public final class WakeEngine {
     @ObservationIgnored private let calendar: () -> Calendar
     @ObservationIgnored private let logger = Logger.wakedash("WakeEngine")
     @ObservationIgnored private var tail: Task<Void, Never>?
-    /// Ringing alarms already turned into a challenge. Two alarms ringing at once would otherwise take
+    /// Ringing alarms already turned into an episode. Two alarms ringing at once would otherwise take
     /// turns being "new" every time the system reported a change.
     @ObservationIgnored private var adopted: Set<UUID> = []
+    /// Whether `alarms` is really everything the user has. If not, alarms that seem unknown are left alone.
+    @ObservationIgnored private var knowsAllAlarms = false
+    @ObservationIgnored private let storageIsTemporary: Bool
+    @ObservationIgnored private var lastExtension = Date.distantPast
+    /// When to try again to schedule backups the system refused.
+    @ObservationIgnored private var backupRetries: [UUID: Date] = [:]
+    @ObservationIgnored private var plannedBackups: [UUID: [BackupRing]] = [:]
+
+    /// Re-rings kept scheduled ahead during an episode, so it goes on even if iOS doesn't report a dismissal.
+    static let reRingsAhead = 3
+    /// How long after an unanswered alarm opening the app still leads to its mission.
+    static let missedRingWindow: TimeInterval = 30 * 60
+    /// Every attempt makes the system report a change, which leads to a refresh. Without a pause, a lasting
+    /// refusal would keep the app busy for as long as it is open.
+    static let backupRetryInterval: TimeInterval = 10 * 60
+    /// How often working on a mission pushes the next ring back.
+    static let activityInterval: TimeInterval = 30
 
     public init(
         system: any AlarmSystem,
@@ -50,8 +70,9 @@ public final class WakeEngine {
         reminders: any ReminderScheduling,
         preferences: Preferences,
         router: AppRouter,
+        storageIsTemporary: Bool = false,
         now: @escaping () -> Date = { .now },
-        calendar: @escaping () -> Calendar = { .current }
+        calendar: @escaping () -> Calendar = { .autoupdatingCurrent }
     ) {
         self.system = system
         self.repository = repository
@@ -60,10 +81,12 @@ public final class WakeEngine {
         self.reminders = reminders
         self.preferences = preferences
         self.router = router
+        self.storageIsTemporary = storageIsTemporary
         self.now = now
         self.calendar = calendar
         permission = system.permission
         reload()
+        publishWakeChecks()
     }
 
     private func serialized(_ operation: @escaping @MainActor () async -> Void) async {
@@ -80,8 +103,10 @@ public final class WakeEngine {
         do {
             alarms = try repository.alarms()
             records = try history.records()
+            knowsAllAlarms = !storageIsTemporary
         } catch {
             logger.error("Could not load data: \(error.localizedDescription)")
+            knowsAllAlarms = false
             issue = .loading
         }
     }
@@ -94,14 +119,18 @@ public final class WakeEngine {
 
     @discardableResult
     public func requestAuthorization() async -> AlarmPermission {
+        await askForAlarms()
+        if permission == .authorized { await refresh() }
+        return permission
+    }
+
+    private func askForAlarms() async {
         do {
             permission = try await system.requestAuthorization()
         } catch {
             logger.error("Authorization failed: \(error.localizedDescription)")
             permission = system.permission
         }
-        if permission == .authorized { await refresh() }
-        return permission
     }
 
     public func requestNotificationAuthorization() async {
@@ -113,14 +142,8 @@ public final class WakeEngine {
 
     public func save(_ alarm: AlarmItem) async {
         guard persist(alarm) else { return }
-        // Prompts are shown outside the queue so an alarm firing meanwhile isn't held up behind them.
-        if system.permission == .notDetermined {
-            do {
-                _ = try await system.requestAuthorization()
-            } catch {
-                logger.error("Authorization failed: \(error.localizedDescription)")
-            }
-        }
+        // The prompt is shown outside the queue so an alarm firing meanwhile isn't held up behind it.
+        if system.permission == .notDetermined { await askForAlarms() }
         permission = system.permission
         await apply(alarm.id)
     }
@@ -132,7 +155,7 @@ public final class WakeEngine {
             await save(alarm)
         } else {
             guard persist(alarm) else { return }
-            await serialized { [self] in cancelStayAwakeCheck(for: id) }
+            await serialized { [self] in cancelWakeCheck(for: id) }
             await apply(id)
         }
     }
@@ -147,10 +170,9 @@ public final class WakeEngine {
         }
         reload()
         await serialized { [self] in
-            cancelSystemAlarm(id)
-            cancelStayAwakeCheck(for: id)
-            store.oneShotFireDates[id] = nil
-            unscheduled.remove(id)
+            withdraw(id)
+            cancelWakeCheck(for: id)
+            store.ledger[id] = nil
         }
         await refreshReminders()
     }
@@ -164,44 +186,123 @@ public final class WakeEngine {
             return false
         }
         // Recorded before any suspension, so a refresh that runs first knows this alarm is still due.
-        store.oneShotFireDates[alarm.id] = alarm.isEnabled && !alarm.isRepeating
-            ? alarm.nextFireDate(after: now(), calendar: calendar())
-            : nil
+        updateLedger(alarm.id) {
+            $0.answeredAt = now()
+            $0.dueDate = alarm.isEnabled && !alarm.isRepeating
+                ? alarm.nextFireDate(after: now(), calendar: calendar())
+                : nil
+        }
         reload()
         return true
+    }
+
+    private func updateLedger(_ id: UUID, _ change: (inout AlarmLedger) -> Void) {
+        var entry = store.ledger[id] ?? AlarmLedger()
+        change(&entry)
+        store.ledger[id] = entry
     }
 
     /// Makes the system match the stored alarm.
     private func apply(_ id: UUID) async {
         await serialized { [self] in
-            cancelSystemAlarm(id)
-            unscheduled.remove(id)
-            guard let alarm = alarm(id: id), alarm.isEnabled else { return }
+            guard let alarm = alarm(id: id), alarm.isEnabled else { return withdraw(id) }
             // Without permission the alarm list already explains what to do.
-            if await !schedule(alarm), permission == .authorized { issue = .scheduling }
+            if let failure = await schedule(alarm), permission == .authorized { issue = failure }
+            await updateBackups()
         }
         await refreshReminders()
     }
 
-    private func schedule(_ alarm: AlarmItem) async -> Bool {
+    /// Takes an alarm and its backups away from the system.
+    private func withdraw(_ id: UUID) {
+        cancelSystemAlarm(id)
+        store.ledger[id]?.backupIDs.forEach(cancelSystemAlarm)
+        if store.ledger[id] != nil {
+            updateLedger(id) {
+                $0.fingerprint = nil
+                $0.backupIDs = []
+                $0.backupFingerprint = nil
+            }
+        }
+        unscheduled.remove(id)
+    }
+
+    private static func fingerprint(of alarm: AlarmItem) -> String {
+        "\(alarm.hour):\(alarm.minute) \(alarm.weekdays.sorted()) \(WakeContext(alarm: alarm).json)"
+    }
+
+    /// Replaces the system's version of an alarm. Returns what went wrong, if anything.
+    private func schedule(_ alarm: AlarmItem) async -> EngineIssue? {
+        cancelSystemAlarm(alarm.id)
+        updateLedger(alarm.id) { $0.fingerprint = nil }
         do {
             try await system.schedule(
                 id: alarm.id,
                 context: WakeContext(alarm: alarm),
                 trigger: .time(hour: alarm.hour, minute: alarm.minute, weekdays: alarm.weekdays)
             )
+            updateLedger(alarm.id) {
+                $0.fingerprint = Self.fingerprint(of: alarm)
+                // It wasn't there for earlier rings, so none of them can have been ignored.
+                $0.answeredAt = $0.answeredAt ?? now()
+            }
             unscheduled.remove(alarm.id)
-            return true
+            return nil
         } catch {
             logger.error("Could not schedule alarm: \(error.localizedDescription)")
             unscheduled.insert(alarm.id)
-            return false
+            return error is AlarmLimitReached ? .tooManyAlarms : .scheduling
+        }
+    }
+
+    // MARK: - Backups
+
+    /// Brings the rings scheduled in advance up to date for every alarm. The alarms themselves come first:
+    /// a backup that can't be scheduled is only a smaller safety net.
+    private func updateBackups() async {
+        guard permission == .authorized else { return }
+        let active = alarms.filter { $0.isEnabled && !unscheduled.contains($0.id) }
+        let depth = BackupPlanner.depth(enabledAlarms: active.count)
+        for alarm in active {
+            let entry = store.ledger[alarm.id] ?? AlarmLedger()
+            let rings = BackupPlanner.rings(
+                for: alarm, depth: depth, answeredAt: entry.answeredAt, now: now(), calendar: calendar()
+            )
+            let context = WakeContext(alarm: alarm, kind: .backup)
+            let fingerprint = rings.map { "\($0.trigger)" }.joined(separator: "|") + context.json
+            guard fingerprint != entry.backupFingerprint else { continue }
+            let isRetry = entry.backupFingerprint == nil && rings == plannedBackups[alarm.id]
+            if isRetry, let retry = backupRetries[alarm.id], now() < retry { continue }
+            plannedBackups[alarm.id] = rings
+
+            let ids = rings.map { _ in UUID() }
+            // Saved first: if the process dies mid-call, everything can still be found and cancelled.
+            updateLedger(alarm.id) {
+                $0.backupIDs = entry.backupIDs + ids
+                $0.backupFingerprint = nil
+            }
+            entry.backupIDs.forEach(cancelSystemAlarm)
+            var isComplete = true
+            for (id, ring) in zip(ids, rings) {
+                do {
+                    try await system.schedule(id: id, context: context, trigger: ring.trigger)
+                } catch {
+                    logger.error("Could not schedule backup \(ring.index): \(error.localizedDescription)")
+                    isComplete = false
+                    break
+                }
+            }
+            updateLedger(alarm.id) {
+                $0.backupIDs = ids
+                $0.backupFingerprint = isComplete ? fingerprint : nil
+            }
+            backupRetries[alarm.id] = isComplete ? nil : now().addingTimeInterval(Self.backupRetryInterval)
         }
     }
 
     // MARK: - Reconciliation
 
-    /// Called on launch and whenever the app becomes active.
+    /// Called on launch, whenever the app becomes active, and when the system reports a change.
     public func refresh() async {
         permission = system.permission
         await serialized { [self] in await reconcile() }
@@ -218,10 +319,13 @@ public final class WakeEngine {
 
     private func reconcile() async {
         reload()
+        noticeTimeZoneChange()
         discardExpiredSession()
         permission = system.permission
         guard permission == .authorized else {
             unscheduled = Set(alarms.filter(\.isEnabled).map(\.id))
+            // Nothing can ring now, so nothing can be missed.
+            for id in unscheduled where store.ledger[id] != nil { updateLedger(id) { $0.answeredAt = now() } }
             presentPendingChallenge()
             return
         }
@@ -236,15 +340,33 @@ public final class WakeEngine {
         }
         let byID = Dictionary(scheduled.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
+        // Before anything is rescheduled or switched off, because both hide that an alarm was due.
+        await adoptRingingAlarms(scheduled.filter(\.isAlerting))
+        let systemIDs = Set(scheduled.map(\.id))
+        await adoptMissedRings(systemIDs)
+
         for alarm in alarms {
+            let found = byID[alarm.id]
+            // Never touch an alarm that is ringing right now.
+            if found?.isAlerting == true {
+                unscheduled.remove(alarm.id)
+                continue
+            }
             if !alarm.isEnabled {
+                if found != nil || store.ledger[alarm.id]?.backupIDs.isEmpty == false { withdraw(alarm.id) }
                 unscheduled.remove(alarm.id)
-                if let found = byID[alarm.id], !found.isAlerting { cancelSystemAlarm(alarm.id) }
-            } else if byID[alarm.id] != nil {
-                unscheduled.remove(alarm.id)
+            } else if found != nil {
+                if store.ledger[alarm.id]?.fingerprint == Self.fingerprint(of: alarm) {
+                    unscheduled.remove(alarm.id)
+                    refreshDueDate(alarm)
+                } else {
+                    // Killed between saving and scheduling, or scheduled by an earlier version.
+                    _ = await schedule(alarm)
+                    refreshDueDate(alarm)
+                }
             } else if alarm.isRepeating {
                 _ = await schedule(alarm)
-            } else if let due = store.oneShotFireDates[alarm.id], due > now() {
+            } else if let due = store.ledger[alarm.id]?.dueDate, due > now() {
                 _ = await schedule(alarm)
             } else {
                 // A one-shot alarm disappears from the system once it has rung.
@@ -252,23 +374,57 @@ public final class WakeEngine {
             }
         }
 
-        let ids = Set(scheduled.map(\.id))
-        await adoptRingingAlarms(scheduled.filter(\.isAlerting))
-        store.stayAwakeChecks = store.stayAwakeChecks.filter { ids.contains($0.value.id) }
+        let gone = store.wakeChecks.filter { systemIDs.isDisjoint(with: $0.value.alarmIDs) }
+        for alarmID in gone.keys { cancelWakeCheck(for: alarmID) }
+        await updateBackups()
+        cancelUnknownAlarms(in: scheduled)
         presentPendingChallenge()
+    }
+
+    /// One-shot alarms follow the wall clock, so their due date moves with the time zone.
+    private func refreshDueDate(_ alarm: AlarmItem) {
+        guard !alarm.isRepeating else { return }
+        let due = alarm.nextFireDate(after: now(), calendar: calendar())
+        if store.ledger[alarm.id]?.dueDate != due { updateLedger(alarm.id) { $0.dueDate = due } }
+    }
+
+    /// After travelling, "the ring before now" may be a time that was skipped, not one that was ignored.
+    private func noticeTimeZoneChange() {
+        let current = calendar().timeZone.identifier
+        defer { if store.timeZoneID != current { store.timeZoneID = current } }
+        guard let previous = store.timeZoneID, previous != current else { return }
+        for alarm in alarms { updateLedger(alarm.id) { $0.answeredAt = now() } }
+    }
+
+    /// Alarms nothing refers to any more, for example because cancelling failed when theirs was deleted.
+    /// Ringing for an alarm the user can't see would be impossible to switch off.
+    private func cancelUnknownAlarms(in scheduled: [SystemAlarm]) {
+        guard knowsAllAlarms else { return }
+        var known = Set(alarms.map(\.id))
+        known.formUnion(store.ledger.values.flatMap(\.backupIDs))
+        known.formUnion(store.wakeChecks.values.flatMap(\.alarmIDs))
+        known.formUnion(store.session?.reRingIDs ?? [])
+        for alarm in scheduled where !known.contains(alarm.id) && !alarm.isAlerting {
+            cancelSystemAlarm(alarm.id)
+        }
     }
 
     private func disable(_ alarm: AlarmItem) {
         var disabled = alarm
         disabled.isEnabled = false
-        store.oneShotFireDates[alarm.id] = nil
-        unscheduled.remove(alarm.id)
         do {
             try repository.save(disabled)
         } catch {
             logger.error("Could not disable alarm: \(error.localizedDescription)")
             issue = .saving
         }
+        updateLedger(alarm.id) { $0.dueDate = nil }
+        store.ledger[alarm.id]?.backupIDs.forEach(cancelSystemAlarm)
+        updateLedger(alarm.id) {
+            $0.backupIDs = []
+            $0.backupFingerprint = nil
+        }
+        unscheduled.remove(alarm.id)
         reload()
     }
 
@@ -290,33 +446,58 @@ public final class WakeEngine {
     }
 
     private func context(forRinging id: UUID) -> WakeContext? {
-        if let session = store.session, session.reRingIDs.contains(id) {
-            return nil
-        }
-        if let check = store.stayAwakeChecks.values.first(where: { $0.id == id }) {
-            return check.context
-        }
-        return alarm(id: id).map { WakeContext(alarm: $0) }
+        if let session = store.session, session.reRingIDs.contains(id) { return nil }
+        if let check = store.wakeChecks.values.first(where: { $0.alarmIDs.contains(id) }) { return check.context }
+        if let alarm = alarm(id: id) { return WakeContext(alarm: alarm) }
+        guard let owner = store.ledger.first(where: { $0.value.backupIDs.contains(id) })?.key else { return nil }
+        return alarm(id: owner).map { WakeContext(alarm: $0, kind: .backup) }
     }
 
-    // MARK: - Dismissal and challenge
+    /// An alarm that was silenced without its Stop button leaves no trace except that nobody answered it.
+    private func adoptMissedRings(_ systemIDs: Set<UUID>) async {
+        guard store.session == nil else { return }
+        for check in store.wakeChecks.values where systemIDs.isDisjoint(with: check.alarmIDs) {
+            let age = now().timeIntervalSince(check.ringsAt)
+            guard age > 0, age < Self.missedRingWindow else { continue }
+            await registerDismissal(check.context, keeping: [])
+        }
+        for alarm in alarms where alarm.isEnabled {
+            guard let rang = alarm.previousFireDate(before: now(), calendar: calendar()),
+                  now().timeIntervalSince(rang) < Self.missedRingWindow,
+                  let entry = store.ledger[alarm.id],
+                  entry.fingerprint != nil,
+                  let answered = entry.answeredAt, answered < rang
+            else { continue }
+            await registerDismissal(WakeContext(alarm: alarm), keeping: [], startedAt: rang)
+        }
+    }
 
-    /// The user dismissed an alarm. Make sure it comes back unless the challenge is solved.
+    // MARK: - Dismissal and mission
+
+    /// The user dismissed an alarm. Make sure it comes back unless the mission is finished.
     public func handleDismissal(_ context: WakeContext) async {
         await serialized { [self] in
             reload()
             await registerDismissal(context, keeping: [])
             // A one-shot has had its ring. Recording that here doesn't depend on guessing from dates later.
-            if context.kind == .main, let alarm = alarm(id: context.alarmID), alarm.isEnabled, !alarm.isRepeating {
+            if context.kind == .main || context.kind == .backup,
+               let alarm = alarm(id: context.alarmID), alarm.isEnabled, !alarm.isRepeating {
                 disable(alarm)
             }
+            await updateBackups()
             presentPendingChallenge()
         }
     }
 
-    private func registerDismissal(_ context: WakeContext, keeping: Set<UUID>) async {
+    private func registerDismissal(_ context: WakeContext, keeping: Set<UUID>, startedAt: Date? = nil) async {
         let previous = store.session
-        let (session, outcome) = WakeStateMachine.dismiss(context, session: previous, now: now())
+        if previous == nil, context.kind == .backup, wasJustFinished(context.alarmID) { return }
+        if context.kind == .stayAwake { settleWakeCheck(for: context.alarmID, as: .alarmNeeded, keeping: keeping) }
+
+        var (session, outcome) = WakeStateMachine.dismiss(context, session: previous, now: now())
+        if previous == nil, let startedAt { session?.startedAt = startedAt }
+        if store.ledger[context.alarmID] != nil { updateLedger(context.alarmID) { $0.answeredAt = now() } }
+
         switch outcome {
         case .stale:
             previous?.reRingIDs.forEach(cancelSystemAlarm)
@@ -324,89 +505,134 @@ public final class WakeEngine {
         case .duplicate:
             // If the first attempt couldn't schedule the re-ring, this is the second chance.
             guard let session, session.reRingIDs.isEmpty, session.reRingCount <= session.context.maxReRings else { return }
-            await scheduleReRing(replacing: [])
+            await scheduleReRings(replacing: [])
         case .exhausted(let cancel):
             cancel.filter { !keeping.contains($0) }.forEach(cancelSystemAlarm)
             store.session = session
         case .scheduleReRing(_, let cancel):
             store.session = session
-            await scheduleReRing(replacing: cancel.filter { !keeping.contains($0) })
+            await scheduleReRings(replacing: cancel.filter { !keeping.contains($0) })
         }
     }
 
-    /// Schedules the next re-ring before cancelling the old ones, so a failure never leaves none.
-    private func scheduleReRing(replacing old: [UUID]) async {
+    /// A backup that was already ringing, or about to, when the mission was finished.
+    private func wasJustFinished(_ alarmID: UUID) -> Bool {
+        guard let finished = store.ledger[alarmID]?.finishedAt else { return false }
+        let age = now().timeIntervalSince(finished)
+        return age >= 0 && age < Self.missedRingWindow
+    }
+
+    /// Schedules the next re-rings before cancelling the old ones, so a failure never leaves none.
+    private func scheduleReRings(replacing old: [UUID]) async {
         guard var session = store.session else { return }
-        let id = UUID()
-        // Saved first: if the process dies mid-call, the alarm can still be found and cancelled.
-        session.reRingIDs = [id]
+        lastExtension = now()
+        let ids = (0..<Self.reRingsAhead).map { _ in UUID() }
+        // Saved first: if the process dies mid-call, the alarms can still be found and cancelled.
+        session.reRingIDs = old + ids
         store.session = session
         let context = session.context.with(kind: .reRing)
-        for attempt in 1...2 {
-            do {
-                try await system.schedule(
-                    id: id,
-                    context: context,
-                    trigger: .fixed(now().addingTimeInterval(context.reRingInterval))
-                )
-                old.forEach(cancelSystemAlarm)
-                return
-            } catch {
-                logger.error("Could not schedule re-ring (attempt \(attempt)): \(error.localizedDescription)")
+        var scheduled: [UUID] = []
+        for (index, id) in ids.enumerated() {
+            let trigger = AlarmTrigger.fixed(now().addingTimeInterval(context.reRingInterval * Double(index + 1)))
+            // Only the first one is essential; it gets a second try.
+            for attempt in 1...(index == 0 ? 2 : 1) {
+                do {
+                    try await system.schedule(id: id, context: context, trigger: trigger)
+                    scheduled.append(id)
+                    break
+                } catch {
+                    logger.error("Could not schedule re-ring \(index + 1), attempt \(attempt): \(error.localizedDescription)")
+                }
             }
+            if scheduled.isEmpty { break }
         }
-        session.reRingIDs = old
+        if scheduled.isEmpty {
+            session.reRingIDs = old
+            issue = .scheduling
+        } else {
+            old.forEach(cancelSystemAlarm)
+            session.reRingIDs = scheduled
+        }
         store.session = session
-        issue = .scheduling
     }
 
-    /// Pushes the pending re-ring back: called after each correct answer so progress buys time.
-    public func extendReRing() async {
+    /// Remembers how far the mission got and pushes the next ring back: progress buys time.
+    public func recordProgress(_ progress: MissionProgress, episode: UUID) async {
         await serialized { [self] in
-            guard let session = store.session else { return }
-            await scheduleReRing(replacing: session.reRingIDs)
+            guard var session = store.session, session.id == episode else { return }
+            let isStep = progress.solved > (session.progress?.solved ?? 0)
+            session.progress = progress
+            store.session = session
+            if isStep { await scheduleReRings(replacing: session.reRingIDs) }
         }
     }
 
-    /// The challenge was solved: stop all pestering and optionally schedule the stay-awake check.
+    /// The user is working on the mission. Without this, a slow but honest attempt would be interrupted
+    /// by the alarm it is trying to switch off.
+    public func noteActivity(episode: UUID) async {
+        guard now().timeIntervalSince(lastExtension) >= Self.activityInterval else { return }
+        lastExtension = now()
+        await serialized { [self] in
+            guard let session = store.session, session.id == episode, !session.reRingIDs.isEmpty else { return }
+            await scheduleReRings(replacing: session.reRingIDs)
+        }
+    }
+
+    /// The mission was finished: stop all pestering, record it and schedule the wake-up check.
     ///
     /// Does nothing if the pending session has moved on from what was solved, for example because a
     /// harder alarm was added to it while the last answer was being typed.
-    public func completeChallenge(episode: UUID?, solved: ChallengeConfig) async {
+    public func completeChallenge(episode: UUID, solved: ChallengeConfig, record: WakeRecord) async {
         await serialized { [self] in
             guard let finished = store.session,
                   finished.id == episode,
                   ChallengeConfig(context: finished.context) == solved
-            else {
-                presentPendingChallenge()
-                return
-            }
-            store.session = nil
-            // Whatever of ours is still sounding belongs to the wake-up that was just solved.
-            silenceRingingAlarms()
-            finished.reRingIDs.forEach(cancelSystemAlarm)
+            else { return presentPendingChallenge() }
+            await endEpisode(finished)
 
-            guard finished.context.kind == .main, finished.context.stayAwakeCheck else { return }
-            cancelStayAwakeCheck(for: finished.context.alarmID)
-            let check = StayAwakeCheck(id: UUID(), context: finished.context.stayAwakeVariant())
-            store.stayAwakeChecks[finished.context.alarmID] = check
-            do {
-                try await system.schedule(
-                    id: check.id,
-                    context: check.context,
-                    trigger: .fixed(now().addingTimeInterval(WakeContext.stayAwakeDelay))
-                )
-            } catch {
-                logger.error("Could not schedule stay-awake check: \(error.localizedDescription)")
-                store.stayAwakeChecks[finished.context.alarmID] = nil
-                issue = .scheduling
+            // A follow-up alarm belongs to a wake-up that was already counted.
+            guard finished.context.kind != .stayAwake else { return }
+            var record = record
+            record.rangAt = finished.startedAt
+            record.reRings = max(finished.reRingCount - 1, 0)
+            save(record)
+            if let minutes = finished.context.wakeCheckMinutes {
+                await scheduleWakeCheck(after: minutes, for: finished.context, record: record.id)
             }
         }
     }
 
-    public func record(_ record: WakeRecord) {
+    /// Ends the episode without the mission. Always possible, never counted as a wake-up.
+    public func stopInEmergency(episode: UUID, record: WakeRecord) async {
+        await serialized { [self] in
+            guard let session = store.session, session.id == episode else { return }
+            await endEpisode(session)
+            guard session.context.kind != .stayAwake else { return }
+            var record = record
+            record.rangAt = session.startedAt
+            record.reRings = max(session.reRingCount - 1, 0)
+            record.outcome = .emergency
+            save(record)
+        }
+    }
+
+    private func endEpisode(_ session: WakeSession) async {
+        store.session = nil
+        // Whatever of ours is still sounding belongs to the wake-up that just ended.
+        silenceRingingAlarms()
+        session.reRingIDs.forEach(cancelSystemAlarm)
+        if store.ledger[session.context.alarmID] != nil {
+            updateLedger(session.context.alarmID) {
+                $0.answeredAt = now()
+                $0.finishedAt = now()
+            }
+        }
+        await updateBackups()
+    }
+
+    private func save(_ record: WakeRecord) {
         do {
-            try history.add(record)
+            try history.save(record)
         } catch {
             logger.error("Could not record wake-up: \(error.localizedDescription)")
             issue = .saving
@@ -414,7 +640,7 @@ public final class WakeEngine {
         reload()
     }
 
-    /// Shows the wake-up challenge if there is an unsolved session.
+    /// Shows the mission if there is an unfinished session.
     public func presentPendingChallenge() {
         discardExpiredSession()
         if let session = store.session { router.presentWake(session) }
@@ -424,6 +650,82 @@ public final class WakeEngine {
         guard let session = store.session, session.isExpired(at: now()) else { return }
         session.reRingIDs.forEach(cancelSystemAlarm)
         store.session = nil
+    }
+
+    // MARK: - Wake-up check
+
+    /// iOS can't react to a notification nobody answers, so the alarm is scheduled right away and
+    /// confirming cancels it. Without notifications the alarm itself is the check.
+    private func scheduleWakeCheck(after minutes: Int, for context: WakeContext, record: UUID) async {
+        cancelWakeCheck(for: context.alarmID)
+        let asksAt = now().addingTimeInterval(TimeInterval(minutes * 60))
+        let canAsk = await reminders.permission() == .authorized
+        let check = WakeCheck(
+            alarmIDs: [UUID(), UUID()],
+            context: context.followUp(),
+            asksAt: asksAt,
+            ringsAt: canAsk ? asksAt.addingTimeInterval(WakeCheck.grace) : asksAt,
+            recordID: record
+        )
+        store.wakeChecks[context.alarmID] = check
+        do {
+            for (index, id) in check.alarmIDs.enumerated() {
+                let date = check.ringsAt.addingTimeInterval(check.context.reRingInterval * Double(index))
+                try await system.schedule(id: id, context: check.context, trigger: .fixed(date))
+            }
+        } catch {
+            logger.error("Could not schedule wake-up check: \(error.localizedDescription)")
+            check.alarmIDs.forEach(cancelSystemAlarm)
+            store.wakeChecks[context.alarmID] = nil
+            issue = .scheduling
+            return publishWakeChecks()
+        }
+        publishWakeChecks()
+        guard canAsk else { return }
+        do {
+            try await reminders.scheduleWakeCheck(for: context.alarmID, at: asksAt)
+        } catch {
+            // The alarm still rings, so the check isn't lost.
+            logger.error("Could not schedule wake-up notification: \(error.localizedDescription)")
+        }
+    }
+
+    /// The user says they are up. Ignored before the check asks, or it would be no check.
+    @discardableResult
+    public func confirmAwake(alarmID: UUID) async -> Bool {
+        var isConfirmed = false
+        await serialized { [self] in
+            guard let check = store.wakeChecks[alarmID], now() >= check.asksAt else { return }
+            settleWakeCheck(for: alarmID, as: .confirmed)
+            isConfirmed = true
+        }
+        return isConfirmed
+    }
+
+    private func settleWakeCheck(
+        for alarmID: UUID, as result: WakeCheckResult, keeping: Set<UUID> = []
+    ) {
+        guard let check = store.wakeChecks[alarmID] else { return }
+        check.alarmIDs.filter { !keeping.contains($0) }.forEach(cancelSystemAlarm)
+        store.wakeChecks[alarmID] = nil
+        reminders.cancelWakeCheck(for: alarmID)
+        publishWakeChecks()
+        if var record = records.first(where: { $0.id == check.recordID }) {
+            record.wakeCheck = result
+            save(record)
+        }
+    }
+
+    private func cancelWakeCheck(for alarmID: UUID) {
+        guard let check = store.wakeChecks[alarmID] else { return }
+        store.wakeChecks[alarmID] = nil
+        check.alarmIDs.forEach(cancelSystemAlarm)
+        reminders.cancelWakeCheck(for: alarmID)
+        publishWakeChecks()
+    }
+
+    private func publishWakeChecks() {
+        wakeChecks = store.wakeChecks.values.sorted { $0.asksAt < $1.asksAt }
     }
 
     // MARK: - Reminders
@@ -467,10 +769,5 @@ public final class WakeEngine {
         } catch {
             logger.error("Could not stop alarm: \(error.localizedDescription)")
         }
-    }
-
-    private func cancelStayAwakeCheck(for alarmID: UUID) {
-        guard let check = store.stayAwakeChecks.removeValue(forKey: alarmID) else { return }
-        cancelSystemAlarm(check.id)
     }
 }

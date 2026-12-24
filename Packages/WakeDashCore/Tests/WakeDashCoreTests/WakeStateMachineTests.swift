@@ -15,7 +15,7 @@ struct WakeStateMachineTests {
     ) -> WakeContext {
         WakeContext(
             alarmID: id, kind: kind, label: "Gym", problemCount: problems, difficulty: difficulty,
-            sound: .sunrise, toughLove: toughLove, stayAwakeCheck: stayAwake
+            sound: .sunrise, toughLove: toughLove, wakeCheckMinutes: stayAwake ? 7 : nil
         )
     }
 
@@ -110,7 +110,7 @@ struct WakeStateMachineTests {
         #expect(result.session?.context.problemCount == 4)
         #expect(result.session?.context.difficulty == .hard)
         #expect(result.session?.context.toughLove == true)
-        #expect(result.session?.context.stayAwakeCheck == true)
+        #expect(result.session?.context.wakeCheckMinutes == 7)
         #expect(result.session?.id == first.session?.id)
     }
 
@@ -119,7 +119,7 @@ struct WakeStateMachineTests {
         let main = context()
         let first = WakeStateMachine.dismiss(main, session: nil, now: now)
         let result = WakeStateMachine.dismiss(
-            context().stayAwakeVariant(), session: first.session, now: now.addingTimeInterval(60)
+            context().followUp(), session: first.session, now: now.addingTimeInterval(60)
         )
         #expect(result.session?.context.kind == .main)
         #expect(result.session?.context.problemCount == 3)
@@ -132,21 +132,51 @@ struct WakeStateMachineTests {
         #expect(WakeContext(json: "not json") == nil)
     }
 
+    /// Alarms scheduled by the first build are still in the system after an update.
     @Test
-    func stayAwakeVariantIsASingleQuestion() {
-        let variant = context(stayAwake: true).stayAwakeVariant()
+    func contextsFromTheFirstBuildStillWork() throws {
+        let id = UUID()
+        let json = #"{"alarmID":"\#(id)","kind":"main","label":"Gym","problemCount":3,"difficulty":"hard","sound":"pulse","toughLove":true,"stayAwakeCheck":true}"#
+        let context = try #require(WakeContext(json: json))
+        #expect(context.mission == .math)
+        #expect(context.wakeCheckMinutes == 7)
+        #expect(context.sound == .pulse)
+    }
+
+    @Test
+    func aBarcodeMissionWithoutACodeFallsBackToMath() {
+        #expect(WakeContext(alarm: AlarmItem(mission: .barcode)).mission == .math)
+        let context = WakeContext(alarm: AlarmItem(mission: .barcode, barcode: Barcode(payload: "123"), problemCount: 5))
+        #expect(context.mission == .barcode)
+        #expect(context.problemCount == 1)
+        #expect(context.followUp().mission == .math)
+    }
+
+    @Test
+    func aDifferentMissionDoesNotReplaceTheUnfinishedOne() {
+        let first = WakeStateMachine.dismiss(
+            WakeContext(alarm: AlarmItem(mission: .memory, problemCount: 5)), session: nil, now: now
+        )
+        let result = WakeStateMachine.dismiss(context(), session: first.session, now: now.addingTimeInterval(60))
+        #expect(result.session?.context.mission == .memory)
+        #expect(result.session?.context.problemCount == 5)
+    }
+
+    @Test
+    func theFollowUpIsASingleQuestion() {
+        let variant = context(stayAwake: true).followUp()
         #expect(variant.kind == .stayAwake)
         #expect(variant.problemCount == 1)
-        #expect(!variant.stayAwakeCheck)
+        #expect(variant.wakeCheckMinutes == nil)
     }
 }
 
 struct AlarmItemTests {
     @Test
-    func problemCountIsClampedToTwoThroughFour() {
-        #expect(AlarmItem(problemCount: 0).problemCount == 2)
+    func problemCountStaysBetweenOneAndTen() {
+        #expect(AlarmItem(problemCount: 0).problemCount == 1)
         #expect(AlarmItem(problemCount: 3).problemCount == 3)
-        #expect(AlarmItem(problemCount: 9).problemCount == 4)
+        #expect(AlarmItem(problemCount: 99).problemCount == 10)
     }
 
     @Test

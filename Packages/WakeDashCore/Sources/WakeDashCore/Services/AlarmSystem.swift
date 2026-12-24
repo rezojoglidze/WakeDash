@@ -7,10 +7,15 @@ public enum AlarmPermission: Equatable, Sendable {
     case authorized
 }
 
-public enum AlarmTrigger: Equatable, Sendable {
+public enum AlarmTrigger: Hashable, Sendable {
     /// A wall-clock time on the given calendar weekdays. Empty weekdays means once.
     case time(hour: Int, minute: Int, weekdays: [Int])
     case fixed(Date)
+}
+
+/// The system accepts no more alarms from this app.
+public struct AlarmLimitReached: Error {
+    public init() {}
 }
 
 /// An alarm the system currently knows about.
@@ -33,6 +38,6 @@ public protocol AlarmSystem: AnyObject {
     func schedule(id: UUID, context: WakeContext, trigger: AlarmTrigger) async throws
     func cancel(id: UUID) throws
     func stop(id: UUID) throws
-    /// Emits whenever the system's alarms change while the app runs.
-    func updates() -> AsyncStream<[SystemAlarm]>
+    /// Emits whenever the system's alarms, the permission or the clock change while the app runs.
+    func updates() -> AsyncStream<Void>
 }

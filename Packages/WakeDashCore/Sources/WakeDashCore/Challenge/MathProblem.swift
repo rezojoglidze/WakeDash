@@ -22,6 +22,9 @@ public struct MathProblem: Equatable, Sendable {
             .joined(separator: " ")
     }
 
+    /// Easy problems never contain or produce a number above this.
+    public static let easyLimit = 30
+
     /// Builds a random problem. Answers are always positive integers.
     /// Pass a seeded generator in tests for deterministic output.
     public static func make(
@@ -42,14 +45,14 @@ public struct MathProblem: Equatable, Sendable {
     private static func makeOnce(difficulty: Difficulty, using g: inout some RandomNumberGenerator) -> MathProblem {
         switch difficulty {
         case .easy:
-            // Single digits only: sums, or differences that are never 0.
+            // Sums and differences only, with every number between 0 and 30.
             if Bool.random(using: &g) {
-                let a = Int.random(in: 2...9, using: &g)
-                let b = Int.random(in: 2...9, using: &g)
+                let a = Int.random(in: 2...20, using: &g)
+                let b = Int.random(in: 2...min(15, easyLimit - a), using: &g)
                 return MathProblem(text: "\(a) + \(b)", answer: a + b)
             }
-            let a = Int.random(in: 4...9, using: &g)
-            let b = Int.random(in: 2..<a, using: &g)
+            let a = Int.random(in: 5...easyLimit, using: &g)
+            let b = Int.random(in: 2...min(15, a - 1), using: &g)
             return MathProblem(text: "\(a) − \(b)", answer: a - b)
 
         case .medium:

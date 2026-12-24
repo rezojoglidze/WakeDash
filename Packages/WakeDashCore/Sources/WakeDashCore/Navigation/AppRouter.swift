@@ -1,38 +1,68 @@
 import Foundation
 import Observation
 
-/// What the challenge screen should do when it finishes.
+/// What the ringing screen of a rehearsal shows.
+public struct RingPreview: Equatable, Sendable {
+    public var hour: Int
+    public var minute: Int
+    public var label: String
+    /// When it would ring again after being stopped.
+    public var reRingMinutes: Int
+
+    public init(hour: Int, minute: Int, label: String, reRingMinutes: Int) {
+        self.hour = hour
+        self.minute = minute
+        self.label = label
+        self.reRingMinutes = reRingMinutes
+    }
+}
+
 public enum ChallengeMode: Equatable, Sendable {
-    /// A real wake-up: records stats and cancels re-rings.
+    /// A real wake-up: recorded, and it cancels the re-rings.
     case wake
-    /// A practice run from the editor or settings: nothing is recorded.
-    case preview
+    /// The mission alone, silent. Nothing is recorded.
+    case practice
+    /// An alarm from ring to finish, with its sound. Nothing is scheduled or recorded.
+    case rehearsal(RingPreview)
 }
 
 public struct ChallengeConfig: Hashable, Sendable {
+    public var mission: Mission
+    public var barcode: Barcode?
     public var problemCount: Int
     public var difficulty: Difficulty
     public var sound: AlarmSound
-    public var isStayAwakeCheck: Bool
+    public var isWakeCheck: Bool
 
-    public init(problemCount: Int, difficulty: Difficulty, sound: AlarmSound, isStayAwakeCheck: Bool = false) {
+    public init(
+        mission: Mission = .math,
+        barcode: Barcode? = nil,
+        problemCount: Int,
+        difficulty: Difficulty,
+        sound: AlarmSound = .sunrise,
+        isWakeCheck: Bool = false
+    ) {
+        self.mission = mission
+        self.barcode = barcode
         self.problemCount = problemCount
         self.difficulty = difficulty
         self.sound = sound
-        self.isStayAwakeCheck = isStayAwakeCheck
+        self.isWakeCheck = isWakeCheck
     }
 
     public init(context: WakeContext) {
         self.init(
+            mission: context.mission,
+            barcode: context.barcode,
             problemCount: context.problemCount,
             difficulty: context.difficulty,
             sound: context.sound,
-            isStayAwakeCheck: context.kind == .stayAwake
+            isWakeCheck: context.kind == .stayAwake
         )
     }
 
-    public static func practice(_ difficulty: Difficulty) -> ChallengeConfig {
-        ChallengeConfig(problemCount: 3, difficulty: difficulty, sound: .sunrise)
+    public static func practice(_ mission: Mission = .math, _ difficulty: Difficulty) -> ChallengeConfig {
+        ChallengeConfig(mission: mission, problemCount: 3, difficulty: difficulty)
     }
 }
 
@@ -40,13 +70,13 @@ public struct ChallengeRequest: Identifiable, Equatable, Sendable {
     public let id = UUID()
     public let config: ChallengeConfig
     public let mode: ChallengeMode
-    /// The wake-up episode being solved; `nil` for practice runs.
-    public let episode: UUID?
+    /// The wake-up being solved; `nil` unless it is a real one.
+    public let session: WakeSession?
 
-    public init(config: ChallengeConfig, mode: ChallengeMode, episode: UUID? = nil) {
+    public init(config: ChallengeConfig, mode: ChallengeMode, session: WakeSession? = nil) {
         self.config = config
         self.mode = mode
-        self.episode = episode
+        self.session = session
     }
 }
 
@@ -58,19 +88,32 @@ public final class AppRouter {
 
     public init() {}
 
-    /// Shows the challenge for an unsolved session. A real wake-up always wins over a practice run,
+    /// Shows the mission of an unsolved session. A real wake-up always wins over a practice run,
     /// and a new episode replaces a finished one that is still on screen.
     public func presentWake(_ session: WakeSession) {
         let config = ChallengeConfig(context: session.context)
-        if let challenge, challenge.mode == .wake, challenge.episode == session.id, challenge.config == config {
+        if let challenge, challenge.mode == .wake, challenge.session?.id == session.id, challenge.config == config {
             return
         }
-        challenge = ChallengeRequest(config: config, mode: .wake, episode: session.id)
+        challenge = ChallengeRequest(config: config, mode: .wake, session: session)
     }
 
-    public func presentPreview(_ config: ChallengeConfig) {
+    public func practice(_ config: ChallengeConfig) {
         guard challenge == nil else { return }
-        challenge = ChallengeRequest(config: config, mode: .preview)
+        challenge = ChallengeRequest(config: config, mode: .practice)
+    }
+
+    /// Lets the user live through an alarm as it is set up right now.
+    public func rehearse(_ alarm: AlarmItem) {
+        guard challenge == nil else { return }
+        let context = WakeContext(alarm: alarm)
+        challenge = ChallengeRequest(
+            config: ChallengeConfig(context: context),
+            mode: .rehearsal(RingPreview(
+                hour: alarm.hour, minute: alarm.minute, label: alarm.label,
+                reRingMinutes: Int(context.reRingInterval / 60)
+            ))
+        )
     }
 
     public func close(_ id: UUID) {

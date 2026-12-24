@@ -1,14 +1,5 @@
 import Foundation
 
-public enum ChallengeLimits {
-    public static let minProblems = 2
-    public static let maxProblems = 4
-
-    public static func clamp(_ count: Int) -> Int {
-        min(max(count, minProblems), maxProblems)
-    }
-}
-
 /// A user-configured alarm, independent of how it is stored or rung.
 public struct AlarmItem: Identifiable, Equatable, Sendable {
     public var id: UUID
@@ -18,11 +9,15 @@ public struct AlarmItem: Identifiable, Equatable, Sendable {
     /// Calendar weekday numbers (1 = Sunday … 7 = Saturday). Empty means "ring once".
     public var weekdays: [Int]
     public var isEnabled: Bool
+    public var mission: Mission
+    /// Kept when another mission is chosen, so switching back doesn't mean scanning again.
+    public var barcode: Barcode?
+    /// Questions or memory rounds.
     public var problemCount: Int
     public var difficulty: Difficulty
     public var sound: AlarmSound
-    /// Ask one more quick question a few minutes after waking up.
-    public var stayAwakeCheck: Bool
+    /// Minutes after the mission until the wake-up check, or `nil` for none.
+    public var wakeCheckMinutes: Int?
     /// Re-rings every minute and never goes below medium difficulty.
     public var toughLove: Bool
 
@@ -33,10 +28,12 @@ public struct AlarmItem: Identifiable, Equatable, Sendable {
         label: String = "",
         weekdays: [Int] = [],
         isEnabled: Bool = true,
+        mission: Mission = .math,
+        barcode: Barcode? = nil,
         problemCount: Int = 3,
         difficulty: Difficulty = .medium,
         sound: AlarmSound = .sunrise,
-        stayAwakeCheck: Bool = true,
+        wakeCheckMinutes: Int? = ChallengeLimits.defaultWakeCheck,
         toughLove: Bool = false
     ) {
         self.id = id
@@ -45,10 +42,12 @@ public struct AlarmItem: Identifiable, Equatable, Sendable {
         self.label = label
         self.weekdays = weekdays
         self.isEnabled = isEnabled
+        self.mission = mission
+        self.barcode = barcode
         self.problemCount = ChallengeLimits.clamp(problemCount)
         self.difficulty = difficulty
         self.sound = sound
-        self.stayAwakeCheck = stayAwakeCheck
+        self.wakeCheckMinutes = wakeCheckMinutes
         self.toughLove = toughLove
     }
 
@@ -62,5 +61,10 @@ public struct AlarmItem: Identifiable, Equatable, Sendable {
     /// The next time this alarm would ring after `date`.
     public func nextFireDate(after date: Date, calendar: Calendar = .current) -> Date? {
         AlarmSchedule.nextFireDate(hour: hour, minute: minute, weekdays: weekdays, after: date, calendar: calendar)
+    }
+
+    /// The last time this alarm should have rung, up to and including `date`.
+    public func previousFireDate(before date: Date, calendar: Calendar = .current) -> Date? {
+        AlarmSchedule.previousFireDate(hour: hour, minute: minute, weekdays: weekdays, before: date, calendar: calendar)
     }
 }

@@ -20,6 +20,26 @@ public enum AlarmSchedule {
             }
             .min()
     }
+
+    public static func previousFireDate(
+        hour: Int,
+        minute: Int,
+        weekdays: [Int],
+        before date: Date,
+        calendar: Calendar = .current
+    ) -> Date? {
+        let days: [Int?] = weekdays.isEmpty ? [nil] : weekdays
+        return days
+            .compactMap { weekday -> Date? in
+                let components = DateComponents(hour: hour, minute: minute, second: 0, weekday: weekday)
+                // The search excludes its starting point, which counts here.
+                return calendar.nextDate(
+                    after: date.addingTimeInterval(1), matching: components,
+                    matchingPolicy: .nextTime, direction: .backward
+                )
+            }
+            .max()
+    }
 }
 
 /// Converts between an hour/minute pair and the `Date` that pickers and formatters need.
