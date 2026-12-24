@@ -9,11 +9,32 @@ public struct PrimaryButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
+            .multilineTextAlignment(.center)
             .foregroundStyle(Palette.onAccent)
+            .padding(.horizontal, Spacing.m)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(Palette.accent.opacity(isEnabled ? 1 : 0.4), in: .capsule)
             .contentShape(.capsule)
             .opacity(configuration.isPressed ? 0.88 : 1)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(Motion.press, value: configuration.isPressed)
+    }
+}
+
+/// An action that matters, next to the primary one.
+public struct SoftButtonStyle: ButtonStyle {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(Palette.accent)
+            .padding(.horizontal, Spacing.m)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(Palette.raised, in: .capsule)
+            .contentShape(.capsule)
+            .opacity(configuration.isPressed ? 0.8 : 1)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .animation(Motion.press, value: configuration.isPressed)
     }
@@ -26,14 +47,15 @@ public struct SecondaryButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.medium))
-            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(Palette.textSecondary)
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(.rect)
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
 
-/// A glass key that reacts under the finger. Used by the number pad and the answer choices.
+/// A key that reacts under the finger.
 public struct KeyButtonStyle: ButtonStyle {
     public init() {}
 
@@ -41,7 +63,7 @@ public struct KeyButtonStyle: ButtonStyle {
         configuration.label
             .contentShape(.rect(cornerRadius: Radius.control))
             .scaleEffect(configuration.isPressed ? 0.94 : 1)
-            .brightness(configuration.isPressed ? 0.12 : 0)
+            .opacity(configuration.isPressed ? 0.75 : 1)
             .animation(Motion.press, value: configuration.isPressed)
     }
 }
@@ -51,10 +73,10 @@ extension View {
         background(Palette.card, in: .rect(cornerRadius: cornerRadius))
     }
 
-    /// A translucent surface for controls that sit on the sky scene.
-    public func skySurface(cornerRadius: CGFloat = Radius.control) -> some View {
-        background(.white.opacity(0.10), in: .rect(cornerRadius: cornerRadius))
-            .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(.white.opacity(0.10)))
+    /// A surface for controls that sit on the ground of the sky scene.
+    public func keySurface(cornerRadius: CGFloat = Radius.control) -> some View {
+        background(Palette.card, in: .rect(cornerRadius: cornerRadius))
+            .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(Palette.text.opacity(0.07)))
     }
 }
 
@@ -73,10 +95,10 @@ public struct Chip: View {
             text
         }
         .font(.caption.weight(.medium))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.textSecondary)
         .padding(.horizontal, Spacing.xs)
         .padding(.vertical, Spacing.xxs)
-        .background(.secondary.opacity(0.12), in: .capsule)
+        .background(Palette.raised, in: .capsule)
     }
 }
 

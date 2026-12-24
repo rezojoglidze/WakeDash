@@ -28,7 +28,7 @@ public struct NumberPad: View {
             Button(action: onDelete) {
                 Image(systemName: "delete.left")
                     .font(.title2)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: 58)
             }
             .accessibilityLabel("Delete")
@@ -36,10 +36,10 @@ public struct NumberPad: View {
             Button(action: onSubmit) {
                 Image(systemName: "checkmark")
                     .font(.title2.weight(.bold))
-                    .foregroundStyle(canSubmit ? Palette.onAccent : .secondary)
+                    .foregroundStyle(canSubmit ? Palette.onAccent : Palette.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: 58)
                     .background(
-                        canSubmit ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(.white.opacity(0.05)),
+                        canSubmit ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(Palette.raised.opacity(0.6)),
                         in: .rect(cornerRadius: Radius.control)
                     )
             }
@@ -53,9 +53,9 @@ public struct NumberPad: View {
         Button { onDigit(digit) } label: {
             Text(digit, format: .number)
                 .font(.title.weight(.regular))
-                .foregroundStyle(.primary)
+                .foregroundStyle(Palette.text)
                 .frame(maxWidth: .infinity, minHeight: 58)
-                .skySurface()
+                .keySurface()
         }
     }
 }

@@ -1,32 +1,59 @@
 import SwiftUI
 
-/// Adaptive colors live in the asset catalog. The sky colors don't adapt: the scene is always night to dawn.
+/// Warm neutrals with terracotta and peach. Adaptive colors live in the asset catalog
+/// (`Scripts/generate_assets.py`).
 public enum Palette {
     public static let accent = Color.accentColor
     public static let onAccent = Color("OnAccent", bundle: .module)
     public static let canvas = Color("Canvas", bundle: .module)
     public static let card = Color("Card", bundle: .module)
+    /// Fills on top of a card: chips, tiles, unselected choices.
+    public static let raised = Color("Raised", bundle: .module)
+    public static let text = Color("TextPrimary", bundle: .module)
+    public static let textSecondary = Color("TextSecondary", bundle: .module)
     public static let success = Color("Success", bundle: .module)
     public static let danger = Color("Danger", bundle: .module)
 
-    /// The ground below the horizon of `SkyScene`.
-    public static let ink = Sky.ink
-
     /// The accent for the system's alarm alert. A fixed color, because iOS draws the alert in another
     /// process, where the app's asset catalog isn't available and the accent would turn blue.
-    public static let alarmAlert = Color(red: 1, green: 0.478, blue: 0.278)
+    public static let alarmAlert = Color(red: 0.94, green: 0.64, blue: 0.42)
 
-    /// The brand's fixed colors: ink, first light and the cream of the dash.
-    enum Sky {
-        static let ink = Color(red: 0.043, green: 0.067, blue: 0.133)
-        static let nightZenith = Color(red: 0.031, green: 0.047, blue: 0.094)
-        static let nightHorizon = Color(red: 0.106, green: 0.169, blue: 0.318)
-        static let dawnZenith = Color(red: 0.078, green: 0.137, blue: 0.298)
-        static let dawnMiddle = Color(red: 0.47, green: 0.22, blue: 0.35)
-        static let dawnHorizon = Color(red: 1, green: 0.50, blue: 0.26)
-        static let sunTop = Color(red: 1, green: 0.835, blue: 0.541)
-        static let sunBottom = Color(red: 1, green: 0.353, blue: 0.169)
-        static let dash = Color(red: 1, green: 0.953, blue: 0.878)
+    /// The sky of `SkyScene`: each color before (`from`) and at (`to`) sunrise.
+    struct Sky {
+        var zenith: (from: Color, to: Color)
+        var middle: (from: Color, to: Color)
+        var horizon: (from: Color, to: Color)
+        var ground: Color
+        var sunTop: Color
+        var sunBottom: Color
+        var dash: Color
+
+        static let dusk = Sky(
+            zenith: (hex(0x1C1519), hex(0x3D2A36)),
+            middle: (hex(0x33252A), hex(0x7E4B52)),
+            horizon: (hex(0x553A34), hex(0xE79C69)),
+            ground: hex(0x1A1412),
+            sunTop: hex(0xFFDDA6),
+            sunBottom: hex(0xEE9558),
+            dash: hex(0xFBE9D3)
+        )
+        static let morning = Sky(
+            zenith: (hex(0xFBEEDC), hex(0xFBE3C6)),
+            middle: (hex(0xFAE6CF), hex(0xF9D7B4)),
+            horizon: (hex(0xF8DABB), hex(0xF5BE8E)),
+            ground: hex(0xFBF4EA),
+            sunTop: hex(0xFFE2AE),
+            sunBottom: hex(0xEE9458),
+            dash: hex(0xB9592F)
+        )
+
+        private static func hex(_ value: UInt32) -> Color {
+            Color(
+                red: Double((value >> 16) & 0xFF) / 255,
+                green: Double((value >> 8) & 0xFF) / 255,
+                blue: Double(value & 0xFF) / 255
+            )
+        }
     }
 }
 

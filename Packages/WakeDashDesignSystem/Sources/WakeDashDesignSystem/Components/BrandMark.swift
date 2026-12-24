@@ -4,27 +4,35 @@ import SwiftUI
 ///
 /// The geometry is the same as in `Scripts/generate_icon.swift`, which draws the icon and the launch image.
 public struct BrandMark: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     public static let launchSize: CGFloat = 112
 
     let size: CGFloat
 
     public init(size: CGFloat) { self.size = size }
 
+    private var sun: [Color] {
+        colorScheme == .dark
+            ? [Palette.Sky.dusk.sunTop, Palette.Sky.dusk.sunBottom]
+            : [Color(red: 0.976, green: 0.780, blue: 0.545), Color(red: 0.914, green: 0.573, blue: 0.353)]
+    }
+
+    private var dash: Color {
+        colorScheme == .dark ? Palette.Sky.dusk.dash : Color(red: 0.357, green: 0.2, blue: 0.141)
+    }
+
     public var body: some View {
         ZStack(alignment: .topLeading) {
             HalfSun()
-                .fill(LinearGradient(colors: [Palette.Sky.sunTop, Palette.Sky.sunBottom], startPoint: .top, endPoint: .bottom))
+                .fill(LinearGradient(colors: sun, startPoint: .top, endPoint: .bottom))
                 .frame(width: size * 0.62, height: size * 0.31)
                 .offset(x: size * 0.32, y: size * 0.19)
-            dash(length: 1).offset(y: size * 0.56)
-            dash(length: 0.42).offset(y: size * 0.715)
+            Capsule().fill(dash).frame(width: size, height: size * 0.10).offset(y: size * 0.56)
+            Capsule().fill(dash).frame(width: size * 0.42, height: size * 0.10).offset(y: size * 0.715)
         }
         .frame(width: size, height: size, alignment: .topLeading)
         .accessibilityHidden(true)
-    }
-
-    private func dash(length: CGFloat) -> some View {
-        Capsule().fill(Palette.Sky.dash).frame(width: size * length, height: size * 0.10)
     }
 }
 
@@ -52,7 +60,7 @@ public struct LaunchReveal: View {
     public var body: some View {
         if !isDone {
             ZStack {
-                Palette.Sky.ink.opacity(leaves ? 0 : 1)
+                Palette.canvas.opacity(leaves ? 0 : 1)
                 BrandMark(size: BrandMark.launchSize)
                     .offset(x: leaves && !reduceMotion ? 140 : 0)
                     .opacity(leaves ? 0 : 1)
