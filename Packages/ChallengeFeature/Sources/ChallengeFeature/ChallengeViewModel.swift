@@ -41,6 +41,7 @@ public final class ChallengeViewModel {
     private(set) var secondsToGetUp: Double?
 
     @ObservationIgnored private let engine: WakeEngine
+    @ObservationIgnored private let preferences: Preferences
     @ObservationIgnored private let sound: any ChallengeSoundPlaying
     @ObservationIgnored private let scanner: any BarcodeScanning
     @ObservationIgnored private let now: () -> Date
@@ -53,6 +54,7 @@ public final class ChallengeViewModel {
     public init(
         request: ChallengeRequest,
         engine: WakeEngine,
+        preferences: Preferences,
         sound: any ChallengeSoundPlaying,
         scanner: any BarcodeScanning,
         makeGenerator: @escaping () -> any RandomNumberGenerator = { SystemRandomNumberGenerator() },
@@ -61,6 +63,7 @@ public final class ChallengeViewModel {
     ) {
         self.request = request
         self.engine = engine
+        self.preferences = preferences
         self.sound = sound
         self.scanner = scanner
         self.makeGenerator = makeGenerator
@@ -113,20 +116,25 @@ public final class ChallengeViewModel {
 
     var remaining: Int { max(total - solved, 0) }
 
-    /// How far the dash has run along the horizon.
+    /// How close Pebble has been pulled.
     var progress: Double {
         if stage == .finished { return 1 }
         return total > 0 ? min(Double(solved) / Double(total), 1) : 0
     }
 
-    /// How far the sun has risen. The last step is saved for the finish.
-    var sunrise: Double { stage == .finished ? 1 : 0.1 + 0.45 * progress }
-
     /// Math can always be done where the user is; walking, seeing colors or a camera can't be taken for granted.
     var offersAlternative: Bool { request.config.mission != .math && !usesAlternative }
 
-    var streak: Int { StreakCalculator.current(dates: engine.records.wakeUps.map(\.date), today: now()) }
-    var week: [WakeDay] { WakeDay.week(records: engine.records, now: now()) }
+    /// The otters holding on, including the one that has just joined.
+    var raftSize: Int { Raft.size(records: engine.records) }
+
+    /// Whether sums are typed instead of stacked.
+    var usesNumberKeys: Bool { preferences.usesNumberKeys }
+
+    func switchEntry() {
+        preferences.usesNumberKeys.toggle()
+        if case .math(let math) = mission { math.clear() }
+    }
 
     var nextCheck: Date? {
         guard isWake, let alarmID = request.session?.context.alarmID else { return nil }

@@ -12,7 +12,7 @@ struct ChallengeViewModelTests {
 
     private func makeModel(_ request: ChallengeRequest) -> ChallengeViewModel {
         ChallengeViewModel(
-            request: request, engine: env.engine, sound: sound, scanner: scanner,
+            request: request, engine: env.engine, preferences: env.preferences, sound: sound, scanner: scanner,
             makeGenerator: { SeededGenerator(seed: 5) },
             sleep: { _ in
                 await Task.yield()
@@ -73,7 +73,6 @@ struct ChallengeViewModelTests {
         }
         #expect(model.stage == .finished)
         #expect(model.mistakes == 0)
-        #expect(model.sunrise == 1)
         #expect(model.progress == 1)
     }
 
@@ -115,6 +114,66 @@ struct ChallengeViewModelTests {
         await model.submitAnswer()
         #expect(model.mistakes == 0)
         #expect(try !math(model).canSubmit)
+    }
+
+    // MARK: - Stones
+
+    @Test
+    func stonesAddUpToTheAnswer() async throws {
+        let model = practice(count: 2)
+        let math = try math(model)
+        var rest = math.problem.answer
+        for stone in MathMission.stones {
+            while rest >= stone {
+                math.add(stone: stone)
+                rest -= stone
+            }
+        }
+        #expect(math.answer == math.problem.answer)
+        #expect(math.pile == math.pile.sorted(by: >), "The heaviest stones lie at the bottom")
+        await model.submitAnswer()
+        #expect(model.solved == 1)
+        #expect(math.pile.isEmpty)
+    }
+
+    /// Whatever the generator asks, the pile must be able to say it.
+    @Test(arguments: Difficulty.allCases)
+    func everyAnswerFitsOnThePile(difficulty: Difficulty) {
+        var generator = SeededGenerator(seed: 11)
+        for _ in 0..<3_000 {
+            var rest = MathProblem.make(difficulty: difficulty, using: &generator).answer, count = 0
+            for stone in MathMission.stones {
+                count += rest / stone
+                rest %= stone
+            }
+            #expect(rest == 0)
+            #expect(count <= MathMission.maxStones)
+        }
+    }
+
+    @Test
+    func aStoneCanBeTakenBackAndKeysStartOver() throws {
+        let math = try math(practice())
+        math.add(stone: 10)
+        math.add(stone: 50)
+        math.add(stone: 1)
+        math.takeStone()
+        #expect(math.answer == 60)
+        math.add(stone: 7)
+        #expect(math.answer == 60, "There is no such stone")
+        math.tap(digit: 4)
+        #expect(math.answer == 4)
+        #expect(math.pile.isEmpty)
+    }
+
+    @Test
+    func theChoiceOfKeysIsRemembered() throws {
+        let model = practice()
+        try math(model).add(stone: 10)
+        model.switchEntry()
+        #expect(model.usesNumberKeys)
+        #expect(try math(model).answer == nil)
+        #expect(practice().usesNumberKeys, "Whoever needs keys needs them every morning")
     }
 
     // MARK: - Memory
@@ -274,7 +333,7 @@ struct ChallengeViewModelTests {
         #expect(!model.keepsScreenOn)
         #expect(env.engine.records.map(\.solveSeconds) == [42])
         #expect(model.secondsToGetUp == 42)
-        #expect(model.streak == 1)
+        #expect(model.raftSize == 2)
         #expect(env.system.scheduled.isEmpty)
     }
 
@@ -315,7 +374,7 @@ struct ChallengeViewModelTests {
         #expect(env.store.session == nil)
         #expect(env.system.ids(of: .reRing).isEmpty)
         #expect(env.engine.records.first?.outcome == .emergency)
-        #expect(model.streak == 0)
+        #expect(model.raftSize == 1)
     }
 
     @Test
