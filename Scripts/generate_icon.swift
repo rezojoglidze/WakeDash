@@ -73,16 +73,18 @@ let assets = CommandLine.arguments.count > 1
     : URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         .appendingPathComponent("../WakeDashApp/Resources/Assets.xcassets").standardized
 
-let dawn = Style(background: (0xFF5A2B, 0xFFA24D), sun: (0xFFF8E8, 0xFFE3A8), dash: 0x0B1122)
-let night = Style(background: (0x17233F, 0x080C18), sun: (0xFFD58A, 0xFF5A2B), dash: 0xFFF3E0)
+let dawn = Style(background: (0xF8CB9C, 0xE8976A), sun: (0xFFFDF8, 0xFFEFD2), dash: 0x5B3324)
+let dusk = Style(background: (0x33262A, 0x1A1412), sun: (0xFFDDA6, 0xEE9558), dash: 0xFBE9D3)
 let tinted = Style(background: (0x000000, 0x000000), sun: (0xFFFFFF, 0xA8A8A8), dash: 0xFFFFFF)
-let launch = Style(background: nil, sun: night.sun, dash: night.dash)
+let lightLaunch = Style(background: nil, sun: (0xF9C78B, 0xE9925A), dash: 0x5B3324)
+let darkLaunch = Style(background: nil, sun: dusk.sun, dash: dusk.dash)
 
 let icon = assets.appendingPathComponent("AppIcon.appiconset")
 try render(dawn, size: 1024, inset: 0.17, to: icon.appendingPathComponent("icon-light.png"))
-try render(night, size: 1024, inset: 0.17, to: icon.appendingPathComponent("icon-dark.png"))
+try render(dusk, size: 1024, inset: 0.17, to: icon.appendingPathComponent("icon-dark.png"))
 try render(tinted, size: 1024, inset: 0.17, to: icon.appendingPathComponent("icon-tinted.png"))
 for scale in [2, 3] {
-    let file = assets.appendingPathComponent("LaunchMark.imageset/launch-mark@\(scale)x.png")
-    try render(launch, size: 112 * scale, inset: 0, to: file)
+    let folder = assets.appendingPathComponent("LaunchMark.imageset")
+    try render(lightLaunch, size: 112 * scale, inset: 0, to: folder.appendingPathComponent("launch-mark@\(scale)x.png"))
+    try render(darkLaunch, size: 112 * scale, inset: 0, to: folder.appendingPathComponent("launch-mark-dark@\(scale)x.png"))
 }

@@ -14,13 +14,16 @@ DESIGN_SYSTEM = os.path.join(
 
 # name: (light hex, dark hex)
 COLORS = {
-    "AccentColor": ("C93A0E", "FF7A47"),       # first light
-    "LaunchBackground": ("0B1122", "0B1122"),  # ink: the launch screen and the sky before dawn
-    "OnAccent": ("FFFFFF", "0B1122"),          # text/icon on top of the accent
-    "Canvas": ("F6F4F0", "080C18"),            # screen background
-    "Card": ("FFFFFF", "141B30"),
-    "Success": ("1B7F46", "63D69A"),
-    "Danger": ("B00E2F", "FF8FA0"),
+    "AccentColor": ("A84823", "F0A36B"),       # terracotta / peach
+    "LaunchBackground": ("FBF4EA", "1A1412"),  # same as Canvas
+    "OnAccent": ("FFFFFF", "2A1A12"),          # text/icon on top of the accent
+    "Canvas": ("FBF4EA", "1A1412"),            # screen background: warm paper / cocoa
+    "Card": ("FFFCF7", "261D1A"),
+    "Raised": ("F3E8DA", "342824"),            # fills on a card
+    "TextPrimary": ("2F231D", "F8EEE4"),
+    "TextSecondary": ("6E5B50", "C4B2A5"),
+    "Success": ("4A6A3A", "A7C08F"),           # sage
+    "Danger": ("A8322A", "F0938A"),
 }
 
 # Read by Xcode from the app's own catalog: the global tint and the launch screen.
@@ -86,7 +89,17 @@ write_json(
     os.path.join(APP, "LaunchMark.imageset", "Contents.json"),
     {
         "images": [
-            {"filename": f"launch-mark@{scale}x.png", "idiom": "universal", "scale": f"{scale}x"} for scale in (2, 3)
+            image
+            for scale in (2, 3)
+            for image in (
+                {"filename": f"launch-mark@{scale}x.png", "idiom": "universal", "scale": f"{scale}x"},
+                {
+                    "appearances": [{"appearance": "luminosity", "value": "dark"}],
+                    "filename": f"launch-mark-dark@{scale}x.png",
+                    "idiom": "universal",
+                    "scale": f"{scale}x",
+                },
+            )
         ],
         "info": {"author": "xcode", "version": 1},
     },
