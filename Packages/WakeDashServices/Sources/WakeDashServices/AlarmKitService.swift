@@ -2,6 +2,7 @@ import ActivityKit
 import AlarmKit
 import AppIntents
 import Foundation
+import OSLog
 import SwiftUI
 import UIKit
 import WakeDashCore
@@ -24,19 +25,23 @@ public final class AlarmKitService: AlarmSystem {
     private let tint: Color
     private let stopIntent: IntentFactory
     private let solveIntent: IntentFactory
+    private let authorization: AlarmAuthorization
+    private let logger = Logger.wakedash("AlarmKit")
 
     /// `tint` must be a fixed color: the alert is drawn outside the app.
     public init(tint: Color, stopIntent: @escaping IntentFactory, solveIntent: @escaping IntentFactory) {
         self.tint = tint
         self.stopIntent = stopIntent
         self.solveIntent = solveIntent
+        authorization = AlarmAuthorization(
+            initial: Self.permission(from: AlarmManager.shared.authorizationState),
+            ask: { Self.permission(from: try await AlarmManager.shared.requestAuthorization()) }
+        )
     }
 
-    public var permission: AlarmPermission { Self.permission(from: AlarmManager.shared.authorizationState) }
+    public var permission: AlarmPermission { authorization.permission }
 
-    public func requestAuthorization() async throws -> AlarmPermission {
-        Self.permission(from: try await AlarmManager.shared.requestAuthorization())
-    }
+    public func requestAuthorization() async throws -> AlarmPermission { try await authorization.request() }
 
     public func alarms() throws -> [SystemAlarm] {
         try AlarmManager.shared.alarms.map(Self.systemAlarm)
@@ -52,8 +57,23 @@ public final class AlarmKitService: AlarmSystem {
                 Task { @MainActor in
                     for await _ in AlarmManager.shared.alarmUpdates { continuation.yield() }
                 },
-                Task { @MainActor in
-                    for await _ in AlarmManager.shared.authorizationUpdates { continuation.yield() }
+                Task { @MainActor [authorization] in
+                    for await state in AlarmManager.shared.authorizationUpdates {
+                        authorization.update(to: Self.permission(from: state))
+                        continuation.yield()
+                    }
+                },
+                Task { @MainActor [authorization, logger] in
+                    let activations = NotificationCenter.default.notifications(
+                        named: UIApplication.didBecomeActiveNotification
+                    ).map { _ in () }
+                    for await _ in activations {
+                        do {
+                            if try await authorization.recheck() { continuation.yield() }
+                        } catch {
+                            logger.error("Could not recheck the permission: \(error.localizedDescription)")
+                        }
+                    }
                 },
             ] + [
                 Notification.Name.NSSystemTimeZoneDidChange,

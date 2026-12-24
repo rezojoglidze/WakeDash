@@ -50,8 +50,20 @@ final class WakeDashUITests: XCTestCase {
         XCTAssertTrue(app.buttons["12"].exists, "A wrong answer must not move on")
         app.buttons["12"].tap()
         app.buttons["Set my first alarm"].tap()
+        try setFirstAlarm("Weekdays")
+    }
+
+    /// Setting an alarm used to freeze the app after "Allow", with the button disabled. It was a matter of timing,
+    /// so one pass proves little: repeat this on a fresh install after changing how the permission is read.
+    func testFirstLaunchCanSetAOneTimeAlarm() throws {
+        launch("-hasOnboarded", "NO", "-onboardingStep", "alarm")
+        try setFirstAlarm("Once")
+    }
+
+    private func setFirstAlarm(_ rhythm: String) throws {
         let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Wake me at'")).firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 15))
+        app.buttons[rhythm].tap()
         confirm.tap()
         try allowAlarmsIfAsked()
         XCTAssertTrue(app.navigationBars["Alarms"].waitForExistence(timeout: 15))
