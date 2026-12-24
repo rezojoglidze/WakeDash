@@ -63,6 +63,16 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "WakeDashDesignSystemTests"
+               BuildableName = "WakeDashDesignSystemTests"
+               BlueprintName = "WakeDashDesignSystemTests"
+               ReferencedContainer = "container:Packages/WakeDashDesignSystem">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "AlarmsFeatureTests"
                BuildableName = "AlarmsFeatureTests"
                BlueprintName = "AlarmsFeatureTests"

@@ -8,5 +8,6 @@ let package = Package(
     products: [.library(name: "WakeDashDesignSystem", targets: ["WakeDashDesignSystem"])],
     targets: [
         .target(name: "WakeDashDesignSystem", resources: [.process("Resources")]),
+        .testTarget(name: "WakeDashDesignSystemTests", dependencies: ["WakeDashDesignSystem"]),
     ]
 )
