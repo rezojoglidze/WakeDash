@@ -1,12 +1,12 @@
 {
   "images": [
     {
-      "filename": "launch-mark@2x.png",
+      "filename": "launch-pebble@2x.png",
       "idiom": "universal",
       "scale": "2x"
     },
     {
-      "filename": "launch-mark@3x.png",
+      "filename": "launch-pebble@3x.png",
       "idiom": "universal",
       "scale": "3x"
     }

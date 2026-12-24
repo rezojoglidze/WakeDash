@@ -86,11 +86,11 @@ write_json(
     },
 )
 write_json(
-    os.path.join(APP, "LaunchMark.imageset", "Contents.json"),
+    os.path.join(APP, "LaunchPebble.imageset", "Contents.json"),
     {
         # The same by day and by night: the color behind it changes.
         "images": [
-            {"filename": f"launch-mark@{scale}x.png", "idiom": "universal", "scale": f"{scale}x"} for scale in (2, 3)
+            {"filename": f"launch-pebble@{scale}x.png", "idiom": "universal", "scale": f"{scale}x"} for scale in (2, 3)
         ],
         "info": {"author": "xcode", "version": 1},
     },
