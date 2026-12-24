@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import WakeDashCore
+import WakeDashTestSupport
 
 struct SchedulingTests {
     private var calendar: Calendar {
@@ -87,48 +88,29 @@ struct BedtimeTests {
     }
 }
 
-struct StreakTests {
-    private let calendar: Calendar = {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
-        return calendar
-    }()
-
-    private func day(_ offset: Int, from today: Date) -> Date {
-        calendar.date(byAdding: .day, value: -offset, to: today)!
-    }
-
-    private var today: Date { calendar.date(from: DateComponents(year: 2026, month: 12, day: 5, hour: 7))! }
-
-    @Test
-    func emptyHistoryHasNoStreak() {
-        #expect(StreakCalculator.current(dates: [], today: today, calendar: calendar) == 0)
-        #expect(StreakCalculator.longest(dates: [], calendar: calendar) == 0)
+struct RaftTests {
+    private func record(_ date: Date, _ outcome: WakeOutcome = .solved) -> WakeRecord {
+        WakeRecord(date: date, solveSeconds: 1, problemCount: 1, wrongAnswers: 0, difficulty: .easy, outcome: outcome)
     }
 
     @Test
-    func consecutiveDaysCountIncludingToday() {
-        let dates = [0, 1, 2].map { day($0, from: today) }
-        #expect(StreakCalculator.current(dates: dates, today: today, calendar: calendar) == 3)
+    func everyMorningAddsOneAndNothingTakesOneAway() {
+        let today = Date(timeIntervalSince1970: 1_796_191_200)
+        let calendar = TestEnvironment.calendar
+        #expect(Raft.size(records: [], calendar: calendar) == 1, "Pebble is always there")
+        let mornings = [0, 1, 5, 40].map { record(today.addingTimeInterval(-86_400 * $0)) }
+        #expect(Raft.size(records: mornings, calendar: calendar) == 5, "Gaps don't matter")
+        let nap = record(today.addingTimeInterval(3600))
+        #expect(Raft.size(records: mornings + [nap], calendar: calendar) == 5, "A day counts once")
+        let emergency = record(today.addingTimeInterval(-86_400 * 2), .emergency)
+        #expect(Raft.size(records: mornings + [emergency], calendar: calendar) == 5)
     }
 
     @Test
-    func streakSurvivesUntilTodaysWakeUpHappens() {
-        let dates = [1, 2].map { day($0, from: today) }
-        #expect(StreakCalculator.current(dates: dates, today: today, calendar: calendar) == 2)
-    }
-
-    @Test
-    func missedDayBreaksTheStreak() {
-        let dates = [0, 1, 3, 4, 5].map { day($0, from: today) }
-        #expect(StreakCalculator.current(dates: dates, today: today, calendar: calendar) == 2)
-        #expect(StreakCalculator.longest(dates: dates, calendar: calendar) == 3)
-    }
-
-    @Test
-    func severalWakeUpsInOneDayCountOnce() {
-        let dates = [today, today.addingTimeInterval(60), today.addingTimeInterval(120)]
-        #expect(StreakCalculator.current(dates: dates, today: today, calendar: calendar) == 1)
+    func thereIsAlwaysANextBay() {
+        #expect(Raft.missing(size: 9) == 6)
+        #expect(Raft.missing(size: 15) == 15)
+        #expect(Raft.missing(size: 16) == 14)
     }
 }
 
@@ -144,14 +126,13 @@ struct DaylightSavingTests {
 
     /// In Santiago the clocks skip midnight, so that day starts at 01:00.
     @Test
-    func streaksCrossADayWithoutMidnight() throws {
+    func aDayWithoutMidnightCountsOnce() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: "America/Santiago"))
-        let dates = try (4...7).map { day in
-            try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: day, hour: 8)))
+        let records = try (4...7).map { day in
+            let date = try #require(calendar.date(from: DateComponents(year: 2026, month: 9, day: day, hour: 8)))
+            return WakeRecord(date: date, solveSeconds: 1, problemCount: 1, wrongAnswers: 0, difficulty: .easy)
         }
-        let today = try #require(dates.last)
-        #expect(StreakCalculator.longest(dates: dates, calendar: calendar) == 4)
-        #expect(StreakCalculator.current(dates: dates, today: today, calendar: calendar) == 4)
+        #expect(Raft.size(records: records, calendar: calendar) == 5)
     }
 }
