@@ -14,16 +14,16 @@ DESIGN_SYSTEM = os.path.join(
 
 # name: (light hex, dark hex)
 COLORS = {
-    "AccentColor": ("A84823", "F0A36B"),       # terracotta / peach
-    "LaunchBackground": ("FBF4EA", "1A1412"),  # same as Canvas
-    "OnAccent": ("FFFFFF", "2A1A12"),          # text/icon on top of the accent
-    "Canvas": ("FBF4EA", "1A1412"),            # screen background: warm paper / cocoa
-    "Card": ("FFFCF7", "261D1A"),
-    "Raised": ("F3E8DA", "342824"),            # fills on a card
-    "TextPrimary": ("2F231D", "F8EEE4"),
-    "TextSecondary": ("6E5B50", "C4B2A5"),
-    "Success": ("4A6A3A", "A7C08F"),           # sage
-    "Danger": ("A8322A", "F0938A"),
+    "AccentColor": ("0F3440", "FFB35C"),       # ink / amber
+    "LaunchBackground": ("FFE49A", "0C2030"),  # the sky of the bay, by day and by night
+    "OnAccent": ("FFFFFF", "0F2A35"),          # text/icon on top of the accent
+    "Canvas": ("FFFFFF", "12303C"),            # sheets and plain screens
+    "Raised": ("E3F3F1", "1D4351"),            # fills on the canvas
+    "Rule": ("D3E6E4", "2A5261"),
+    "TextPrimary": ("0F3440", "F2EFE2"),
+    "TextSecondary": ("44626B", "A9C3CB"),
+    "Success": ("15787A", "3FA79C"),
+    "Danger": ("A63A28", "FF9A78"),
 }
 
 # Read by Xcode from the app's own catalog: the global tint and the launch screen.
@@ -88,18 +88,9 @@ write_json(
 write_json(
     os.path.join(APP, "LaunchMark.imageset", "Contents.json"),
     {
+        # The same by day and by night: the color behind it changes.
         "images": [
-            image
-            for scale in (2, 3)
-            for image in (
-                {"filename": f"launch-mark@{scale}x.png", "idiom": "universal", "scale": f"{scale}x"},
-                {
-                    "appearances": [{"appearance": "luminosity", "value": "dark"}],
-                    "filename": f"launch-mark-dark@{scale}x.png",
-                    "idiom": "universal",
-                    "scale": f"{scale}x",
-                },
-            )
+            {"filename": f"launch-mark@{scale}x.png", "idiom": "universal", "scale": f"{scale}x"} for scale in (2, 3)
         ],
         "info": {"author": "xcode", "version": 1},
     },
