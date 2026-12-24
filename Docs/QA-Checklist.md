@@ -42,6 +42,7 @@ Unit tests cover the logic, and `WakeDashUITests` the first launch and one real 
 - [ ] Haptics feel right: stones by weight, shells, a pull, an alarm that sinks, the roll. They don't interrupt the tone.
 - [ ] The sea runs smoothly (Instruments, 120 Hz iPhone) and the iPhone stays cool during a long mission.
 - [ ] Low Power Mode stops the waves.
+- [ ] The wheels of the editor: every row can be felt, a flick stops close by, and a swipe on the settings never turns them.
 
 ## Permissions
 - [ ] Fresh install, first alarm set to **Once**, "Allow": the sea with the alarm appears at once. Repeat a few times.
@@ -56,4 +57,4 @@ Unit tests cover the logic, and `WakeDashUITests` the first launch and one real 
 ## Accessibility
 - [ ] VoiceOver through the first launch and a full challenge.
 - [ ] Largest text size, Reduce Motion, Increase Contrast.
-- [ ] Setting a time with VoiceOver: swipe up and down on the time, or open the wheel.
+- [ ] Setting a time with VoiceOver: swipe up and down on Hour and Minutes, or type it.

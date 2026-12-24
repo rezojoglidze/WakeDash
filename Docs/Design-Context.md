@@ -25,7 +25,16 @@ before the tide does the rest. The app is called WakeDash; Pebble is only the ch
 - Weight is real. Light things pop up (`Motion.rise`), Pebble comes back with a pull (`Motion.pull`), stones land and squash.
 - Haptics that last as long as a movement are drawn on the same timeline (`SeaHaptics`). Taps use `sensoryFeedback`.
 - **Reduce Motion** and **Low Power Mode** stop everything that loops, and movement becomes a short change.
-- Set changes to a `SeaLook` inside `withAnimation`. Dragging and scrolling change it directly, so it follows the finger.
+- Set changes to a `SeaLook` inside `withAnimation`. Scrolling changes it directly, so it follows the finger.
+
+## Touch
+
+- **One gesture, one meaning.** What turns looks like a wheel and turns only under the finger. A swipe anywhere else scrolls,
+  also where everything fits: the page gives way and comes back. The time was once set by dragging the whole sea; people
+  who swiped up for the settings changed their alarm without noticing.
+- **Calm wheels.** A row is 64 points for one hour or five minutes, and a flick turns four rows at most (`CalmTurn`). Finding a
+  time is about stopping.
+- **Show it, don't explain it.** The wheel rolls into place once when the editor opens. There is no hint to read.
 
 ## Tokens (`WakeDashDesignSystem`)
 
@@ -56,8 +65,11 @@ the same file (`Scripts/generate_icon.sh`), so change Pebble only there. Four fa
   "Look around first" is always possible.
 - **Home.** The next alarm in the sky, the others in the water, New alarm, the raft and Settings on the sand. Every other
   state replaces the sky's text: nothing set, all off, a day off, frozen, "Still up?".
-- **Editor.** The time is the tide: drag the sea, tap ±5 minutes, or tap the time for the system's wheel. Four questions
-  open as sheets, with the time still in sight. **Rehearse** lives through the alarm as it is set up, and saves nothing.
+- **Editor.** The time is a wheel of large digits in the sky; everything else is in the sea. The digits are the only control:
+  the numbers above and below show that they turn and by how much, and tapping one goes there. The sea, the light and
+  Pebble follow the time, but don't set it. "Rings in 12 hr, 39 min" is how a wrong AM or PM gets noticed. **Type** is the
+  exact way, on Pebble's stones. Four questions open as sheets, with the time still in sight. **Rehearse** lives through
+  the alarm as it is set up, and saves nothing.
 - **Missions.** *Stack* builds sums from stones of 50, 10 and 1 (or keys), *Pearls* hides them in shells, *Dive* looks for a
   barcode through the mask. Under water for the last two. Targets are at least 54 pt high.
 - **Got you.** Day breaks, Pebble rolls, one more otter joins.
