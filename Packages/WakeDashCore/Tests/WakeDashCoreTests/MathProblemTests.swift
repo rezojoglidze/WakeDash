@@ -24,6 +24,17 @@ struct MathProblemTests {
     }
 
     @Test
+    func easyUsesOnlySingleDigits() {
+        var generator = SeededGenerator(seed: 3)
+        for _ in 0..<1_000 {
+            let problem = MathProblem.make(difficulty: .easy, using: &generator)
+            let numbers = problem.text.split(separator: " ").compactMap { Int($0) }
+            #expect(numbers.count == 2)
+            #expect(numbers.allSatisfy { (2...9).contains($0) }, "\(problem.text)")
+        }
+    }
+
+    @Test
     func neverRepeatsThePreviousProblem() {
         var generator = SeededGenerator(seed: 99)
         var previous: MathProblem?

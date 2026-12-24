@@ -55,11 +55,21 @@ public struct SettingsView: View {
 
     private var challengeSection: some View {
         Section {
+            Picker("Level", selection: $model.practiceDifficulty) {
+                ForEach(Difficulty.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .sensoryFeedback(.selection, trigger: model.practiceDifficulty)
+            LabeledContent("Example") {
+                Text(model.practiceDifficulty.example)
+                    .font(Typography.example)
+                    .foregroundStyle(.primary)
+            }
             Button("Try a practice challenge", systemImage: "brain.head.profile") { model.practice() }
         } header: {
-            Text("Challenge")
+            Text("Practice")
         } footer: {
-            Text("A quick run-through so you know what to expect. Nothing rings and nothing is saved.")
+            Text("A quick run-through at the level you choose. Nothing rings and nothing is saved. Each alarm has its own level.")
         }
     }
 

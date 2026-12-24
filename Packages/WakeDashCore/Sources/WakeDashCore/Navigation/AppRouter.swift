@@ -31,7 +31,9 @@ public struct ChallengeConfig: Hashable, Sendable {
         )
     }
 
-    public static let practice = ChallengeConfig(problemCount: 3, difficulty: .medium, sound: .sunrise)
+    public static func practice(_ difficulty: Difficulty) -> ChallengeConfig {
+        ChallengeConfig(problemCount: 3, difficulty: difficulty, sound: .sunrise)
+    }
 }
 
 public struct ChallengeRequest: Identifiable, Equatable, Sendable {

@@ -50,7 +50,7 @@ enum DebugLaunch {
         }
         switch value(after: "-screen") {
         case "editor": environment.alarms.addAlarm()
-        case "challenge": environment.router.presentPreview(.practice)
+        case "challenge": environment.router.presentPreview(.practice(environment.preferences.practiceDifficulty))
         case "goodmorning":
             environment.router.presentPreview(ChallengeConfig(problemCount: 0, difficulty: .easy, sound: .sunrise))
         case "wake":

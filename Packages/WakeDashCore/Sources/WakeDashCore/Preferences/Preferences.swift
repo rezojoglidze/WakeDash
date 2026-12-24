@@ -28,6 +28,7 @@ public final class Preferences {
         public static let sleepGoal = "sleepGoalHours"
         public static let bedtimeReminders = "bedtimeReminders"
         public static let hasOnboarded = "hasOnboarded"
+        public static let practiceDifficulty = "practiceDifficulty"
     }
 
     public static let sleepGoalRange: ClosedRange<Double> = 5...10
@@ -47,6 +48,11 @@ public final class Preferences {
         didSet { defaults.set(hasOnboarded, forKey: Key.hasOnboarded) }
     }
 
+    /// The level of practice runs from Settings. Alarms have their own.
+    public var practiceDifficulty: Difficulty {
+        didSet { defaults.set(practiceDifficulty.rawValue, forKey: Key.practiceDifficulty) }
+    }
+
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         appearance = defaults.string(forKey: Key.appearance).flatMap(AppearanceMode.init) ?? .system
@@ -55,5 +61,6 @@ public final class Preferences {
         bedtimeReminders = defaults.object(forKey: Key.bedtimeReminders) == nil
             || defaults.bool(forKey: Key.bedtimeReminders)
         hasOnboarded = defaults.bool(forKey: Key.hasOnboarded)
+        practiceDifficulty = defaults.string(forKey: Key.practiceDifficulty).flatMap(Difficulty.init) ?? .medium
     }
 }

@@ -42,16 +42,15 @@ public struct MathProblem: Equatable, Sendable {
     private static func makeOnce(difficulty: Difficulty, using g: inout some RandomNumberGenerator) -> MathProblem {
         switch difficulty {
         case .easy:
-            // Two-digit addition, or subtraction with a positive result.
-            let a = Int.random(in: 12...59, using: &g)
-            let b = Int.random(in: 11...39, using: &g)
+            // Single digits only: sums, or differences that are never 0.
             if Bool.random(using: &g) {
+                let a = Int.random(in: 2...9, using: &g)
+                let b = Int.random(in: 2...9, using: &g)
                 return MathProblem(text: "\(a) + \(b)", answer: a + b)
             }
-            // If both numbers match, bump the larger one so the answer is never 0.
-            let small = min(a, b)
-            let big = max(a, b) + (a == b ? 1 : 0)
-            return MathProblem(text: "\(big) − \(small)", answer: big - small)
+            let a = Int.random(in: 4...9, using: &g)
+            let b = Int.random(in: 2..<a, using: &g)
+            return MathProblem(text: "\(a) − \(b)", answer: a - b)
 
         case .medium:
             // Times-table style multiplication, or a three-term sum/difference.

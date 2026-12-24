@@ -295,10 +295,10 @@ struct WakeEngineTests {
     @Test
     func wakeChallengeReplacesAPracticeRun() async {
         let env = TestEnvironment()
-        env.router.presentPreview(.practice)
+        env.router.presentPreview(.practice(.easy))
         await env.engine.handleDismissal(WakeContext(alarm: AlarmItem()))
         #expect(env.router.challenge?.mode == .wake)
-        env.router.presentPreview(.practice)
+        env.router.presentPreview(.practice(.easy))
         #expect(env.router.challenge?.mode == .wake)
     }
 
@@ -371,10 +371,13 @@ struct PreferencesTests {
         first.bedtimeReminders = false
         first.appearance = .dark
         first.hasOnboarded = true
+        #expect(first.practiceDifficulty == .medium)
+        first.practiceDifficulty = .easy
         let second = Preferences(defaults: defaults)
         #expect(second.sleepGoalHours == 6.5)
         #expect(!second.bedtimeReminders)
         #expect(second.appearance == .dark)
         #expect(second.hasOnboarded)
+        #expect(second.practiceDifficulty == .easy)
     }
 }

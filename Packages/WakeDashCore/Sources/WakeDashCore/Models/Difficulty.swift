@@ -18,7 +18,7 @@ public enum Difficulty: String, Codable, CaseIterable, Identifiable, Comparable,
 
     public var example: String {
         switch self {
-        case .easy: "27 + 38"
+        case .easy: "4 + 5"
         case .medium: "8 × 14"
         case .hard: "(13 × 7) + 46"
         }

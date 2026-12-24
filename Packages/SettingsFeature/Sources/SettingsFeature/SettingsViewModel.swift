@@ -33,6 +33,11 @@ public final class SettingsViewModel {
         set { preferences.bedtimeReminders = newValue }
     }
 
+    var practiceDifficulty: Difficulty {
+        get { preferences.practiceDifficulty }
+        set { preferences.practiceDifficulty = newValue }
+    }
+
     var permission: AlarmPermission { engine.permission }
     var remindersAreBlocked: Bool { bedtimeReminders && engine.notificationPermission == .denied }
 
@@ -47,5 +52,5 @@ public final class SettingsViewModel {
     }
 
     func requestAlarmPermission() async { await engine.requestAuthorization() }
-    func practice() { router.presentPreview(.practice) }
+    func practice() { router.presentPreview(.practice(practiceDifficulty)) }
 }
