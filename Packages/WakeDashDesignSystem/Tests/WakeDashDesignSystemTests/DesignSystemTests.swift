@@ -53,6 +53,23 @@ struct DesignSystemTests {
         #expect(morning == morning.sorted())
     }
 
+    /// A flick has to stay close to the time it started from.
+    @Test
+    func aFlickTurnsTheWheelOnlyAFewRows() {
+        let row: CGFloat = 64
+        #expect(CalmTurn.rest(released: 10 * row + 20, projected: 10 * row + 20, rowHeight: row) == 10 * row)
+        #expect(CalmTurn.rest(released: 10 * row, projected: 14 * row, rowHeight: row) == 11 * row)
+        #expect(CalmTurn.rest(released: 10 * row, projected: 200 * row, rowHeight: row) == 14 * row)
+        #expect(CalmTurn.rest(released: 10 * row, projected: -200 * row, rowHeight: row) == 6 * row)
+    }
+
+    @Test
+    func anExactMinuteFindsItsPlaceOnTheWheel() {
+        #expect(TimeWheel.minutes(with: nil) == [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55])
+        #expect(TimeWheel.minutes(with: 50) == TimeWheel.minutes(with: nil))
+        #expect(TimeWheel.minutes(with: 52).suffix(3) == [50, 52, 55])
+    }
+
     @Test
     func theRollEndsWhereItBegan() {
         #expect(SeaPainter.rollPosition(0) == (0, 0))
