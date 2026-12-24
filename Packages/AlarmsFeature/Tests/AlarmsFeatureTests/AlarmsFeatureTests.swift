@@ -11,7 +11,8 @@ struct AlarmsFeatureTests {
 
     private func makeModel(_ env: TestEnvironment) -> AlarmsViewModel {
         AlarmsViewModel(
-            engine: env.engine, preferences: env.preferences, router: env.router, sounds: sounds, scanner: scanner
+            engine: env.engine, preferences: env.preferences, router: env.router, sounds: sounds, scanner: scanner,
+            calendar: { env.calendar }
         )
     }
 
@@ -49,15 +50,109 @@ struct AlarmsFeatureTests {
     func neverClaimsAlarmsAreOffWhenTheyAreOnlyBlocked() async {
         let env = TestEnvironment(alarms: [AlarmItem(hour: 7, weekdays: [2])], permission: .denied)
         await env.engine.refresh()
-        #expect(!makeModel(env).showsNextAlarm)
-        #expect(makeModel(TestEnvironment()).showsNextAlarm)
+        #expect(makeModel(env).state(at: env.now) == .frozen(.denied))
+        #expect(makeModel(TestEnvironment()).state(at: env.now) == .empty)
     }
 
     @Test
-    func countdownRoundsUpToWholeMinutes() {
-        #expect(AlarmsViewModel.countdown(30) == "in less than a minute")
-        #expect(AlarmsViewModel.countdown(7 * 3600 - 20) == "in 7 hr")
-        #expect(AlarmsViewModel.countdown(7 * 3600 + 12 * 60) == "in 7 hr, 12 min")
+    func aSkippedMorningIsADayOffUntilTheNextAlarm() async {
+        let alarm = AlarmItem(hour: 7, weekdays: Array(1...7))
+        let env = TestEnvironment(alarms: [alarm])
+        await env.engine.refresh()
+        let model = makeModel(env)
+        guard case .next(let next) = model.state(at: env.now) else {
+            Issue.record("Expected the next alarm")
+            return
+        }
+        await model.skipNext(alarm)
+        guard case .dayOff(let skipped, let date) = model.state(at: env.now) else {
+            Issue.record("Expected a day off")
+            return
+        }
+        #expect(skipped.id == alarm.id)
+        #expect(date == next.date)
+        await model.resume(alarm)
+        #expect(model.state(at: env.now) == .next(next))
+    }
+
+    @Test
+    func anotherAlarmBeforeTheSkippedOneIsMoreImportant() async {
+        let late = AlarmItem(hour: 9, weekdays: Array(1...7)), early = AlarmItem(hour: 7, weekdays: Array(1...7))
+        let env = TestEnvironment(alarms: [early, late])
+        await env.engine.refresh()
+        let model = makeModel(env)
+        guard case .next(let first) = model.state(at: env.now) else {
+            Issue.record("Expected the next alarm")
+            return
+        }
+        let other = first.alarm.id == early.id ? late : early
+        await model.skipNext(other)
+        guard case .next(let next) = model.state(at: env.now) else {
+            Issue.record("Expected the next alarm")
+            return
+        }
+        #expect(next.alarm.id == first.alarm.id)
+        #expect(model.rows(for: model.state(at: env.now)).on.map(\.id) == [other.id])
+    }
+
+    @Test
+    func switchedOffAlarmsLieBelowTheOthers() async {
+        let off = AlarmItem(hour: 5, isEnabled: false), on = AlarmItem(hour: 7, weekdays: Array(1...7))
+        let env = TestEnvironment(alarms: [off, on])
+        await env.engine.refresh()
+        let model = makeModel(env)
+        #expect(model.rows(for: model.state(at: env.now)).off.map(\.id) == [off.id])
+        await model.setEnabled(false, on)
+        #expect(model.state(at: env.now) == .calm)
+        #expect(model.rows(for: .calm).off.count == 2)
+    }
+
+    @Test
+    func theTideSetsAnyTimeOfTheDay() throws {
+        let model = makeModel(TestEnvironment())
+        model.addAlarm()
+        let editor = try #require(model.editor)
+        editor.minutes = 6 * 60 + 45
+        #expect(editor.draft.alarm.hour == 6)
+        #expect(editor.draft.alarm.minute == 45)
+        editor.minutes = -10
+        #expect(editor.minutes == 23 * 60 + 50, "Past midnight is the evening before")
+        editor.minutes = 24 * 60 + 5
+        #expect(editor.minutes == 5)
+    }
+
+    @Test
+    func theTideStaysOnTheScreen() {
+        let tide = Tide(top: 300, bottom: 500)
+        for minutes in stride(from: 0, to: 1440, by: 5) { #expect((300...500).contains(tide.rest(at: minutes))) }
+        #expect(tide.rest(at: 6 * 60) > tide.rest(at: 9 * 60), "Later alarms float higher")
+        #expect(tide.limited(900) == 500)
+        #expect(Tide(top: 300, bottom: 200).limited(100) == 300, "A tiny screen must not crash")
+    }
+
+    @Test
+    func skippingOnceAndForLongerExcludeEachOther() throws {
+        let env = TestEnvironment()
+        let model = makeModel(env)
+        model.edit(AlarmItem(hour: 7, weekdays: Array(1...7)))
+        let editor = try #require(model.editor)
+        #expect(!editor.isSkippingNext(at: env.now))
+        editor.skipNext(true, now: env.now)
+        #expect(editor.isSkippingNext(at: env.now))
+        #expect(editor.stretchEnd(at: env.now) == nil)
+        editor.skip(until: env.now.addingTimeInterval(9 * 86_400))
+        #expect(!editor.isSkippingNext(at: env.now))
+        #expect(editor.stretchEnd(at: env.now) != nil)
+        #expect((1...7).allSatisfy { editor.isSkipped($0, now: env.now) })
+        editor.draft.weekdays = []
+        #expect(editor.draft.alarm.pausedUntil == nil, "A one-time alarm has nothing to skip")
+    }
+
+    @Test
+    func theRemainingTimeRoundsUpToWholeMinutes() {
+        #expect(AlarmsViewModel.remaining(30) == "less than a minute")
+        #expect(AlarmsViewModel.remaining(7 * 3600 - 20) == "7 hr")
+        #expect(AlarmsViewModel.remaining(7 * 3600 + 12 * 60) == "7 hr, 12 min")
     }
 
     @Test

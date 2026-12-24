@@ -18,10 +18,10 @@ final class AlarmEditorViewModel: Identifiable {
     @ObservationIgnored private let scanner: any BarcodeScanning
 
     init(
-        alarm: AlarmItem?, engine: WakeEngine, preferences: Preferences, router: AppRouter,
+        alarm: AlarmItem?, isNew: Bool, engine: WakeEngine, preferences: Preferences, router: AppRouter,
         sounds: any SoundPreviewing, scanner: any BarcodeScanning
     ) {
-        isNew = alarm == nil
+        self.isNew = isNew
         draft = AlarmDraft(alarm: alarm ?? AlarmItem())
         self.engine = engine
         self.preferences = preferences
@@ -39,6 +39,50 @@ final class AlarmEditorViewModel: Identifiable {
     }
 
     var sleepGoal: String { preferences.sleepGoalHours.formatted() }
+
+    /// Minutes after midnight, for the tide.
+    var minutes: Int {
+        get {
+            let parts = ClockTime.components(of: draft.time)
+            return parts.hour * 60 + parts.minute
+        }
+        set {
+            let minutes = (newValue % 1440 + 1440) % 1440
+            draft.time = ClockTime.date(hour: minutes / 60, minute: minutes % 60)
+        }
+    }
+
+    // MARK: - Skipping
+
+    /// The morning that "skip once" leaves out, as the alarm is set up right now.
+    func nextRing(after now: Date) -> Date? {
+        var alarm = draft.alarm
+        alarm.pausedUntil = nil
+        return alarm.nextFireDate(after: now)
+    }
+
+    func isSkippingNext(at now: Date) -> Bool {
+        guard let end = draft.pausedUntil, let next = nextRing(after: now) else { return false }
+        return end > next && end < next.addingTimeInterval(120)
+    }
+
+    func skipNext(_ skips: Bool, now: Date) {
+        draft.pausedUntil = skips ? nextRing(after: now)?.addingTimeInterval(60) : nil
+    }
+
+    /// Whether the next ring on this weekday is left out.
+    func isSkipped(_ weekday: Int, now: Date) -> Bool {
+        guard let end = draft.pausedUntil else { return false }
+        var alarm = draft.alarm
+        alarm.pausedUntil = nil
+        alarm.weekdays = [weekday]
+        return alarm.nextFireDate(after: now).map { $0 < end } ?? false
+    }
+
+    /// The first day that rings again after a longer stretch, or `nil` without one.
+    func stretchEnd(at now: Date) -> Date? { isSkippingNext(at: now) ? nil : draft.pausedUntil.flatMap { $0 > now ? $0 : nil } }
+
+    func skip(until day: Date?) { draft.pausedUntil = day.map { Calendar.current.startOfDay(for: $0) } }
 
     /// What the alarm will really ask, after tough love raises it.
     var difficulty: Difficulty { draft.alarm.effectiveDifficulty }
