@@ -8,9 +8,6 @@ import SwiftUI
 public struct SeaScene: View {
     @Environment(\.seaPlace) private var place
 
-    /// How far the finger moves the sea for an hour on the tide pole.
-    public static let tideHourHeight = SeaPainter.hourHeight
-
     private let look: SeaLook
 
     public init(_ look: SeaLook) { self.look = look }
@@ -19,7 +16,7 @@ public struct SeaScene: View {
         LivingScene(
             level: look.level, light: look.light, swell: look.swell, sun: look.sun, sunX: look.sunX, clouds: look.clouds,
             deep: look.deep, bed: look.bed ?? 3000, bubbles: look.bubbles, ice: look.ice, breaker: look.breaker,
-            splash: look.splash, tideMinutes: look.tide, tideOpacity: look.pole,
+            splash: look.splash,
             pebbleX: look.pebble.x, pebbleScale: look.pebble.scale, arms: look.pebble.arms, kelp: look.pebble.kelp,
             float: look.pebble.hasRing ? 1 : 0, roll: look.pebble.roll, nudge: look.pebble.nudge,
             peek: look.pebble.peek, face: look.pebble.face, isRinging: look.isRinging, place: place
@@ -54,10 +51,6 @@ public struct SeaLook: Equatable, Sendable {
     /// Droplets flying up around Pebble, from 0 to 1.
     public var splash = 0.0
     public var isRinging = false
-    /// How much of the tide pole can be seen.
-    public var pole = 0.0
-    /// Minutes after midnight at the waterline.
-    public var tide = 0.0
     public var pebble = Pebble()
 
     public struct Pebble: Equatable, Sendable {
@@ -136,8 +129,6 @@ private struct LivingScene: View {
     var ice: Double
     var breaker: Double
     var splash: Double
-    var tideMinutes: Double
-    var tideOpacity: Double
     var pebbleX: CGFloat
     var pebbleScale: Double
     var arms: Double
@@ -157,7 +148,6 @@ private struct LivingScene: View {
             if ice > 0, SeaLight.isBright(light) { colors.sky = colors.sky.mix(with: Color(hex: 0xDCEAF2), by: ice) }
             let painter = SeaPainter(size: size, time: time, colors: colors, swell: swell * (1 - ice))
             painter.sky(in: context, light: light, sun: sun, sunX: sunX, clouds: clouds, level: level)
-            if tideOpacity > 0 { painter.tidePole(in: context, minutes: tideMinutes, level: level, opacity: tideOpacity) }
             if isRinging { painter.ringing(in: context, center: CGPoint(x: size.width / 2 + pebbleX, y: level - 62)) }
             painter.water(in: context, at: level - 10, color: colors.foam, isBack: true)
             painter.pebble(
@@ -173,7 +163,6 @@ private struct LivingScene: View {
             painter.water(in: context, at: level, color: colors.sea)
             painter.glints(in: context, level: level)
             painter.water(in: context, at: level + deep, color: colors.deep, amplitude: 5, isBack: true)
-            if tideOpacity > 0 { painter.tideLabels(in: context, minutes: tideMinutes, level: level, deep: deep, light: light, opacity: tideOpacity) }
             if ice > 0 { painter.ice(in: context, level: level, amount: ice, light: light) }
             if bubbles > 0 { painter.bubbles(in: context, level: level, amount: bubbles * (1 - ice)) }
             if bed < size.height + 60 { painter.seabed(in: context, at: bed) }
