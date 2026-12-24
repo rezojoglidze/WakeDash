@@ -262,6 +262,17 @@ final class WakeDashUITests: XCTestCase {
         XCTAssertTrue(app.buttons["New alarm"].waitForExistence(timeout: 5))
     }
 
+    /// The demo has one alarm more than fits: the one that is off lies under the sand.
+    func testTheMarkerBringsUpTheAlarmsUnderTheSand() {
+        launch("-hasOnboarded", "YES", "-demoAlarms", "-seedDemoData")
+        let marker = app.buttons["1 more alarm"]
+        XCTAssertTrue(marker.waitForExistence(timeout: 15))
+        marker.tap()
+        XCTAssertTrue(marker.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(button(startingWith: "7:00").isHittable)
+        snap("alarms-brought-up")
+    }
+
     // MARK: - Real alarms. Each takes one to three minutes, because AlarmKit works in whole minutes.
 
     private func ringForReal() throws {

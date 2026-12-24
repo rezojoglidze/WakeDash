@@ -16,9 +16,18 @@ struct HomeView: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var rows
+    /// The alarms that lie under the sand, where nothing else says they are.
+    @State private var buried: Set<UUID> = []
 
     var body: some View {
+        ScrollViewReader { scroll in
+            scene.overlay(alignment: .bottom) { moreBelow(scroll) }
+        }
+    }
+
+    private var scene: some View {
         VStack(spacing: 0) {
             header
                 .padding(.horizontal, Spacing.l)
@@ -72,7 +81,8 @@ struct HomeView: View {
             VStack(spacing: 0) {
                 VStack(spacing: 0) {
                     notice
-                    ForEach(alarms.on) { row($0) }
+                    // Clear of the fade under the waves, which would smudge the top of the first float.
+                    ForEach(alarms.on) { row($0).padding(.top, $0.id == alarms.on.first?.id ? Spacing.s : 0) }
                     if model.offersBedtimeReminders, case .next = state { ReminderOffer(model: model) }
                 }
                 .onGeometryChange(for: CGFloat.self, of: \.size.height) { layout.rowsHeight = $0 }
@@ -108,8 +118,53 @@ struct HomeView: View {
         AlarmRow(
             alarm: alarm, model: model, now: now, isFrozen: isFrozen, onToggle: { onToggle(alarm, $0) }
         )
+        // Wider than the text around it, so that what is on the float stays in line with that text.
+        .padding(.horizontal, -Spacing.s)
         .matchedGeometryEffect(id: alarm.id, in: rows)
         .transition(.opacity)
+        .id(alarm.id)
+        // Buried once the sand covers more than half of it.
+        .onGeometryChange(for: Bool.self) { [fold] proxy in proxy.frame(in: Screen.space).midY > fold } action: {
+            if $0 { buried.insert(alarm.id) } else { buried.remove(alarm.id) }
+        }
+        .onDisappear { buried.remove(alarm.id) }
+    }
+
+    /// Where the sand begins.
+    private var fold: CGFloat { screen.height - screen.top - screen.groundHeight }
+
+    /// Says how many alarms are out of sight, and brings them up.
+    private func moreBelow(_ scroll: ScrollViewProxy) -> some View {
+        let alarms = model.rows(for: state)
+        let hidden = (alarms.on + alarms.off).filter { buried.contains($0.id) }
+        return ZStack {
+            if let first = hidden.first {
+                Button {
+                    withAnimation(Motion.respecting(reduceMotion, Motion.step)) {
+                        // Just below the waves, where the rows are not faded.
+                        scroll.scrollTo(first.id, anchor: UnitPoint(x: 0.5, y: 0.08))
+                    }
+                } label: {
+                    Label("^[\(hidden.count) more alarm](inflect: true)", systemImage: "chevron.down")
+                        .font(Typography.footnote)
+                        .contentTransition(.numericText())
+                        .foregroundStyle(Palette.onSea)
+                        .padding(.horizontal, Spacing.m)
+                        .frame(minHeight: 36)
+                        .background(Palette.inTheSea, in: .capsule)
+                        .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
+                        // As easy to hit as any button, though it looks smaller.
+                        .padding(.vertical, Spacing.xxs)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityHint("Scrolls to them")
+                .transition(.opacity.combined(with: .offset(y: reduceMotion ? 0 : 12)))
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .padding(.bottom, screen.groundHeight - screen.bottom - Spacing.xs)
+        .animation(Motion.respecting(reduceMotion, Motion.step), value: hidden.count)
     }
 
     /// What the state asks for, right below the surface.

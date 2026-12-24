@@ -56,6 +56,8 @@ public struct AlarmsView: View {
         }
         .animation(Motion.respecting(reduceMotion, Motion.tide), value: model.alarms)
         .ignoresSafeArea(.keyboard)
+        // Here and not on what was tapped, which leaves the screen as the editor comes.
+        .sensoryFeedback(.impact(flexibility: .soft), trigger: model.editor?.id) { _, id in id != nil }
         .task(id: model.nextChange) { await keepTime() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
             now = .now

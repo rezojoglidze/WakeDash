@@ -20,7 +20,6 @@ struct LargeTextHome: View {
                     Button("New alarm") { model.addAlarm() }.buttonStyle(SeaButtonStyle(isNext ? .soft : .primary))
                     let rows = model.rows(for: state)
                     ForEach(rows.on + rows.off) { alarm in
-                        Rectangle().fill(Palette.rule).frame(height: 1.5)
                         AlarmRow(alarm: alarm, model: model, now: now, isFrozen: true, onToggle: { onToggle(alarm, $0) })
                     }
                     if model.offersBedtimeReminders, isNext {

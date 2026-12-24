@@ -34,6 +34,10 @@ before the tide does the rest. The app is called WakeDash; Pebble is only the ch
   who swiped up for the settings changed their alarm without noticing.
 - **Calm wheels.** A row is 64 points for one hour or five minutes, and a flick turns four rows at most (`CalmTurn`). Finding a
   time is about stopping.
+- **What opens, floats.** An alarm in the water lies on its own surface, which sinks under the finger together with
+  its switch. No chevrons. The switch is the only part that doesn't open the alarm.
+- **Nothing hides without saying so.** Alarms under the sand are counted on a small marker ("2 more alarms"), which
+  brings them up when tapped and leaves when all of them are in sight.
 - **Show it, don't explain it.** The wheel rolls into place once when the editor opens. There is no hint to read.
 
 ## Tokens (`WakeDashDesignSystem`)
