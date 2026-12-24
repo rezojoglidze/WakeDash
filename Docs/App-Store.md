@@ -33,19 +33,19 @@ Capture on a 6.9-inch simulator with `Scripts/screenshots.sh`, in this order. Th
 
 | # | Screen | Caption |
 |---|---|---|
-| 1 | `math` | Don't snooze. Dash. |
-| 2 | `goodmorning` | Finish. The sun comes up. |
-| 3 | `editor-light` | Math, memory or a barcode |
-| 4 | `alarms-light` | Know exactly when you'll wake |
-| 5 | `insights-light` | See your mornings get easier |
+| 1 | `home-light` | Pebble drifts while you sleep |
+| 2 | `stack` | Pull Pebble back to stop the alarm |
+| 3 | `goodmorning` | Got you. |
+| 4 | `editor-light` | Set the time with the tide |
+| 5 | `raft-light` | Every morning, one more holds on |
 
 ## Review notes
 
-> WakeDash uses AlarmKit. Finish the welcome with "Wake me at …" and allow alarms, then set a one-time alarm
-> for the next minute. When it rings, tap "Solve to wake up" and answer the questions. Tapping Stop makes it
+> WakeDash uses AlarmKit. Finish the welcome with "Hold on until …" and allow alarms, then set a one-time alarm
+> for the next minute. When it rings, tap "Pull it back" and stack stones that add up to each sum. Tapping Stop makes it
 > ring again after two minutes by design: that is what the app is for, and it is explained on first launch.
 > The user can always end it: "Having trouble?" > "Stop in an emergency" stops any alarm after 10 seconds.
-> The camera is only for the optional Barcode mission (New alarm > Mission > Barcode). "Preview this alarm" in the
+> The camera is only for the optional barcode mission (New alarm > To stop it > Dive). "Rehearse" in the
 > editor shows the whole experience without waiting for an alarm.
 
 ## Before submitting

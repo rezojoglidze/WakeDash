@@ -1,32 +1,36 @@
-Don't snooze. Dash.
+Otters hold on to each other so they do not drift apart. Pebble holds on to you.
 
-WakeDash is the alarm clock for people who turn alarms off in their sleep. To stop it, you finish a small mission. Tap Stop without it, and the alarm rings again.
-
-Every step moves the dash along the horizon and lifts the sun a little higher. When you're done, it's morning on your screen, too.
+WakeDash is the alarm clock for people who turn alarms off in their sleep. When it rings, Pebble the sea otter drifts away, and only a small mission brings Pebble back. Tap Stop without it, and the alarm rings again.
 
 PICK A MISSION FOR EVERY ALARM
-• Math: from easy sums up to 30 to problems that need a clear head.
-• Memory: tiles light up. Tap them from memory.
-• Barcode: scan the toothpaste, the coffee, anything that gets you out of bed.
-• Choose the level and how many rounds. Try everything first with a full preview.
+• Stack: build the answer to a sum from stones of 50, 10 and 1. Or type it.
+• Pearls: shells open for a moment. Find the pearls from memory.
+• Dive: scan the barcode on the toothpaste, the coffee, anything that gets you out of bed.
+• Choose the level and how many rounds. Rehearse the whole alarm before you trust it.
 
 IT KNOWS THE TRICKS
 • Stop it without finishing, and it's back in two minutes.
-• Tough love: back every minute, and never the easy level.
-• Wake-up check: a few minutes later it asks if you're still up. No answer, and the alarm rings again.
+• Strong current: back every minute, and never the easy level.
+• "Still up?": a few minutes later Pebble looks for you. No answer, and the alarm rings again.
 • Rings in Silent mode and with a Focus on.
 
-NINE ORIGINAL SOUNDS
-From soft drops and birdsong to a signal that's hard to ignore. Listen first, then choose one for each alarm.
+SET THE TIME WITH THE TIDE
+Drag the sea up or down, or use the wheel you know. Day off tomorrow? Skip one morning, and the alarm is back by itself.
+
+THE RAFT ONLY GROWS
+Every morning you get up, one more otter joins. Miss one, and nobody lets go. See how long it takes you to get up, and how often the first ring is enough.
 
 SLEEP ENOUGH, TOO
-See when to go to bed for the hours you want, and get a gentle reminder 30 minutes before.
+See when to drift off for the hours you want, and let Pebble call you 30 minutes before.
 
-WATCH MORNINGS GET EASIER
-Your streak, how long it takes you to get up, and how often the first ring is enough.
+ALSO WITHOUT OPENING IT
+Widgets for the Home and Lock Screen show the next alarm and skip it once. Between two rings, a Live Activity counts down.
+
+NINE ORIGINAL SOUNDS
+From calm water to rough sea. Listen first, then choose one for each alarm.
 
 FOR EVERYONE
-VoiceOver, Dynamic Type and Reduce Motion are supported. If a mission isn't possible, solve math instead. In an emergency you can always stop the alarm.
+VoiceOver, Dynamic Type and Reduce Motion are supported. If a mission isn't possible, solve sums instead. In an emergency you can always stop the alarm.
 
 PRIVATE BY DESIGN
 No account, no ads, no tracking. Your alarms and history stay on your iPhone.
