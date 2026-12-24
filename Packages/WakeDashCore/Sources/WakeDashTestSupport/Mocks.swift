@@ -230,3 +230,14 @@ public final class MockSoundPreview: SoundPreviewing {
     public func play(_ sound: AlarmSound) { playing = sound }
     public func stop() { playing = nil }
 }
+
+public final class MockGlances: GlancePublishing {
+    public private(set) var board: WidgetBoard?
+    public private(set) var drift: Drift?
+
+    public init() {}
+
+    public func publish(_ board: WidgetBoard) { self.board = board }
+    public func show(_ drift: Drift, place: String) async { self.drift = drift }
+    public func endDrift() async { drift = nil }
+}

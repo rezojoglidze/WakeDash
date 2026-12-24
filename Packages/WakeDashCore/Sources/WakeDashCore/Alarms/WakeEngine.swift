@@ -35,6 +35,7 @@ public final class WakeEngine {
     @ObservationIgnored private let history: any WakeHistoryRepository
     @ObservationIgnored private let store: any WakeStateStoring
     @ObservationIgnored private let reminders: any ReminderScheduling
+    @ObservationIgnored private let glances: any GlancePublishing
     @ObservationIgnored private let preferences: Preferences
     @ObservationIgnored private let router: AppRouter
     @ObservationIgnored private let now: () -> Date
@@ -68,6 +69,7 @@ public final class WakeEngine {
         history: any WakeHistoryRepository,
         store: any WakeStateStoring,
         reminders: any ReminderScheduling,
+        glances: any GlancePublishing,
         preferences: Preferences,
         router: AppRouter,
         storageIsTemporary: Bool = false,
@@ -79,6 +81,7 @@ public final class WakeEngine {
         self.history = history
         self.store = store
         self.reminders = reminders
+        self.glances = glances
         self.preferences = preferences
         self.router = router
         self.storageIsTemporary = storageIsTemporary
@@ -362,6 +365,8 @@ public final class WakeEngine {
         endPauses()
         noticeTimeZoneChange()
         discardExpiredSession()
+        // Also when the app was killed before it could take it away.
+        if store.session == nil { await glances.endDrift() }
         permission = system.permission
         guard permission == .authorized else {
             unscheduled = Set(alarms.filter(\.isEnabled).map(\.id))
@@ -574,6 +579,7 @@ public final class WakeEngine {
         case .exhausted(let cancel):
             cancel.filter { !keeping.contains($0) }.forEach(cancelSystemAlarm)
             store.session = session
+            await glances.endDrift()
         case .scheduleReRing(_, let cancel):
             store.session = session
             await scheduleReRings(replacing: cancel.filter { !keeping.contains($0) })
@@ -619,6 +625,18 @@ public final class WakeEngine {
             session.reRingIDs = scheduled
         }
         store.session = session
+        // Last, because everything that rings matters more.
+        if scheduled.isEmpty {
+            await glances.endDrift()
+        } else {
+            await glances.show(
+                Drift(
+                    ringsAt: now().addingTimeInterval(context.reRingInterval), label: context.label,
+                    stops: session.reRingCount
+                ),
+                place: preferences.seaPlace
+            )
+        }
     }
 
     /// Remembers how far the mission got and pushes the next ring back: progress buys time.
@@ -693,6 +711,7 @@ public final class WakeEngine {
             }
         }
         await updateBackups()
+        await glances.endDrift()
     }
 
     private func save(_ record: WakeRecord) {
@@ -793,11 +812,17 @@ public final class WakeEngine {
         wakeChecks = store.wakeChecks.values.sorted { $0.asksAt < $1.asksAt }
     }
 
-    // MARK: - Reminders
+    // MARK: - Reminders and widgets
 
-    /// Replaces all bedtime reminders to match the current alarms and preferences.
+    /// Brings everything that is prepared ahead in line with the current alarms and preferences: the bedtime
+    /// reminders and the widgets.
     public func refreshReminders() async {
         await serialized { [self] in
+            glances.publish(WidgetBoard(
+                alarms: permission == .authorized
+                    ? alarms.filter { $0.isEnabled && !unscheduled.contains($0.id) } : [],
+                sleepGoalHours: preferences.sleepGoalHours, place: preferences.seaPlace, now: now(), calendar: calendar()
+            ))
             let list = preferences.bedtimeReminders
                 ? ReminderPlanner.reminders(
                     for: alarms,
