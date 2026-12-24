@@ -37,8 +37,8 @@ public struct AlarmsView: View {
                         .ignoresSafeArea()
                     if let editor = model.editor {
                         TideEditor(
-                            model: editor, tide: $tide, sheet: $editorSheet, screen: screen,
-                            onSave: save, onDelete: delete, onClose: close
+                            model: editor, tide: $tide, sheet: $editorSheet, screen: screen, now: now,
+                            onPat: pat, onSettle: settle, onSave: save, onDelete: delete, onClose: close
                         )
                         .transition(.opacity)
                     } else {
@@ -87,10 +87,11 @@ public struct AlarmsView: View {
 
     // MARK: - The scene
 
-    /// What makes the sea move to another place. Dragging and scrolling follow the finger instead.
+    /// What makes the sea move to another place. Scrolling follows the finger instead.
     private struct SceneKey: Equatable {
         var state: String
         var isEditing: Bool
+        var minutes: Int?
         var sheetIsOpen: Bool
         var rowsHeight: CGFloat
         var headerHeight: CGFloat
@@ -99,7 +100,8 @@ public struct AlarmsView: View {
 
     private func scene(_ state: SeaState) -> SceneKey {
         SceneKey(
-            state: state.name, isEditing: model.editor != nil, sheetIsOpen: editorSheet != nil,
+            state: state.name, isEditing: model.editor != nil, minutes: model.editor?.minutes,
+            sheetIsOpen: editorSheet != nil,
             rowsHeight: layout.rowsHeight, headerHeight: layout.headerHeight, isDark: colorScheme == .dark
         )
     }
@@ -113,8 +115,6 @@ public struct AlarmsView: View {
         look.pebble.nudge = nudge
         look.splash = splash
         look.pebble.kelp = 1
-        // The pole fades where the editor left it.
-        look.tide = tide.last
         look.bed = screen.height - screen.groundHeight
         look.deep = max(layout.rowsHeight + 34 - layout.scrolled, 0)
         if layout.rowsHeight == 0, model.rows(for: state).off.isEmpty { look.deep = 160 }
@@ -144,24 +144,21 @@ public struct AlarmsView: View {
     }
 
     private func editorLook(_ editor: AlarmEditorViewModel, on screen: Screen, isDark: Bool) -> SeaLook {
-        let minutes = tide.minutes ?? Double(editor.minutes)
         // Bright as it will be outside, but a dark screen never becomes a lamp.
-        let light = SeaLight.at(minutes: minutes)
+        let light = SeaLight.at(minutes: Double(editor.minutes))
         var look = SeaLook(
-            level: tide.level ?? tide.rest(at: editor.minutes),
+            level: tide.rest(at: editor.minutes) - tide.scrolled,
             light: isDark ? min(light, SeaLight.ringing) : max(light, SeaLight.dawn)
         )
-        look.tide = minutes
-        look.pole = 1
-        look.deep = max(tide.bottom - look.level, 40)
-        look.pebble.scale = 0.66 * screen.scale
-        look.pebble.x = -48 * screen.scale
+        look.deep = max(tide.bottom - tide.rest(at: editor.minutes), 24)
+        // As large as the room between the time and the settings allows.
+        let room = (tide.bottom - tide.top + Tide.pebbleHeight) / (Tide.pebbleHeight + 26)
+        look.pebble.scale = min(max(room, 0.4), 1) * 0.72 * screen.scale
         look.pebble.kelp = 1
         look.splash = splash
         look.pebble.nudge = nudge
         if editorSheet != nil {
             look.level = screen.top + 118
-            look.pole = 0
             look.pebble.scale = 0.36 * screen.scale
             look.pebble.x = 112 * screen.scale
         }
@@ -189,6 +186,13 @@ public struct AlarmsView: View {
         nudge = 0
         withAnimation(.linear(duration: 0.9)) { nudge = 1 } completion: { nudge = 0 }
         makeSplash()
+    }
+
+    /// A wheel has come to rest: Pebble feels it too.
+    private func settle() {
+        haptics.play(.land)
+        guard !reduceMotion, nudge == 0 else { return }
+        withAnimation(.linear(duration: 0.7)) { nudge = 1 } completion: { nudge = 0 }
     }
 
     private func makeSplash() {
@@ -223,9 +227,7 @@ public struct AlarmsView: View {
 
     private func close() {
         editorSheet = nil
-        if let editor = model.editor { tide.last = Double(editor.minutes) }
-        tide.level = nil
-        tide.minutes = nil
+        tide.scrolled = 0
         model.closeEditor()
     }
 }

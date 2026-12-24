@@ -11,6 +11,8 @@ public final class SeaHaptics {
         case sink
         /// Something light pops up.
         case rise
+        /// A wheel comes to rest.
+        case land
         /// A long pull, and a tap when Pebble arrives.
         case pull
         /// Two rising taps and a splash.
@@ -53,6 +55,8 @@ public final class SeaHaptics {
                 events: [tap(at: 0.18, intensity: 0.45, sharpness: 0.5), tap(at: 0.42, intensity: 0.7, sharpness: 0.6)],
                 parameters: []
             )
+        case .land:
+            try CHHapticPattern(events: [tap(at: 0, intensity: 0.6, sharpness: 0.25)], parameters: [])
         case .pull:
             try CHHapticPattern(
                 events: [

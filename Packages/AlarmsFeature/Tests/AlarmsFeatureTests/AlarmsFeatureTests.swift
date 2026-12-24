@@ -108,7 +108,7 @@ struct AlarmsFeatureTests {
     }
 
     @Test
-    func theTideSetsAnyTimeOfTheDay() throws {
+    func anyTimeOfTheDayCanBeSet() throws {
         let model = makeModel(TestEnvironment())
         model.addAlarm()
         let editor = try #require(model.editor)
@@ -119,6 +119,9 @@ struct AlarmsFeatureTests {
         #expect(editor.minutes == 23 * 60 + 50, "Past midnight is the evening before")
         editor.minutes = 24 * 60 + 5
         #expect(editor.minutes == 5)
+        editor.hour = 18
+        editor.minute = 40
+        #expect(editor.minutes == 18 * 60 + 40, "One wheel must not turn the other")
     }
 
     @Test
@@ -126,8 +129,7 @@ struct AlarmsFeatureTests {
         let tide = Tide(top: 300, bottom: 500)
         for minutes in stride(from: 0, to: 1440, by: 5) { #expect((300...500).contains(tide.rest(at: minutes))) }
         #expect(tide.rest(at: 6 * 60) > tide.rest(at: 9 * 60), "Later alarms float higher")
-        #expect(tide.limited(900) == 500)
-        #expect(Tide(top: 300, bottom: 200).limited(100) == 300, "A tiny screen must not crash")
+        #expect(Tide(top: 300, bottom: 200).rest(at: 1200) == 250, "A tiny screen leaves no room to move")
     }
 
     @Test

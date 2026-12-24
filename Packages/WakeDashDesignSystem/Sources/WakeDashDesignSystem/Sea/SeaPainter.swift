@@ -312,47 +312,4 @@ struct SeaPainter {
             style: .init(lineWidth: 4, lineCap: .round, lineJoin: .round)
         )
     }
-
-    // MARK: - Tide pole
-
-    /// The height of an hour on the tide pole.
-    static let hourHeight: CGFloat = 70
-
-    func tidePole(in context: GraphicsContext, minutes: Double, level: CGFloat, opacity: Double) {
-        let x = size.width - 64
-        var layer = context
-        layer.opacity = opacity
-        layer.clip(to: Path(roundedRect: CGRect(x: x, y: level - 206, width: 26, height: size.height), cornerRadius: 13))
-        layer.fill(Path(CGRect(x: x, y: 0, width: 26, height: size.height)), with: .color(Color(hex: 0xFFF4DF)))
-        // Stripes move with the hours, so the pole rolls when the sea has reached its highest or lowest point.
-        let half = Self.hourHeight / 2
-        let offset = CGFloat(minutes / 60).truncatingRemainder(dividingBy: 1) * Self.hourHeight
-        for y in stride(from: level + offset - 30 * half, through: size.height + half, by: Self.hourHeight) {
-            layer.fill(Path(CGRect(x: x, y: y, width: 26, height: half)), with: .color(Color(hex: 0xFF7A5C)))
-        }
-    }
-
-    func tideLabels(in context: GraphicsContext, minutes: Double, level: CGFloat, deep: CGFloat, light: Double, opacity: Double) {
-        let nearest = Int((minutes / 60).rounded())
-        for hour in (nearest - 4)...(nearest + 4) {
-            // Later hours are higher up.
-            let y = level - (CGFloat(hour) - CGFloat(minutes / 60)) * Self.hourHeight
-            // Not on the waves, where nobody could read it, and not behind what stands in the deep.
-            guard y > level - 196, y < level + min(150, deep - 8), abs(y - level) > 16 else { continue }
-            var layer = context
-            layer.opacity = opacity
-            let isUnderWater = y > level + 4
-            layer.draw(
-                Text(Self.label(hour: (hour % 24 + 24) % 24))
-                    .font(Typography.fixed(17, .semibold))
-                    .foregroundStyle(isUnderWater ? Color(hex: 0xE2F5F1) : SeaLight.ink(light)),
-                at: CGPoint(x: size.width - 78, y: y), anchor: .trailing
-            )
-        }
-    }
-
-    private static func label(hour: Int) -> String {
-        let date = Calendar.current.date(from: DateComponents(year: 2001, month: 1, day: 15, hour: hour)) ?? .now
-        return date.formatted(.dateTime.hour())
-    }
 }

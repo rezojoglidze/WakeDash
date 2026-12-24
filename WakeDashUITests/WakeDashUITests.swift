@@ -105,23 +105,51 @@ final class WakeDashUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 15))
     }
 
-    func testDraggingTheSeaSetsTheTime() {
+    private var hour: XCUIElement { app.descendants(matching: .any)["Hour"].firstMatch }
+    private var minutes: XCUIElement { app.descendants(matching: .any)["Minutes"].firstMatch }
+
+    /// The wheels are read once they have come to rest.
+    private func waitFor(_ wheel: XCUIElement, _ value: String) {
+        let predicate = NSPredicate(format: "value BEGINSWITH %@", value)
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: wheel)
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 5), .completed, "\(wheel.value ?? "nothing") instead of \(value)")
+    }
+
+    func testOnlyTheDigitsSetTheTime() {
         openEditor()
-        let time = app.buttons["Time"]
-        let before = time.value as? String
-        // The empty water between Pebble and the settings, away from the buttons.
-        let sea = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.62))
-        sea.press(forDuration: 0.1, thenDragTo: sea.withOffset(CGVector(dx: 0, dy: -100)))
-        snap("editor-dragged")
-        let dragged = time.value as? String
-        XCTAssertNotEqual(before, dragged)
-        app.buttons["Later"].tap()
-        XCTAssertNotEqual(time.value as? String, dragged)
-        app.buttons["Earlier"].tap()
-        XCTAssertEqual(time.value as? String, dragged)
-        time.tap()
-        XCTAssertTrue(app.datePickers.firstMatch.waitForExistence(timeout: 5))
-        snap("editor-time")
+        waitFor(hour, "7")
+        waitFor(minutes, "0")
+
+        // The next number is one row away: a tap goes there, and so does dragging by one row.
+        let middle = CGVector(dx: 0.85, dy: 0.5)
+        hour.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.84)).tap()
+        waitFor(hour, "8")
+        let digits = minutes.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+        digits.press(forDuration: 0.05, thenDragTo: digits.withOffset(CGVector(dx: 0, dy: -64)), withVelocity: .slow, thenHoldForDuration: 0.1)
+        waitFor(minutes, "5")
+
+        // What users do next: swipe up to get to the settings. The time has to stay.
+        let settings = button(startingWith: "Sound").coordinate(withNormalizedOffset: middle)
+        settings.press(forDuration: 0.02, thenDragTo: settings.withOffset(CGVector(dx: 0, dy: -260)), withVelocity: .fast, thenHoldForDuration: 0)
+        app.swipeUp()
+        app.swipeDown()
+        waitFor(minutes, "5")
+        waitFor(hour, "8")
+        snap("editor-wheel")
+    }
+
+    func testAnExactTimeCanBeTyped() {
+        openEditor()
+        app.buttons["Type the time"].tap()
+        XCTAssertTrue(app.buttons["Set the time"].waitForExistence(timeout: 5))
+        for digit in ["6", "5", "2"] { app.buttons[digit].firstMatch.tap() }
+        snap("editor-typed")
+        app.buttons["Set the time"].tap()
+        waitFor(hour, "6")
+        waitFor(minutes, "52")
+        snap("editor-exact")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(button(startingWith: "6:52").waitForExistence(timeout: 5))
     }
 
     func testEverySettingOpensFromTheEditor() {
