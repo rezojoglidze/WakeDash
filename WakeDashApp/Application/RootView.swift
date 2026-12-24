@@ -71,13 +71,14 @@ private struct LaunchReveal: View {
     var body: some View {
         if !isGone {
             Color("LaunchBackground")
-                .overlay { Image("LaunchMark").offset(y: hasDived && !reduceMotion ? 220 : 0) }
+                .overlay { Image("LaunchPebble").offset(y: hasDived && !reduceMotion ? 220 : 0) }
                 .opacity(hasDived ? 0 : 1)
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
                 .onAppear {
-                    withAnimation(.smooth(duration: 0.55)) { hasDived = true } completion: { isGone = true }
+                    // The system fades its launch screen out first. Moving at once would show two heads.
+                    withAnimation(.smooth(duration: 0.55).delay(0.3)) { hasDived = true } completion: { isGone = true }
                 }
         }
     }

@@ -55,7 +55,7 @@ struct Icon: View {
 }
 
 /// Only the head, for the launch screen.
-struct LaunchMark: View {
+struct LaunchPebble: View {
     var body: some View {
         Canvas { context, size in
             context.scaleBy(x: size.width / PebbleArt.headSize.width, y: size.width / PebbleArt.headSize.width)
@@ -82,6 +82,6 @@ try MainActor.assumeIsolated {
     try write(Icon(look: .dark), isOpaque: true, to: "\(assets)/AppIcon.appiconset/icon-dark.png")
     try write(Icon(look: .tinted), isOpaque: true, to: "\(assets)/AppIcon.appiconset/icon-tinted.png")
     for scale in [2, 3] {
-        try write(LaunchMark(), scale: CGFloat(scale), to: "\(assets)/LaunchMark.imageset/launch-mark@\(scale)x.png")
+        try write(LaunchPebble(), scale: CGFloat(scale), to: "\(assets)/LaunchPebble.imageset/launch-pebble@\(scale)x.png")
     }
 }
