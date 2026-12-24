@@ -20,15 +20,25 @@ public final class AlarmsViewModel {
     @ObservationIgnored private let preferences: Preferences
     @ObservationIgnored private let router: AppRouter
 
-    public init(engine: WakeEngine, preferences: Preferences, router: AppRouter) {
+    @ObservationIgnored private let sounds: any SoundPreviewing
+    @ObservationIgnored private let scanner: any BarcodeScanning
+
+    public init(
+        engine: WakeEngine, preferences: Preferences, router: AppRouter,
+        sounds: any SoundPreviewing, scanner: any BarcodeScanning
+    ) {
         self.engine = engine
         self.preferences = preferences
         self.router = router
+        self.sounds = sounds
+        self.scanner = scanner
     }
 
     var alarms: [AlarmItem] { engine.alarms }
     var permission: AlarmPermission { engine.permission }
     var sleepGoal: String { preferences.sleepGoalHours.formatted() }
+
+    var wakeCheck: WakeCheck? { engine.wakeChecks.first }
 
     /// Reminders are on by default but can't be delivered until notifications are allowed.
     var offersBedtimeReminders: Bool {
@@ -84,15 +94,17 @@ public final class AlarmsViewModel {
     public func addAlarm() { edit(nil) }
 
     func edit(_ alarm: AlarmItem?) {
-        editor = AlarmEditorViewModel(alarm: alarm, engine: engine, preferences: preferences, router: router)
+        editor = AlarmEditorViewModel(
+            alarm: alarm, engine: engine, preferences: preferences, router: router, sounds: sounds, scanner: scanner
+        )
     }
 
     func setEnabled(_ enabled: Bool, _ alarm: AlarmItem) async { await engine.setEnabled(enabled, id: alarm.id) }
     func delete(_ alarm: AlarmItem) async { await engine.delete(id: alarm.id) }
 
-    func tryChallenge(_ alarm: AlarmItem) {
-        router.presentPreview(ChallengeConfig(context: WakeContext(alarm: alarm)))
-    }
+    func preview(_ alarm: AlarmItem) { router.rehearse(alarm) }
+
+    func confirmAwake(_ check: WakeCheck) async { await engine.confirmAwake(alarmID: check.context.alarmID) }
 
     func requestAlarmPermission() async { await engine.requestAuthorization() }
     func allowBedtimeReminders() async { await engine.requestNotificationAuthorization() }

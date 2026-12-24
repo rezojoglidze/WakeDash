@@ -45,6 +45,16 @@ public struct AlarmListView: View {
                 Section { permissionBanner }
                     .listRowBackground(Palette.card)
             }
+            if let check = model.wakeCheck {
+                Section {
+                    TimelineView(.periodic(from: check.asksAt, by: 60)) { context in
+                        WakeCheckCard(check: check, isAsking: context.date >= check.asksAt) {
+                            Task { await model.confirmAwake(check) }
+                        }
+                    }
+                }
+                .listRowBackground(Palette.card)
+            }
             if model.showsNextAlarm {
                 Section {
                     TimelineView(.everyMinute) { context in
@@ -68,7 +78,7 @@ public struct AlarmListView: View {
                     )
                     .contextMenu {
                         Button("Edit", systemImage: "pencil") { model.edit(alarm) }
-                        Button("Try the challenge", systemImage: "brain.head.profile") { model.tryChallenge(alarm) }
+                        Button("Preview", systemImage: "play") { model.preview(alarm) }
                         Button("Delete", systemImage: "trash", role: .destructive) { delete(alarm) }
                     }
                     .swipeActions {
@@ -99,7 +109,7 @@ public struct AlarmListView: View {
                     : "Allow alarms so WakeDash can wake you, even when your phone is on silent."
             )
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.textSecondary)
             if model.permission == .denied {
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
@@ -115,21 +125,48 @@ public struct AlarmListView: View {
 
     private var reminderOffer: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Label("A nudge before bed?", systemImage: "moon.stars.fill")
-                .font(.headline)
+            Label {
+                Text("A nudge before bed?")
+            } icon: {
+                Image(systemName: "moon.stars.fill").foregroundStyle(Palette.accent)
+            }
+            .font(.headline)
             Text("Get a reminder 30 minutes before the bedtime that gives you \(model.sleepGoal) hours.")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.textSecondary)
             HStack(spacing: Spacing.l) {
                 Button("Remind me") { Task { await model.allowBedtimeReminders() } }
                     .fontWeight(.semibold)
                     .foregroundStyle(Palette.accent)
                 Button("No thanks") { model.declineBedtimeReminders() }
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.textSecondary)
             }
             .buttonStyle(.borderless)
             .frame(minHeight: 44)
         }
         .padding(.top, Spacing.xxs)
+    }
+}
+
+/// The wake-up check as it stands: announced, or waiting for an answer.
+private struct WakeCheckCard: View {
+    let check: WakeCheck
+    let isAsking: Bool
+    let onConfirm: () -> Void
+
+    var body: some View {
+        if isAsking {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                Text("Still up?").font(Typography.title)
+                Text("Confirm, or your alarm rings again shortly.")
+                    .font(.subheadline)
+                    .foregroundStyle(Palette.textSecondary)
+                Button("I'm awake", action: onConfirm).buttonStyle(PrimaryButtonStyle())
+            }
+            .padding(.vertical, Spacing.xs)
+        } else {
+            Label("Wake-up check at \(check.asksAt.formatted(date: .omitted, time: .shortened))", systemImage: "bell.badge")
+                .font(.subheadline)
+        }
     }
 }

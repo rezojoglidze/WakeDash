@@ -7,10 +7,12 @@ struct AlarmDraft: Equatable {
     var time: Date
     var label: String
     var weekdays: Set<Int>
+    var mission: Mission
+    var barcode: Barcode?
     var problemCount: Int
     var difficulty: Difficulty
     var sound: AlarmSound
-    var stayAwakeCheck: Bool
+    var wakeCheckMinutes: Int?
     var toughLove: Bool
 
     init(alarm: AlarmItem = AlarmItem()) {
@@ -18,16 +20,21 @@ struct AlarmDraft: Equatable {
         time = ClockTime.date(hour: alarm.hour, minute: alarm.minute)
         label = alarm.label
         weekdays = Set(alarm.weekdays)
+        mission = alarm.mission
+        barcode = alarm.barcode
         problemCount = alarm.problemCount
         difficulty = alarm.difficulty
         sound = alarm.sound
-        stayAwakeCheck = alarm.stayAwakeCheck
+        wakeCheckMinutes = alarm.wakeCheckMinutes
         toughLove = alarm.toughLove
     }
 
     /// The edited alarm. Saving always switches it on.
     var alarm: AlarmItem {
         let parts = ClockTime.components(of: time)
+        let barcode = barcode.map {
+            Barcode(payload: $0.payload, name: $0.name.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
         return AlarmItem(
             id: original.id,
             hour: parts.hour,
@@ -35,13 +42,18 @@ struct AlarmDraft: Equatable {
             label: label.trimmingCharacters(in: .whitespacesAndNewlines),
             weekdays: weekdays.sorted(),
             isEnabled: true,
+            mission: mission,
+            barcode: barcode,
             problemCount: problemCount,
             difficulty: difficulty,
             sound: sound,
-            stayAwakeCheck: stayAwakeCheck,
+            wakeCheckMinutes: wakeCheckMinutes,
             toughLove: toughLove
         )
     }
+
+    /// A barcode mission needs a code to look for.
+    var isComplete: Bool { mission != .barcode || barcode != nil }
 
     mutating func toggle(_ weekday: Int) {
         if weekdays.remove(weekday) == nil { weekdays.insert(weekday) }

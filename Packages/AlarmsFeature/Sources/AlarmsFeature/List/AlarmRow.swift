@@ -22,7 +22,7 @@ struct AlarmRow: View {
                         .minimumScaleFactor(0.6)
                     Text(subtitle)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.textSecondary)
                         .lineLimit(2)
                     if willNotRing {
                         Label("Won't ring", systemImage: "exclamationmark.triangle.fill")
@@ -54,8 +54,15 @@ struct AlarmRow: View {
 
     @ViewBuilder
     private var chips: some View {
-        Chip(Text("\(alarm.problemCount) × \(Text(alarm.effectiveDifficulty.title))"), systemImage: "brain.head.profile")
+        Chip(missionSummary, systemImage: alarm.mission.systemImage)
         if alarm.toughLove { Chip(Text("Tough love"), systemImage: "flame.fill") }
+    }
+
+    private var missionSummary: Text {
+        guard alarm.mission == .barcode else {
+            return Text("\(alarm.problemCount) × \(Text(alarm.effectiveDifficulty.title))")
+        }
+        return alarm.barcode.map(\.name).flatMap { $0.isEmpty ? nil : Text($0) } ?? Text(alarm.mission.title)
     }
 
     private var subtitle: String {
@@ -64,7 +71,7 @@ struct AlarmRow: View {
     }
 
     private var accessibilitySummary: Text {
-        var parts = [time, subtitle, String(localized: "\(alarm.problemCount) problems")]
+        var parts = [time, subtitle, String(localized: alarm.mission.title)]
         if alarm.toughLove { parts.append(String(localized: "Tough love")) }
         if willNotRing { parts.append(String(localized: "Won't ring")) }
         return Text(parts.joined(separator: ", "))

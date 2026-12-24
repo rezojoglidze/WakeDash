@@ -13,7 +13,7 @@ struct NextAlarmCard: View {
             sky
             footer
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Palette.text)
         .clipShape(.rect(cornerRadius: Radius.card))
         .accessibilityElement(children: .combine)
     }
@@ -23,7 +23,7 @@ struct NextAlarmCard: View {
             if let next {
                 Text("Next alarm")
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(Palette.textSecondary)
                 Text(next.countdown)
                     .font(Typography.hero)
                     .contentTransition(.numericText())
@@ -31,7 +31,7 @@ struct NextAlarmCard: View {
                 Text("All alarms are off").font(Typography.title)
                 Text("Sleep in. Nothing will ring.")
                     .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(Palette.textSecondary)
             }
         }
         .padding([.horizontal, .top], Spacing.l - Spacing.xxs)
@@ -47,12 +47,12 @@ struct NextAlarmCard: View {
             if let next {
                 Label("Bed by \(next.bedtime) for \(sleepGoal) h of sleep", systemImage: "bed.double.fill")
                     .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(Palette.textSecondary)
             }
         }
         .padding(.horizontal, Spacing.l - Spacing.xxs)
         .padding(.vertical, Spacing.s)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.ink)
+        .background(Palette.card)
     }
 }

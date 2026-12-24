@@ -6,14 +6,21 @@ import WakeDashTestSupport
 
 @MainActor
 struct AlarmsFeatureTests {
+    private let sounds = MockSoundPreview()
+    private let scanner = MockBarcodeScanner()
+
     private func makeModel(_ env: TestEnvironment) -> AlarmsViewModel {
-        AlarmsViewModel(engine: env.engine, preferences: env.preferences, router: env.router)
+        AlarmsViewModel(
+            engine: env.engine, preferences: env.preferences, router: env.router, sounds: sounds, scanner: scanner
+        )
     }
 
     @Test
     func draftRoundTripsAnAlarm() {
         let alarm = AlarmItem(
-            hour: 6, minute: 45, label: "Run", weekdays: [2, 4], problemCount: 4, difficulty: .hard, sound: .pulse
+            hour: 6, minute: 45, label: "Run", weekdays: [2, 4], mission: .barcode,
+            barcode: Barcode(payload: "1", name: "Tea"), problemCount: 4, difficulty: .hard, sound: .pulse,
+            wakeCheckMinutes: 10, toughLove: true
         )
         #expect(AlarmDraft(alarm: alarm).alarm == alarm)
     }
@@ -76,16 +83,74 @@ struct AlarmsFeatureTests {
     }
 
     @Test
-    func editorPreviewsWhatToughLoveWillAsk() {
+    func thePreviewIsTheAlarmAsEditedNotAsSaved() throws {
         let env = TestEnvironment()
         let model = makeModel(env)
         model.addAlarm()
-        let editor = model.editor
-        editor?.draft.difficulty = .easy
-        editor?.draft.toughLove = true
-        #expect(editor?.example == Difficulty.medium.example)
-        editor?.tryChallenge()
-        #expect(env.router.challenge?.config.difficulty == .medium)
-        #expect(env.router.challenge?.mode == .preview)
+        let editor = try #require(model.editor)
+        editor.draft.mission = .memory
+        editor.draft.problemCount = 5
+        editor.draft.difficulty = .easy
+        editor.draft.toughLove = true
+        editor.draft.sound = .harbor
+        editor.preview()
+        let request: ChallengeRequest = try #require(env.router.challenge)
+        #expect(request.config == ChallengeConfig(mission: .memory, problemCount: 5, difficulty: .medium, sound: .harbor))
+        guard case .rehearsal(let ring) = request.mode else { throw MockError() }
+        #expect(ring.reRingMinutes == 1)
+        #expect(env.engine.alarms.isEmpty)
+    }
+
+    @Test
+    func choosingASoundPlaysItAndTappingAgainStopsIt() throws {
+        let model = makeModel(TestEnvironment())
+        model.addAlarm()
+        let editor = try #require(model.editor)
+        editor.choose(.lantern)
+        #expect(editor.draft.sound == .lantern)
+        #expect(sounds.playing == .lantern)
+        editor.choose(.pulse)
+        #expect(sounds.playing == .pulse)
+        editor.choose(.pulse)
+        #expect(sounds.playing == nil)
+        #expect(editor.draft.sound == .pulse)
+        editor.choose(.beacon)
+        sounds.onFinish?()
+        #expect(editor.playingSound == nil)
+    }
+
+    @Test
+    func aBarcodeAlarmCannotBeSavedWithoutACode() async throws {
+        let model = makeModel(TestEnvironment())
+        model.addAlarm()
+        let editor = try #require(model.editor)
+        editor.draft.mission = .barcode
+        #expect(!editor.draft.isComplete)
+
+        editor.registerBarcode()
+        let registration = try #require(editor.registration)
+        let run = Task { await registration.run() }
+        while registration.status != .scanning { await Task.yield() }
+        scanner.see("4006381333931")
+        await run.value
+        #expect(registration.status == .found)
+        #expect(!scanner.isRunning)
+        editor.finishRegistration()
+        #expect(editor.draft.barcode?.payload == "4006381333931")
+        #expect(editor.draft.isComplete)
+        #expect(editor.registration == nil)
+    }
+
+    @Test
+    func registeringExplainsAMissingCamera() async {
+        scanner.permission = .denied
+        let denied = BarcodeRegistration(scanner: scanner)
+        await denied.run()
+        #expect(denied.status == .denied)
+        scanner.permission = .authorized
+        scanner.fails = true
+        let broken = BarcodeRegistration(scanner: scanner)
+        await broken.run()
+        #expect(broken.status == .unavailable)
     }
 }

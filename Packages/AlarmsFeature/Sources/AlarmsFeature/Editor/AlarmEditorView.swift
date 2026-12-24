@@ -18,12 +18,9 @@ struct AlarmEditorView: View {
                 Group {
                     timeSection
                     repeatSection
-                    challengeSection
-                    extrasSection
-                    soundSection
-                    Section("Label") {
-                        TextField("Alarm label", text: $model.draft.label).submitLabel(.done)
-                    }
+                    MissionSection(model: model)
+                    followUpSection
+                    detailSection
                     if !model.isNew { deleteSection }
                 }
                 .listRowBackground(Palette.card)
@@ -31,6 +28,7 @@ struct AlarmEditorView: View {
             .scrollContentBackground(.hidden)
             .background(Palette.canvas)
             .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom) { previewButton }
             .navigationTitle(model.isNew ? "New alarm" : "Edit alarm")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -42,11 +40,32 @@ struct AlarmEditorView: View {
                         Task.immediate { await model.save() }
                         dismiss()
                     }
+                    .disabled(!model.draft.isComplete)
                 }
             }
         }
         // Swiping down would lose edits without a word.
         .interactiveDismissDisabled(model.draft != AlarmDraft(alarm: model.draft.original))
+        .onDisappear { model.stopSound() }
+        .sheet(item: $model.registration) { registration in
+            BarcodeRegistrationView(model: registration) { model.finishRegistration() }
+        }
+    }
+
+    private var previewButton: some View {
+        Button { model.preview() } label: {
+            Label("Preview this alarm", systemImage: "play.fill")
+                .font(.headline)
+                .foregroundStyle(Palette.accent)
+                .padding(.horizontal, Spacing.l)
+                .frame(minHeight: 50)
+                .glassEffect(.regular.interactive(), in: .capsule)
+        }
+        .buttonStyle(.plain)
+        .disabled(!model.draft.isComplete)
+        .opacity(model.draft.isComplete ? 1 : 0.5)
+        .padding(.bottom, Spacing.xs)
+        .accessibilityHint("Rings now, exactly as it is set up here. Nothing is saved.")
     }
 
     private var timeSection: some View {
@@ -82,94 +101,58 @@ struct AlarmEditorView: View {
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .foregroundStyle(isOn ? Palette.onAccent : Color.primary)
-                .background(isOn ? Palette.accent : Color.secondary.opacity(0.14), in: .circle)
+                .foregroundStyle(isOn ? Palette.onAccent : Palette.text)
+                .background(isOn ? Palette.accent : Palette.raised, in: .circle)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(WeekdayFormatting.fullSymbol(for: weekday))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
-    private var challengeSection: some View {
+    private var followUpSection: some View {
         Section {
-            Picker("Problems to solve", selection: $model.draft.problemCount) {
-                ForEach(ChallengeLimits.minProblems...ChallengeLimits.maxProblems, id: \.self) { count in
-                    Text("\(count) problems").tag(count)
+            Picker("Wake-up check", selection: $model.draft.wakeCheckMinutes) {
+                Text("Off").tag(Int?.none)
+                ForEach(ChallengeLimits.wakeCheckChoices, id: \.self) { minutes in
+                    Text("After \(minutes) min").tag(Int?.some(minutes))
                 }
             }
-            .pickerStyle(.segmented)
-            Picker("Difficulty", selection: $model.draft.difficulty) {
-                ForEach(Difficulty.allCases) { Text($0.title).tag($0) }
+            Toggle(isOn: $model.draft.toughLove) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Tough love")
+                    Text("Rings again every minute and never goes below medium difficulty.")
+                        .font(.caption)
+                        .foregroundStyle(Palette.textSecondary)
+                }
             }
-            .pickerStyle(.segmented)
-            LabeledContent("Example") {
-                Text(model.example)
-                    .font(Typography.example)
-                    .foregroundStyle(.primary)
-                    .contentTransition(.numericText())
-                    .animation(Motion.step, value: model.example)
-            }
-            Button("Try the challenge", systemImage: "brain.head.profile") { model.tryChallenge() }
+            .tint(Palette.accent)
         } header: {
-            Text("Wake-up challenge")
+            Text("After you stop it")
         } footer: {
-            Text("The alarm only stays off once you solve these. Dismissing it any other way makes it ring again.")
+            Text("The check asks whether you're still up. Without an answer, the alarm rings again.")
         }
     }
 
-    private var extrasSection: some View {
+    private var detailSection: some View {
         Section {
-            toggle(
-                "Stay-awake check",
-                "One more quick question a few minutes after you wake up.",
-                isOn: $model.draft.stayAwakeCheck
-            )
-            toggle(
-                "Tough love",
-                "Re-rings every minute and never goes below medium difficulty.",
-                isOn: $model.draft.toughLove
-            )
-        }
-    }
-
-    private func toggle(_ title: LocalizedStringKey, _ detail: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
-        Toggle(isOn: isOn) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                Text(detail).font(.caption).foregroundStyle(.secondary)
+            NavigationLink {
+                SoundPickerView(model: model)
+            } label: {
+                LabeledContent("Sound") { Text(model.draft.sound.title).foregroundStyle(Palette.textSecondary) }
+            }
+            LabeledContent("Label") {
+                TextField("Alarm", text: $model.draft.label)
+                    .multilineTextAlignment(.trailing)
+                    .submitLabel(.done)
+                    .accessibilityLabel("Alarm label")
             }
         }
-        .tint(Palette.accent)
-    }
-
-    private var soundSection: some View {
-        Section("Sound") {
-            ForEach(AlarmSound.allCases) { sound in
-                let isSelected = model.draft.sound == sound
-                Button { model.draft.sound = sound } label: {
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text(sound.title).foregroundStyle(Color.primary)
-                            Text(sound.subtitle).font(.caption).foregroundStyle(Color.secondary)
-                        }
-                        Spacer()
-                        Image(systemName: "checkmark")
-                            .fontWeight(.semibold)
-                            .foregroundStyle(Palette.accent)
-                            .opacity(isSelected ? 1 : 0)
-                            .accessibilityHidden(true)
-                    }
-                    .contentShape(.rect)
-                }
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
-            }
-        }
-        .sensoryFeedback(.selection, trigger: model.draft.sound)
     }
 
     private var deleteSection: some View {
         Section {
             Button("Delete alarm", role: .destructive) { confirmsDelete = true }
+                .foregroundStyle(Palette.danger)
                 .frame(maxWidth: .infinity)
                 .confirmationDialog("Delete this alarm?", isPresented: $confirmsDelete, titleVisibility: .visible) {
                     Button("Delete", role: .destructive) {
