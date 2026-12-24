@@ -91,6 +91,7 @@ public final class ChallengeViewModel {
         case .memory where !usesAlternative:
             return .memory(MemoryMission(difficulty: config.difficulty, generator: generator, sleep: sleep))
         case .barcode where !usesAlternative:
+            if config.acceptsAnyCode { return .barcode(BarcodeMission(target: nil, scanner: scanner)) }
             if let barcode = config.barcode { return .barcode(BarcodeMission(target: barcode, scanner: scanner)) }
         default:
             break

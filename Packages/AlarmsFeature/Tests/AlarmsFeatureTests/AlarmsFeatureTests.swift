@@ -142,6 +142,23 @@ struct AlarmsFeatureTests {
     }
 
     @Test
+    func anAlarmForAnyCodeNeedsNoRegistration() async throws {
+        let env = TestEnvironment()
+        let model = makeModel(env)
+        model.addAlarm()
+        let editor = try #require(model.editor)
+        editor.draft.mission = .barcode
+        editor.draft.acceptsAnyCode = true
+        #expect(editor.draft.isComplete)
+        await editor.save()
+        let saved = try #require(env.engine.alarms.first)
+        #expect(saved.acceptsAnyCode)
+        #expect(AlarmDraft(alarm: saved).alarm == saved)
+        #expect(env.system.scheduled[saved.id]?.context.mission == .barcode)
+        #expect(env.system.scheduled[saved.id]?.context.acceptsAnyCode == true)
+    }
+
+    @Test
     func registeringExplainsAMissingCamera() async {
         scanner.permission = .denied
         let denied = BarcodeRegistration(scanner: scanner)

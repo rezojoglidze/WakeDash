@@ -186,6 +186,20 @@ struct ChallengeViewModelTests {
     }
 
     @Test
+    func anyCodeEndsTheMissionWhenTheAlarmAcceptsIt() async throws {
+        let model = try await wake(AlarmItem(mission: .barcode, acceptsAnyCode: true, wakeCheckMinutes: nil))
+        guard case .barcode(let barcode) = model.mission else { throw MockError() }
+        #expect(barcode.target == nil)
+        let scan = Task { await model.scan() }
+        await waitUntil { barcode.status == .scanning }
+        scanner.see("https://example.com")
+        await scan.value
+        #expect(model.stage == .finished)
+        #expect(env.store.session == nil)
+        #expect(env.engine.records.first?.mission == .barcode)
+    }
+
+    @Test
     func aDeniedCameraLeadsToMath() async throws {
         scanner.permission = .notDetermined
         scanner.permissionAfterPrompt = .denied

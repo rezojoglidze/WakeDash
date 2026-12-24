@@ -24,6 +24,7 @@ final class WakeAlarm {
     var missionRaw: String = "math"
     var barcodePayload: String?
     var barcodeName: String?
+    var acceptsAnyCode: Bool = false
 
     init(id: UUID) { self.id = id }
 
@@ -42,6 +43,7 @@ final class WakeAlarm {
         missionRaw = item.mission.rawValue
         barcodePayload = item.barcode?.payload
         barcodeName = item.barcode?.name
+        acceptsAnyCode = item.acceptsAnyCode
     }
 
     var item: AlarmItem {
@@ -54,6 +56,7 @@ final class WakeAlarm {
             isEnabled: isEnabled,
             mission: Mission(rawValue: missionRaw) ?? .math,
             barcode: barcodePayload.map { Barcode(payload: $0, name: barcodeName ?? "") },
+            acceptsAnyCode: acceptsAnyCode,
             problemCount: problemCount,
             difficulty: Difficulty(rawValue: difficultyRaw) ?? .medium,
             sound: AlarmSound(rawValue: soundRaw) ?? .sunrise,

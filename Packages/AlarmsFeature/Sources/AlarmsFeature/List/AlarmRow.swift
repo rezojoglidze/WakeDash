@@ -62,6 +62,7 @@ struct AlarmRow: View {
         guard alarm.mission == .barcode else {
             return Text("\(alarm.problemCount) × \(Text(alarm.effectiveDifficulty.title))")
         }
+        if alarm.acceptsAnyCode { return Text("Any code") }
         return alarm.barcode.map(\.name).flatMap { $0.isEmpty ? nil : Text($0) } ?? Text(alarm.mission.title)
     }
 

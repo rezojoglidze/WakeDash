@@ -3,7 +3,7 @@ import Observation
 import QuartzCore
 import WakeDashCore
 
-/// Finds the registered code with the camera.
+/// Finds the registered code, or any code, with the camera.
 @MainActor
 @Observable
 final class BarcodeMission {
@@ -16,7 +16,8 @@ final class BarcodeMission {
         case unavailable
     }
 
-    let target: Barcode
+    /// `nil` when any code will do.
+    let target: Barcode?
     private(set) var status = Status.starting
     private(set) var preview: CALayer?
     private(set) var hasTorch = false
@@ -29,7 +30,7 @@ final class BarcodeMission {
     @ObservationIgnored private let scanner: any BarcodeScanning
     @ObservationIgnored private var lastWrong: String?
 
-    init(target: Barcode, scanner: any BarcodeScanning) {
+    init(target: Barcode?, scanner: any BarcodeScanning) {
         self.target = target
         self.scanner = scanner
     }
@@ -55,7 +56,7 @@ final class BarcodeMission {
             hasTorch = scanner.hasTorch
             status = .scanning
             for await code in codes {
-                if code == target.payload {
+                if target == nil || code == target?.payload {
                     status = .matched
                     stop()
                     return true

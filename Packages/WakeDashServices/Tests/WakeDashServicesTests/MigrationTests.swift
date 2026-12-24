@@ -37,8 +37,57 @@ private enum FirstBuild {
     }
 }
 
+/// The alarms as they were before one could accept any code.
+private enum BeforeAnyCode {
+    @Model
+    final class WakeAlarm {
+        var id: UUID = UUID()
+        var hour: Int = 7
+        var minute: Int = 0
+        var label: String = ""
+        var weekdays: [Int] = []
+        var isEnabled: Bool = true
+        var problemCount: Int = 3
+        var difficultyRaw: String = "medium"
+        var soundRaw: String = "sunrise"
+        var stayAwakeCheck: Bool = true
+        var wakeCheckMinutes: Int = 7
+        var toughLove: Bool = false
+        var createdAt: Date = Date()
+        var missionRaw: String = "math"
+        var barcodePayload: String?
+        var barcodeName: String?
+
+        init() {}
+    }
+}
+
 @MainActor
 struct MigrationTests {
+    @Test
+    func aRegisteredCodeIsStillTheOnlyOneAfterTheUpdate() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "migration-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appending(path: "default.store")
+        do {
+            let container = try ModelContainer(
+                for: BeforeAnyCode.WakeAlarm.self, configurations: ModelConfiguration(url: url)
+            )
+            let context = ModelContext(container)
+            let alarm = BeforeAnyCode.WakeAlarm()
+            alarm.missionRaw = "barcode"
+            alarm.barcodePayload = "123"
+            alarm.barcodeName = "Tea"
+            context.insert(alarm)
+            try context.save()
+        }
+        let alarm = try #require(try SwiftDataStore(configuration: ModelConfiguration(url: url)).alarms().first)
+        #expect(alarm.mission == .barcode)
+        #expect(alarm.barcode == Barcode(payload: "123", name: "Tea"))
+        #expect(!alarm.acceptsAnyCode)
+    }
+
     @Test
     func alarmsAndHistoryOfTheFirstBuildSurviveTheUpdate() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "migration-\(UUID().uuidString)")

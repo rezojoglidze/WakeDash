@@ -33,7 +33,12 @@ struct MissionSection: View {
     private var footer: LocalizedStringKey {
         switch model.draft.mission {
         case .math, .memory: "The alarm only stays off once you finish this."
-        case .barcode: "Pick something away from your bed, like your toothpaste. If the camera fails, you can solve math instead."
+        case .barcode where model.draft.acceptsAnyCode:
+            "Any barcode or QR code stops the alarm, so keep them out of reach of your bed. If the camera fails, you can solve math instead."
+        case .barcode where !model.draft.isComplete:
+            "Scan the code to save this alarm. Pick something away from your bed, like your toothpaste."
+        case .barcode:
+            "Pick something away from your bed, like your toothpaste. If the camera fails, you can solve math instead."
         }
     }
 
@@ -85,6 +90,17 @@ struct MissionSection: View {
 
     @ViewBuilder
     private var barcode: some View {
+        Picker("Code to scan", selection: $model.draft.acceptsAnyCode) {
+            Text("One item").tag(false)
+            Text("Any code").tag(true)
+        }
+        .pickerStyle(.segmented)
+        .padding(.vertical, Spacing.xxs)
+        if !model.draft.acceptsAnyCode { registeredCode }
+    }
+
+    @ViewBuilder
+    private var registeredCode: some View {
         if let code = model.draft.barcode {
             LabeledContent("Item") {
                 TextField("Toothpaste", text: Binding(

@@ -58,6 +58,7 @@ struct ServicesTests {
         alarm.isEnabled = false
         alarm.mission = .barcode
         alarm.barcode = Barcode(payload: "4006381333931", name: "Toothpaste")
+        alarm.acceptsAnyCode = true
         alarm.wakeCheckMinutes = nil
         try store.save(alarm)
         #expect(try store.alarms() == [alarm])

@@ -29,6 +29,7 @@ public enum ChallengeMode: Equatable, Sendable {
 public struct ChallengeConfig: Hashable, Sendable {
     public var mission: Mission
     public var barcode: Barcode?
+    public var acceptsAnyCode: Bool
     public var problemCount: Int
     public var difficulty: Difficulty
     public var sound: AlarmSound
@@ -37,6 +38,7 @@ public struct ChallengeConfig: Hashable, Sendable {
     public init(
         mission: Mission = .math,
         barcode: Barcode? = nil,
+        acceptsAnyCode: Bool = false,
         problemCount: Int,
         difficulty: Difficulty,
         sound: AlarmSound = .sunrise,
@@ -44,6 +46,7 @@ public struct ChallengeConfig: Hashable, Sendable {
     ) {
         self.mission = mission
         self.barcode = barcode
+        self.acceptsAnyCode = acceptsAnyCode
         self.problemCount = problemCount
         self.difficulty = difficulty
         self.sound = sound
@@ -54,6 +57,7 @@ public struct ChallengeConfig: Hashable, Sendable {
         self.init(
             mission: context.mission,
             barcode: context.barcode,
+            acceptsAnyCode: context.acceptsAnyCode,
             problemCount: context.problemCount,
             difficulty: context.difficulty,
             sound: context.sound,

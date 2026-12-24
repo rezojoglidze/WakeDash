@@ -22,7 +22,9 @@ public struct WakeContext: Codable, Hashable, Sendable {
     public var kind: AlarmKind
     public var label: String
     public var mission: Mission
+    /// The code to find. `nil` in a barcode mission that accepts any code.
     public var barcode: Barcode?
+    public var acceptsAnyCode: Bool
     public var problemCount: Int
     public var difficulty: Difficulty
     public var sound: AlarmSound
@@ -48,6 +50,7 @@ public struct WakeContext: Codable, Hashable, Sendable {
         label: String = "",
         mission: Mission = .math,
         barcode: Barcode? = nil,
+        acceptsAnyCode: Bool = false,
         problemCount: Int,
         difficulty: Difficulty,
         sound: AlarmSound = .sunrise,
@@ -58,8 +61,9 @@ public struct WakeContext: Codable, Hashable, Sendable {
         self.kind = kind
         self.label = label
         // A barcode mission without a code could never be finished.
-        self.mission = mission == .barcode && barcode == nil ? .math : mission
-        self.barcode = mission == .barcode ? barcode : nil
+        self.mission = mission == .barcode && barcode == nil && !acceptsAnyCode ? .math : mission
+        self.barcode = mission == .barcode && !acceptsAnyCode ? barcode : nil
+        self.acceptsAnyCode = mission == .barcode && acceptsAnyCode
         self.problemCount = self.mission == .barcode ? 1 : problemCount
         self.difficulty = difficulty
         self.sound = sound
@@ -74,6 +78,7 @@ public struct WakeContext: Codable, Hashable, Sendable {
             label: alarm.label,
             mission: alarm.mission,
             barcode: alarm.barcode,
+            acceptsAnyCode: alarm.acceptsAnyCode,
             problemCount: alarm.problemCount,
             difficulty: alarm.effectiveDifficulty,
             sound: alarm.sound,
@@ -84,6 +89,7 @@ public struct WakeContext: Codable, Hashable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case alarmID, kind, label, mission, barcode, problemCount, difficulty, sound, toughLove, wakeCheckMinutes
+        case acceptsAnyCode
         /// Written by 1.0 build 1, when the check always came after seven minutes.
         case stayAwakeCheck
     }
@@ -97,6 +103,7 @@ public struct WakeContext: Codable, Hashable, Sendable {
             label: try values.decode(String.self, forKey: .label),
             mission: try values.decodeIfPresent(Mission.self, forKey: .mission) ?? .math,
             barcode: try values.decodeIfPresent(Barcode.self, forKey: .barcode),
+            acceptsAnyCode: try values.decodeIfPresent(Bool.self, forKey: .acceptsAnyCode) ?? false,
             problemCount: try values.decode(Int.self, forKey: .problemCount),
             difficulty: try values.decode(Difficulty.self, forKey: .difficulty),
             sound: try values.decode(AlarmSound.self, forKey: .sound),
@@ -113,6 +120,8 @@ public struct WakeContext: Codable, Hashable, Sendable {
         try values.encode(label, forKey: .label)
         try values.encode(mission, forKey: .mission)
         try values.encodeIfPresent(barcode, forKey: .barcode)
+        // Left out when off: the JSON is part of the fingerprint, and a new key would reschedule every alarm.
+        if acceptsAnyCode { try values.encode(true, forKey: .acceptsAnyCode) }
         try values.encode(problemCount, forKey: .problemCount)
         try values.encode(difficulty, forKey: .difficulty)
         try values.encode(sound, forKey: .sound)
@@ -159,6 +168,8 @@ public struct WakeContext: Codable, Hashable, Sendable {
             result.problemCount = max(problemCount, other.problemCount)
             result.difficulty = max(difficulty, other.difficulty)
             result.barcode = other.barcode ?? barcode
+            // Having to find one code is more than scanning any.
+            result.acceptsAnyCode = mission == .barcode && result.barcode == nil
         }
         result.toughLove = toughLove || other.toughLove
         result.wakeCheckMinutes = other.wakeCheckMinutes ?? wakeCheckMinutes

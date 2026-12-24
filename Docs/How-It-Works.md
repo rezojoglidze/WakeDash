@@ -38,7 +38,7 @@ notifications, the alarm itself is the check. It asks a single math question and
 |---|---|---|---|
 | Math | + and −, all numbers within 0–30 | times tables, three-term sums | multiply, then add or subtract |
 | Memory | 3 of 9 tiles | 5 of 16 tiles | 5 of 16 tiles, in order |
-| Barcode | the registered code | | |
+| Barcode | the registered code, or any barcode or QR code | | |
 
 Memory and Barcode can always be exchanged for math ("Having trouble?"), and a missing camera offers it directly.
 **Stop in an emergency** ends any alarm after a 10-second countdown. It is recorded, but isn't a wake-up.
