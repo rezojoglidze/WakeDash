@@ -23,9 +23,9 @@ public enum AlarmSound: String, Codable, CaseIterable, Identifiable, Sendable {
 
         public var title: LocalizedStringResource {
             switch self {
-            case .gentle: "Gentle"
-            case .bright: "Bright"
-            case .firm: "Hard to ignore"
+            case .gentle: "Calm water"
+            case .bright: "Fresh breeze"
+            case .firm: "Rough sea"
             }
         }
 

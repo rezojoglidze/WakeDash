@@ -10,16 +10,16 @@ public enum Mission: String, Codable, CaseIterable, Identifiable, Sendable {
 
     public var title: LocalizedStringResource {
         switch self {
-        case .math: "Math"
-        case .memory: "Memory"
-        case .barcode: "Barcode"
+        case .math: "Stack"
+        case .memory: "Pearls"
+        case .barcode: "Dive"
         }
     }
 
     public var systemImage: String {
         switch self {
-        case .math: "plus.forwardslash.minus"
-        case .memory: "square.grid.3x3.middle.filled"
+        case .math: "square.stack.3d.up.fill"
+        case .memory: "circle.grid.3x3.fill"
         case .barcode: "barcode.viewfinder"
         }
     }
