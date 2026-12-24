@@ -5,46 +5,55 @@ import WakeDashDesignSystem
 /// Our own take on the moment an alarm rings, for rehearsals. The real one is drawn by iOS.
 struct RingingView: View {
     let model: ChallengeViewModel
+    /// The height of the water below the safe area's top edge.
+    let waterline: CGFloat
     let onClose: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .largeTitle) private var timeSize = 76
 
     var body: some View {
         FittingScroll {
-            VStack(spacing: Spacing.s) {
-                Text("Preview")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(Palette.textSecondary)
-                    .padding(.top, Spacing.s)
-                Spacer(minLength: Spacing.l).frame(maxHeight: 110)
+            VStack(spacing: Spacing.xs) {
                 if case .rehearsal(let ring) = model.request.mode {
-                    Text(ClockTime.formatted(hour: ring.hour, minute: ring.minute))
-                        .font(Typography.numerals(timeSize))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                    Text(ring.label.isEmpty ? "Time to wake up" : ring.label)
-                        .font(.title3)
-                        .foregroundStyle(Palette.textSecondary)
-                    Spacer(minLength: 200)
-                    if model.stopHint {
-                        Text("Without the mission, it rings again in \(ring.reRingMinutes) min.")
-                            .font(.subheadline)
-                            .foregroundStyle(Palette.textSecondary)
-                            .transition(.opacity)
+                    VStack(spacing: Spacing.xs) {
+                        Text("Rehearsal").font(Typography.callout)
+                        BigTime(ClockTime.date(hour: ring.hour, minute: ring.minute), size: 112).padding(.vertical, -12)
+                        Text(ring.label.isEmpty ? "Time to wake up" : ring.label).font(Typography.headline)
                     }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .reportsHeadlineHeight()
+                    .frame(minHeight: max(waterline + 56, 0), alignment: .top)
+                    Spacer(minLength: Spacing.m)
+                    Text(model.stopHint
+                        ? "Without the mission, it rings again in \(ring.reRingMinutes) min."
+                        : "Pebble is drifting off.")
+                        .font(Typography.headline)
+                        .contentTransition(.opacity)
+                        .padding(.bottom, Spacing.xs)
                 }
-                Button(model.request.config.mission == .barcode ? "Scan to wake up" : "Solve to wake up") {
-                    model.startMission()
+                HStack(spacing: 10) {
+                    Button("Stop") { model.pressStop() }.buttonStyle(SeaButtonStyle(.sea)).frame(maxWidth: 124)
+                    Button(model.request.config.mission == .barcode ? "Dive for it" : "Pull it back") {
+                        model.startMission()
+                    }
+                    .buttonStyle(SeaButtonStyle(.amber))
                 }
-                .buttonStyle(PrimaryButtonStyle())
-                Button("Stop") { model.pressStop() }.buttonStyle(SoftButtonStyle())
             }
             .multilineTextAlignment(.center)
+            .foregroundStyle(Palette.onSea)
             .padding(.horizontal, Spacing.l)
-            .padding(.bottom, Spacing.m)
+            .padding(.vertical, Spacing.m)
         }
         .animation(Motion.respecting(reduceMotion, Motion.step), value: model.stopHint)
         .overlay(alignment: .topTrailing) { CloseButton(action: onClose) }
+    }
+}
+
+struct CloseButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        IconButton("Close", systemImage: "xmark", role: .sea, action: action)
+            .padding(.trailing, Spacing.m)
     }
 }
