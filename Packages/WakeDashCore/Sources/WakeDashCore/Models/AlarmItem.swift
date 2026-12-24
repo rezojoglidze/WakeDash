@@ -22,6 +22,8 @@ public struct AlarmItem: Identifiable, Equatable, Sendable {
     public var wakeCheckMinutes: Int?
     /// Re-rings every minute and never goes below medium difficulty.
     public var toughLove: Bool
+    /// A repeating alarm skips every ring before this moment and then goes on by itself.
+    public var pausedUntil: Date?
 
     public init(
         id: UUID = UUID(),
@@ -37,7 +39,8 @@ public struct AlarmItem: Identifiable, Equatable, Sendable {
         difficulty: Difficulty = .medium,
         sound: AlarmSound = .sunrise,
         wakeCheckMinutes: Int? = ChallengeLimits.defaultWakeCheck,
-        toughLove: Bool = false
+        toughLove: Bool = false,
+        pausedUntil: Date? = nil
     ) {
         self.id = id
         self.hour = hour
@@ -53,6 +56,7 @@ public struct AlarmItem: Identifiable, Equatable, Sendable {
         self.sound = sound
         self.wakeCheckMinutes = wakeCheckMinutes
         self.toughLove = toughLove
+        self.pausedUntil = pausedUntil
     }
 
     public var isRepeating: Bool { !weekdays.isEmpty }
@@ -62,9 +66,23 @@ public struct AlarmItem: Identifiable, Equatable, Sendable {
         toughLove ? max(difficulty, .medium) : difficulty
     }
 
-    /// The next time this alarm would ring after `date`.
+    /// The next time this alarm would ring after `date`, leaving out what is skipped.
     public func nextFireDate(after date: Date, calendar: Calendar = .current) -> Date? {
-        AlarmSchedule.nextFireDate(hour: hour, minute: minute, weekdays: weekdays, after: date, calendar: calendar)
+        var start = date
+        // Just before the end, because the search excludes its starting point.
+        if isRepeating, let pausedUntil { start = max(date, pausedUntil.addingTimeInterval(-1)) }
+        return AlarmSchedule.nextFireDate(
+            hour: hour, minute: minute, weekdays: weekdays, after: start, calendar: calendar
+        )
+    }
+
+    /// The next ring that is left out because the alarm is paused.
+    public func skippedFireDate(after date: Date, calendar: Calendar = .current) -> Date? {
+        guard isRepeating, let pausedUntil, pausedUntil > date else { return nil }
+        let next = AlarmSchedule.nextFireDate(
+            hour: hour, minute: minute, weekdays: weekdays, after: date, calendar: calendar
+        )
+        return next.flatMap { $0 < pausedUntil ? $0 : nil }
     }
 
     /// The last time this alarm should have rung, up to and including `date`.
