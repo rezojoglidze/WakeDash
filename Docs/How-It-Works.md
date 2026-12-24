@@ -4,11 +4,11 @@
 
 1. A user's alarm is an AlarmKit alarm. iOS keeps and rings it, through Silent mode and Focus, whether or not
    WakeDash is running.
-2. **Stop** and **Solve to wake up** run App Intents (`StopGuardIntent`, `OpenChallengeIntent`). Both call
+2. **Stop** and **Pull it back** run App Intents (`StopGuardIntent`, `OpenChallengeIntent`). Both call
    `WakeEngine.handleDismissal`, which opens an episode (`WakeSession`) and schedules the next three *re-rings*,
-   2 minutes apart, or 1 with Tough love.
+   2 minutes apart, or 1 in a strong current (`toughLove`).
 3. Progress and activity on the mission push the re-rings back. Finishing it cancels them.
-4. After 10 dismissals without finishing (20 with Tough love) it gives up. The mission still shows the next time the app
+4. After 10 dismissals without finishing (20 in a strong current) it gives up. The mission still shows the next time the app
    opens, for up to 12 hours, with the progress already made.
 5. If the alarm has a wake-up check, it follows after the chosen number of minutes.
 
@@ -26,6 +26,13 @@ ring nobody answered, the mission starts too. Tones last 27 to 29.5 seconds, jus
 iOS limits how many alarms an app may have without saying how many. Alarms are always scheduled before backups, and the
 backups share a budget of 30.
 
+## Skipping a morning
+
+AlarmKit's weekly schedules can't leave out one date. `PausePlanner` therefore splits a paused alarm: weekdays the pause
+doesn't touch stay weekly, and each of the others becomes a few single alarms on the dates after it (*stand-ins*, up to ten).
+The alarm comes back by itself, even if WakeDash is never opened. The first refresh after the pause goes back to one weekly
+alarm. The IDs of stand-ins are in the `AlarmLedger`, and a stand-in that rings counts as the alarm itself.
+
 ## Wake-up check
 
 iOS can't react to a notification nobody answers. The follow-up alarm is therefore scheduled as soon as the mission is
@@ -36,11 +43,14 @@ notifications, the alarm itself is the check. It asks a single math question and
 
 | Mission | Easy | Medium | Hard |
 |---|---|---|---|
-| Math | + and −, all numbers within 0–30 | times tables, three-term sums | multiply, then add or subtract |
-| Memory | 3 of 9 tiles | 5 of 16 tiles | 5 of 16 tiles, in order |
-| Barcode | the registered code, or any barcode or QR code | | |
+| Stack (`math`) | + and −, all numbers within 0–30 | times tables, three-term sums | multiply, then add or subtract |
+| Pearls (`memory`) | 3 of 9 shells | 5 of 16 shells | 5 of 16 shells, in order |
+| Dive (`barcode`) | the registered code, or any barcode or QR code | | |
 
-Memory and Barcode can always be exchanged for math ("Having trouble?"), and a missing camera offers it directly.
+Every answer of a sum fits on a pile of 20 stones; a test holds the generator to it. Keys are the alternative, and the
+choice is remembered.
+
+Pearls and Dive can always be exchanged for sums ("Having trouble?"), and a missing camera offers it directly.
 **Stop in an emergency** ends any alarm after a 10-second countdown. It is recorded, but isn't a wake-up.
 
 ## Rules the engine keeps
@@ -71,6 +81,15 @@ missed. It never silences a ringing alert: the alarm volume may be up while the 
 - A locked iPhone has to be unlocked before the mission can be shown.
 - Nothing rings while the iPhone is off, or after alarms were disallowed in Settings.
 
+## Widgets and the Live Activity
+
+`WakeDashWidgets` can't ask the engine. The engine publishes a `WidgetBoard` with the next twelve rings through the App
+Group, and the widget moves on by itself. **Skip once** is a `LiveActivityIntent`, so it runs in the app, where the engine is.
+
+While an episode is open, `GlanceService` shows a Live Activity with the time until the next ring. The Stop button's intent
+may start it in the background, because it is a `LiveActivityIntent` too. All of this comes after the scheduling, and its
+failures are only logged: it must never get in the way of an alarm.
+
 ## The challenge window
 
 `ChallengeWindow` shows the challenge in its own `UIWindow`. A `fullScreenCover` can't be presented while a sheet or
@@ -83,3 +102,4 @@ dialog is open, and an alarm must not depend on that.
 | Alarms, wake-up history | SwiftData (`SwiftDataStore`), saved explicitly after each change |
 | Unfinished episode, wake-up checks, alarm ledger | `UserDefaults` (`UserDefaultsWakeStateStore`) |
 | Preferences | `UserDefaults` (`Preferences`) |
+| The next rings, for the widgets | `UserDefaults` of the App Group (`WidgetBoardStore`) |
