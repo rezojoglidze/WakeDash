@@ -9,6 +9,7 @@ public final class TestEnvironment {
     public let history = InMemoryWakeHistory()
     public let store = InMemoryWakeState()
     public let reminders = MockReminders()
+    public let glances = MockGlances()
     public let preferences: Preferences
     public let router = AppRouter()
     /// Wednesday 2026-12-02 06:00 UTC.
@@ -34,6 +35,7 @@ public final class TestEnvironment {
             history: history,
             store: store,
             reminders: reminders,
+            glances: glances,
             preferences: preferences,
             router: router,
             now: { [unowned self] in now },

@@ -515,7 +515,7 @@ struct EpisodeTests {
         let router = AppRouter()
         let relaunched = WakeEngine(
             system: env.system, repository: env.repository, history: env.history, store: env.store,
-            reminders: env.reminders, preferences: env.preferences, router: router,
+            reminders: env.reminders, glances: env.glances, preferences: env.preferences, router: router,
             now: { env.now }, calendar: { env.calendar }
         )
         await relaunched.refresh()
