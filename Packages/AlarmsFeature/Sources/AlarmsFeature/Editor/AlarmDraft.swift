@@ -15,6 +15,7 @@ struct AlarmDraft: Equatable {
     var sound: AlarmSound
     var wakeCheckMinutes: Int?
     var toughLove: Bool
+    var pausedUntil: Date?
 
     init(alarm: AlarmItem = AlarmItem()) {
         original = alarm
@@ -29,6 +30,7 @@ struct AlarmDraft: Equatable {
         sound = alarm.sound
         wakeCheckMinutes = alarm.wakeCheckMinutes
         toughLove = alarm.toughLove
+        pausedUntil = alarm.pausedUntil
     }
 
     /// The edited alarm. Saving always switches it on.
@@ -51,7 +53,9 @@ struct AlarmDraft: Equatable {
             difficulty: difficulty,
             sound: sound,
             wakeCheckMinutes: wakeCheckMinutes,
-            toughLove: toughLove
+            toughLove: toughLove,
+            // A one-time alarm has nothing to skip.
+            pausedUntil: weekdays.isEmpty ? nil : pausedUntil
         )
     }
 
