@@ -36,7 +36,7 @@ Capture on a 6.9-inch simulator with `Scripts/screenshots.sh`, in this order. Th
 | 1 | `home-light` | Pebble drifts while you sleep |
 | 2 | `stack` | Pull Pebble back to stop the alarm |
 | 3 | `goodmorning` | Got you. |
-| 4 | `editor-light` | Set the time with the tide |
+| 4 | `editor-light` | Turn to the time you need |
 | 5 | `raft-light` | Every morning, one more holds on |
 
 ## Review notes
