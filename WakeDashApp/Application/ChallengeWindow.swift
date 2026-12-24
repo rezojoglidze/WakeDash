@@ -1,4 +1,3 @@
-import ChallengeFeature
 import SwiftUI
 import UIKit
 import WakeDashCore
@@ -9,11 +8,11 @@ import WakeDashDesignSystem
 /// A `fullScreenCover` can't be presented while the editor sheet or a confirmation dialog is open, and an
 /// alarm that rings at that moment must not be left without its challenge.
 final class ChallengeWindow {
-    private let makeView: (ChallengeRequest) -> ChallengeView
+    private let makeView: (ChallengeRequest) -> any View
     private var window: UIWindow?
     private var shownID: UUID?
 
-    init(makeView: @escaping (ChallengeRequest) -> ChallengeView) {
+    init(makeView: @escaping (ChallengeRequest) -> any View) {
         self.makeView = makeView
     }
 
@@ -27,7 +26,7 @@ final class ChallengeWindow {
         let isNew = window == nil
         let window = window ?? UIWindow(windowScene: scene)
         window.windowLevel = .normal + 1
-        let controller = UIHostingController(rootView: makeView(request))
+        let controller = UIHostingController(rootView: AnyView(makeView(request)))
         controller.view.backgroundColor = UIColor(Palette.canvas)
         controller.view.accessibilityViewIsModal = true
         window.rootViewController = controller

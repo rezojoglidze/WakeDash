@@ -1,23 +1,33 @@
 #if DEBUG
 import AlarmsFeature
 import Foundation
-import OnboardingFeature
 import QuartzCore
 import WakeDashCore
 
 /// Debug-only launch arguments for screenshots and manual testing. Compiled out of Release builds.
 ///
-///     -seedDemoData            insert sample alarms and wake-up history (once)
-///     -demoAlarms              pretend alarms are allowed and scheduled; nothing rings
-///     -startTab alarms|insights|settings
+///     -seedDemoData            insert sample alarms and wake-up history, if there are none
+///     -demoAlarms [denied]     pretend alarms are allowed (or not) and scheduled; nothing rings. Starts empty every
+///                              time and leaves the real alarms alone
+///     -sea skipped|check|calm  bring the home screen into that state
+///     -place raft|settings
 ///     -demoCamera [code]       a camera that sees nothing, or this code after two seconds
 ///     -screen editor|math|memory|barcode|goodmorning|preview|wake|check
-///     -onboardingStep solved|alarm
 ///     -ringSoon                set a real one-time alarm with tough love for the next minute
 enum DebugLaunch {
     private static let arguments = ProcessInfo.processInfo.arguments
 
-    static var usesDemoAlarms: Bool { arguments.contains("-demoAlarms") }
+    static var demoAlarmSystem: DemoAlarmSystem? {
+        guard arguments.contains("-demoAlarms") else { return nil }
+        return DemoAlarmSystem(permission: value(after: "-demoAlarms") == "denied" ? .denied : .authorized)
+    }
+
+    /// Without what the last demo left behind.
+    static var demoDefaults: UserDefaults? {
+        guard demoAlarmSystem != nil else { return nil }
+        UserDefaults.standard.removePersistentDomain(forName: "demo")
+        return UserDefaults(suiteName: "demo")
+    }
 
     private static func value(after flag: String) -> String? {
         guard let index = arguments.firstIndex(of: flag), arguments.indices.contains(index + 1),
@@ -25,23 +35,8 @@ enum DebugLaunch {
         return arguments[index + 1]
     }
 
-    static var startTab: AppTab? {
-        switch value(after: "-startTab") {
-        case "insights": .insights
-        case "settings": .settings
-        default: nil
-        }
-    }
-
-    static var onboardingStep: OnboardingViewModel.Step {
-        switch value(after: "-onboardingStep") {
-        case "solved": .solved
-        case "alarm": .firstAlarm
-        default: .tryIt
-        }
-    }
-
     static func openScreen(in environment: AppEnvironment) {
+        if let place = value(after: "-place").flatMap(AppPlace.init) { environment.router.place = place }
         if arguments.contains("-ringSoon") {
             // At least 15 seconds away, so there is time to answer the permission prompt.
             let time = ClockTime.components(of: .now.addingTimeInterval(75))
@@ -52,6 +47,7 @@ enum DebugLaunch {
                 ))
             }
         }
+        Task { await setSea(value(after: "-sea"), in: environment) }
         let demo = AlarmItem(hour: 6, minute: 45, label: "Gym", difficulty: .easy)
         let code = Barcode(payload: "4006381333931", name: "Toothpaste")
         func practice(_ mission: Mission) {
@@ -69,6 +65,26 @@ enum DebugLaunch {
         case "wake":
             let alarm = environment.engine.alarms.first ?? demo
             Task { await environment.engine.handleDismissal(WakeContext(alarm: alarm)) }
+        default: break
+        }
+    }
+
+    private static func setSea(_ state: String?, in environment: AppEnvironment) async {
+        guard let state else { return }
+        let engine = environment.engine
+        await engine.refresh()
+        switch state {
+        case "skipped": for alarm in engine.alarms { await engine.skipNext(id: alarm.id) }
+        case "calm": for alarm in engine.alarms { await engine.setEnabled(false, id: alarm.id) }
+        case "check":
+            guard var alarm = engine.alarms.first else { return }
+            alarm.wakeCheckMinutes = 0
+            await engine.handleDismissal(WakeContext(alarm: alarm))
+            guard let request = environment.router.challenge, let session = request.session else { return }
+            await engine.completeChallenge(episode: session.id, solved: request.config, record: WakeRecord(
+                date: .now, rangAt: session.startedAt, solveSeconds: 40, problemCount: 3, wrongAnswers: 0, difficulty: .easy
+            ))
+            environment.router.close(request.id)
         default: break
         }
     }
@@ -107,8 +123,11 @@ enum DebugLaunch {
 final class DemoAlarmSystem: AlarmSystem {
     private var ids: Set<UUID> = []
 
-    var permission: AlarmPermission { .authorized }
-    func requestAuthorization() async throws -> AlarmPermission { .authorized }
+    let permission: AlarmPermission
+
+    init(permission: AlarmPermission) { self.permission = permission }
+
+    func requestAuthorization() async throws -> AlarmPermission { permission }
     func alarms() throws -> [SystemAlarm] { ids.map { SystemAlarm(id: $0) } }
     func schedule(id: UUID, context: WakeContext, trigger: AlarmTrigger) async throws { ids.insert(id) }
     func cancel(id: UUID) throws { ids.remove(id) }
