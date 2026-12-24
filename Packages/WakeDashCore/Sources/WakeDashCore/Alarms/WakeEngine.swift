@@ -151,6 +151,8 @@ public final class WakeEngine {
     public func setEnabled(_ enabled: Bool, id: UUID) async {
         guard var alarm = alarm(id: id), alarm.isEnabled != enabled else { return }
         alarm.isEnabled = enabled
+        // Switching it on again means it should ring, whatever was skipped before.
+        alarm.pausedUntil = nil
         if enabled {
             await save(alarm)
         } else {
@@ -158,6 +160,21 @@ public final class WakeEngine {
             await serialized { [self] in cancelWakeCheck(for: id) }
             await apply(id)
         }
+    }
+
+    /// Leaves out the next ring of a repeating alarm. The one after that rings again by itself.
+    public func skipNext(id: UUID) async {
+        guard let alarm = alarm(id: id), alarm.isEnabled, alarm.isRepeating,
+              let next = alarm.nextFireDate(after: now(), calendar: calendar())
+        else { return }
+        await pause(id: id, until: next.addingTimeInterval(60))
+    }
+
+    /// Leaves out every ring of a repeating alarm before `date`, or none with `nil`.
+    public func pause(id: UUID, until date: Date?) async {
+        guard var alarm = alarm(id: id), alarm.isRepeating, alarm.pausedUntil != date else { return }
+        alarm.pausedUntil = date
+        await save(alarm)
     }
 
     public func delete(id: UUID) async {
@@ -216,10 +233,12 @@ public final class WakeEngine {
     /// Takes an alarm and its backups away from the system.
     private func withdraw(_ id: UUID) {
         cancelSystemAlarm(id)
+        store.ledger[id]?.standInIDs?.forEach(cancelSystemAlarm)
         store.ledger[id]?.backupIDs.forEach(cancelSystemAlarm)
         if store.ledger[id] != nil {
             updateLedger(id) {
                 $0.fingerprint = nil
+                $0.standInIDs = nil
                 $0.backupIDs = []
                 $0.backupFingerprint = nil
             }
@@ -227,22 +246,43 @@ public final class WakeEngine {
         unscheduled.remove(id)
     }
 
-    private static func fingerprint(of alarm: AlarmItem) -> String {
-        "\(alarm.hour):\(alarm.minute) \(alarm.weekdays.sorted()) \(WakeContext(alarm: alarm).json)"
+    private func fingerprint(of alarm: AlarmItem) -> String {
+        let plan = PausePlanner.plan(for: alarm, now: now(), calendar: calendar())
+        // Nothing is added without a pause: a new format would reschedule every alarm after an update.
+        let pause = plan.map { " \($0.weekdays) \($0.dates.map(\.timeIntervalSinceReferenceDate))" } ?? ""
+        return "\(alarm.hour):\(alarm.minute) \(alarm.weekdays.sorted()) \(WakeContext(alarm: alarm).json)\(pause)"
+    }
+
+    /// What the system has to ring for an alarm. The first trigger is its own, the others stand in for the
+    /// weekdays a pause touches.
+    private func triggers(for alarm: AlarmItem) -> (own: AlarmTrigger, standIns: [AlarmTrigger]) {
+        func weekly(_ weekdays: [Int]) -> AlarmTrigger { .time(hour: alarm.hour, minute: alarm.minute, weekdays: weekdays) }
+        guard let plan = PausePlanner.plan(for: alarm, now: now(), calendar: calendar()), let first = plan.dates.first
+        else { return (weekly(alarm.weekdays), []) }
+        guard plan.weekdays.isEmpty else { return (weekly(plan.weekdays), plan.dates.map(AlarmTrigger.fixed)) }
+        return (.fixed(first), plan.dates.dropFirst().map(AlarmTrigger.fixed))
     }
 
     /// Replaces the system's version of an alarm. Returns what went wrong, if anything.
     private func schedule(_ alarm: AlarmItem) async -> EngineIssue? {
         cancelSystemAlarm(alarm.id)
-        updateLedger(alarm.id) { $0.fingerprint = nil }
+        let (own, standIns) = triggers(for: alarm)
+        let oldStandIns = store.ledger[alarm.id]?.standInIDs ?? []
+        let ids = standIns.map { _ in UUID() }
+        updateLedger(alarm.id) {
+            $0.fingerprint = nil
+            // Saved first: if the process dies mid-call, everything can still be found and cancelled.
+            $0.standInIDs = oldStandIns.isEmpty && ids.isEmpty ? nil : oldStandIns + ids
+        }
         do {
-            try await system.schedule(
-                id: alarm.id,
-                context: WakeContext(alarm: alarm),
-                trigger: .time(hour: alarm.hour, minute: alarm.minute, weekdays: alarm.weekdays)
-            )
+            try await system.schedule(id: alarm.id, context: WakeContext(alarm: alarm), trigger: own)
+            for (id, trigger) in zip(ids, standIns) {
+                try await system.schedule(id: id, context: WakeContext(alarm: alarm), trigger: trigger)
+            }
+            oldStandIns.forEach(cancelSystemAlarm)
             updateLedger(alarm.id) {
-                $0.fingerprint = Self.fingerprint(of: alarm)
+                $0.standInIDs = ids.isEmpty ? nil : ids
+                $0.fingerprint = fingerprint(of: alarm)
                 // It wasn't there for earlier rings, so none of them can have been ignored.
                 $0.answeredAt = $0.answeredAt ?? now()
             }
@@ -319,6 +359,7 @@ public final class WakeEngine {
 
     private func reconcile() async {
         reload()
+        endPauses()
         noticeTimeZoneChange()
         discardExpiredSession()
         permission = system.permission
@@ -348,7 +389,8 @@ public final class WakeEngine {
         for alarm in alarms {
             let found = byID[alarm.id]
             // Never touch an alarm that is ringing right now.
-            if found?.isAlerting == true {
+            let rings = [alarm.id] + (store.ledger[alarm.id]?.standInIDs ?? [])
+            if rings.contains(where: { byID[$0]?.isAlerting == true }) {
                 unscheduled.remove(alarm.id)
                 continue
             }
@@ -356,7 +398,7 @@ public final class WakeEngine {
                 if found != nil || store.ledger[alarm.id]?.backupIDs.isEmpty == false { withdraw(alarm.id) }
                 unscheduled.remove(alarm.id)
             } else if found != nil {
-                if store.ledger[alarm.id]?.fingerprint == Self.fingerprint(of: alarm) {
+                if store.ledger[alarm.id]?.fingerprint == fingerprint(of: alarm) {
                     unscheduled.remove(alarm.id)
                     refreshDueDate(alarm)
                 } else {
@@ -388,6 +430,24 @@ public final class WakeEngine {
         if store.ledger[alarm.id]?.dueDate != due { updateLedger(alarm.id) { $0.dueDate = due } }
     }
 
+    /// A pause that is over is forgotten, which brings the weekly alarm back.
+    private func endPauses() {
+        let over = alarms.filter { alarm in alarm.pausedUntil.map { $0 <= now() } ?? false }
+        guard !over.isEmpty else { return }
+        for var alarm in over {
+            // The rings it left out were skipped, not ignored. Later ones still count.
+            updateLedger(alarm.id) { $0.answeredAt = [$0.answeredAt, alarm.pausedUntil].compactMap(\.self).max() }
+            alarm.pausedUntil = nil
+            do {
+                try repository.save(alarm)
+            } catch {
+                logger.error("Could not end a pause: \(error.localizedDescription)")
+                issue = .saving
+            }
+        }
+        reload()
+    }
+
     /// After travelling, "the ring before now" may be a time that was skipped, not one that was ignored.
     private func noticeTimeZoneChange() {
         let current = calendar().timeZone.identifier
@@ -402,6 +462,7 @@ public final class WakeEngine {
         guard knowsAllAlarms else { return }
         var known = Set(alarms.map(\.id))
         known.formUnion(store.ledger.values.flatMap(\.backupIDs))
+        known.formUnion(store.ledger.values.flatMap { $0.standInIDs ?? [] })
         known.formUnion(store.wakeChecks.values.flatMap(\.alarmIDs))
         known.formUnion(store.session?.reRingIDs ?? [])
         for alarm in scheduled where !known.contains(alarm.id) && !alarm.isAlerting {
@@ -449,6 +510,9 @@ public final class WakeEngine {
         if let session = store.session, session.reRingIDs.contains(id) { return nil }
         if let check = store.wakeChecks.values.first(where: { $0.alarmIDs.contains(id) }) { return check.context }
         if let alarm = alarm(id: id) { return WakeContext(alarm: alarm) }
+        if let owner = store.ledger.first(where: { $0.value.standInIDs?.contains(id) == true })?.key {
+            return alarm(id: owner).map { WakeContext(alarm: $0) }
+        }
         guard let owner = store.ledger.first(where: { $0.value.backupIDs.contains(id) })?.key else { return nil }
         return alarm(id: owner).map { WakeContext(alarm: $0, kind: .backup) }
     }
@@ -461,7 +525,8 @@ public final class WakeEngine {
             guard age > 0, age < Self.missedRingWindow else { continue }
             await registerDismissal(check.context, keeping: [])
         }
-        for alarm in alarms where alarm.isEnabled {
+        // What a paused alarm left out wasn't missed. Rings before the pause were answered by setting it.
+        for alarm in alarms where alarm.isEnabled && alarm.pausedUntil == nil {
             guard let rang = alarm.previousFireDate(before: now(), calendar: calendar()),
                   now().timeIntervalSince(rang) < Self.missedRingWindow,
                   let entry = store.ledger[alarm.id],

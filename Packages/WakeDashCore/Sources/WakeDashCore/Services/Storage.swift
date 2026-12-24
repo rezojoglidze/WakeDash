@@ -39,6 +39,8 @@ public struct AlarmLedger: Codable, Equatable, Sendable {
     public var finishedAt: Date?
     public var backupIDs: [UUID]
     public var backupFingerprint: String?
+    /// Single rings that stand in for a weekday while the alarm is paused. `nil` in ledgers saved before it existed.
+    public var standInIDs: [UUID]?
 
     public init(
         fingerprint: String? = nil,
@@ -46,7 +48,8 @@ public struct AlarmLedger: Codable, Equatable, Sendable {
         answeredAt: Date? = nil,
         finishedAt: Date? = nil,
         backupIDs: [UUID] = [],
-        backupFingerprint: String? = nil
+        backupFingerprint: String? = nil,
+        standInIDs: [UUID]? = nil
     ) {
         self.fingerprint = fingerprint
         self.dueDate = dueDate
@@ -54,6 +57,7 @@ public struct AlarmLedger: Codable, Equatable, Sendable {
         self.finishedAt = finishedAt
         self.backupIDs = backupIDs
         self.backupFingerprint = backupFingerprint
+        self.standInIDs = standInIDs
     }
 }
 

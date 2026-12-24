@@ -25,6 +25,7 @@ final class WakeAlarm {
     var barcodePayload: String?
     var barcodeName: String?
     var acceptsAnyCode: Bool = false
+    var pausedUntil: Date?
 
     init(id: UUID) { self.id = id }
 
@@ -44,6 +45,7 @@ final class WakeAlarm {
         barcodePayload = item.barcode?.payload
         barcodeName = item.barcode?.name
         acceptsAnyCode = item.acceptsAnyCode
+        pausedUntil = item.pausedUntil
     }
 
     var item: AlarmItem {
@@ -61,7 +63,8 @@ final class WakeAlarm {
             difficulty: Difficulty(rawValue: difficultyRaw) ?? .medium,
             sound: AlarmSound(rawValue: soundRaw) ?? .sunrise,
             wakeCheckMinutes: stayAwakeCheck ? wakeCheckMinutes : nil,
-            toughLove: toughLove
+            toughLove: toughLove,
+            pausedUntil: pausedUntil
         )
     }
 }

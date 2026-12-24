@@ -49,7 +49,18 @@ public enum ReminderPlanner {
             }
 
             if alarm.isRepeating {
-                for weekday in alarm.weekdays {
+                // No wind-down before a morning that is skipped.
+                let plan = PausePlanner.plan(for: alarm, now: now, calendar: calendar)
+                for ring in plan?.dates ?? [] {
+                    let date = ring.addingTimeInterval(-(sleepGoalHours * 3600 + BedtimePlanner.windDownLead))
+                    guard date > now else { continue }
+                    append(
+                        "\(identifierPrefix)\(alarm.id)-\(Int(ring.timeIntervalSinceReferenceDate))",
+                        calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date),
+                        repeats: false
+                    )
+                }
+                for weekday in plan?.weekdays ?? alarm.weekdays {
                     let day = fire.isPreviousDay ? BedtimePlanner.previousWeekday(weekday) : weekday
                     append(
                         "\(identifierPrefix)\(alarm.id)-\(weekday)",

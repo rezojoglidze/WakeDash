@@ -31,6 +31,9 @@ public enum BackupPlanner {
         now: Date,
         calendar: Calendar
     ) -> [BackupRing] {
+        if let plan = PausePlanner.plan(for: alarm, now: now, calendar: calendar) {
+            return rings(for: alarm, plan: plan, depth: depth, answeredAt: answeredAt, now: now, calendar: calendar)
+        }
         let interval = Int(WakeContext(alarm: alarm).reRingInterval / 60)
         let previous = alarm.previousFireDate(before: now, calendar: calendar)
         let isAnswered = previous.map { previous in answeredAt.map { $0 >= previous } ?? false } ?? true
@@ -53,6 +56,25 @@ public enum BackupPlanner {
                 index: index,
                 trigger: .time(hour: total / 60 % 24, minute: total % 60, weekdays: weekdays.sorted())
             )
+        }
+    }
+
+    /// While an alarm is paused, only the weekdays that go on ringing every week have weekly backups. Of the
+    /// single rings the first one gets some: answering it puts everything back to normal.
+    private static func rings(
+        for alarm: AlarmItem, plan: PausePlan, depth: Int, answeredAt: Date?, now: Date, calendar: Calendar
+    ) -> [BackupRing] {
+        var result: [BackupRing] = []
+        if !plan.weekdays.isEmpty {
+            var weekly = alarm
+            weekly.weekdays = plan.weekdays
+            weekly.pausedUntil = nil
+            result = rings(for: weekly, depth: depth, answeredAt: answeredAt, now: now, calendar: calendar)
+        }
+        guard let first = plan.dates.first else { return result }
+        let interval = WakeContext(alarm: alarm).reRingInterval
+        return result + (1...max(depth, 1)).map { index in
+            BackupRing(index: index, trigger: .fixed(first.addingTimeInterval(interval * Double(index))))
         }
     }
 }

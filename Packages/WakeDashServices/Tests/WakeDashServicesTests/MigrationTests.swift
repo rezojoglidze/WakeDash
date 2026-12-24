@@ -62,8 +62,63 @@ private enum BeforeAnyCode {
     }
 }
 
+/// The alarms as they were before one could skip a morning.
+private enum BeforePauses {
+    @Model
+    final class WakeAlarm {
+        var id: UUID = UUID()
+        var hour: Int = 7
+        var minute: Int = 0
+        var label: String = ""
+        var weekdays: [Int] = []
+        var isEnabled: Bool = true
+        var problemCount: Int = 3
+        var difficultyRaw: String = "medium"
+        var soundRaw: String = "sunrise"
+        var stayAwakeCheck: Bool = true
+        var wakeCheckMinutes: Int = 7
+        var toughLove: Bool = false
+        var createdAt: Date = Date()
+        var missionRaw: String = "math"
+        var barcodePayload: String?
+        var barcodeName: String?
+        var acceptsAnyCode: Bool = false
+
+        init() {}
+    }
+}
+
 @MainActor
 struct MigrationTests {
+    @Test
+    func alarmsFromBeforePausesRingEveryWeek() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "migration-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appending(path: "default.store")
+        do {
+            let container = try ModelContainer(
+                for: BeforePauses.WakeAlarm.self, configurations: ModelConfiguration(url: url)
+            )
+            let context = ModelContext(container)
+            let alarm = BeforePauses.WakeAlarm()
+            alarm.weekdays = [2, 6]
+            alarm.acceptsAnyCode = true
+            context.insert(alarm)
+            try context.save()
+        }
+        let store = try SwiftDataStore(configuration: ModelConfiguration(url: url))
+        var alarm = try #require(try store.alarms().first)
+        #expect(alarm.weekdays == [2, 6])
+        #expect(alarm.acceptsAnyCode)
+        #expect(alarm.pausedUntil == nil)
+
+        let end = Date(timeIntervalSince1970: 1_800_000_000)
+        alarm.pausedUntil = end
+        try store.save(alarm)
+        #expect(try store.alarms().first?.pausedUntil == end)
+    }
+
     @Test
     func aRegisteredCodeIsStillTheOnlyOneAfterTheUpdate() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "migration-\(UUID().uuidString)")
