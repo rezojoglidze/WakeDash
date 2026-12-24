@@ -28,10 +28,13 @@ struct ServicesTests {
     @Test
     func alarmsRoundTripThroughTheDatabase() throws {
         let store = try SwiftDataStore(inMemory: true)
-        var alarm = AlarmItem(hour: 6, minute: 45, label: "Run", weekdays: [2, 4], problemCount: 4, difficulty: .hard, sound: .pulse, toughLove: true)
+        var alarm = AlarmItem(hour: 6, minute: 45, label: "Run", weekdays: [2, 4], problemCount: 4, difficulty: .hard, sound: .pulse, wakeCheckMinutes: 10, toughLove: true)
         try store.save(alarm)
         #expect(try store.alarms() == [alarm])
         alarm.isEnabled = false
+        alarm.mission = .barcode
+        alarm.barcode = Barcode(payload: "4006381333931", name: "Toothpaste")
+        alarm.wakeCheckMinutes = nil
         try store.save(alarm)
         #expect(try store.alarms() == [alarm])
         try store.delete(id: alarm.id)
@@ -42,7 +45,7 @@ struct ServicesTests {
     func recordsAreNewestFirst() throws {
         let store = try SwiftDataStore(inMemory: true)
         for offset in [1.0, 3, 2] {
-            try store.add(WakeRecord(
+            try store.save(WakeRecord(
                 date: Date(timeIntervalSince1970: offset), solveSeconds: offset,
                 problemCount: 3, wrongAnswers: 0, difficulty: .hard
             ))
@@ -51,22 +54,53 @@ struct ServicesTests {
     }
 
     @Test
+    func savingARecordAgainUpdatesIt() throws {
+        let store = try SwiftDataStore(inMemory: true)
+        var record = WakeRecord(
+            date: Date(timeIntervalSince1970: 100), rangAt: Date(timeIntervalSince1970: 40), solveSeconds: 30,
+            mission: .memory, problemCount: 3, wrongAnswers: 1, difficulty: .easy, reRings: 2
+        )
+        try store.save(record)
+        record.wakeCheck = .confirmed
+        try store.save(record)
+        #expect(try store.records() == [record])
+    }
+
+    @Test
     func wakeStateSurvivesARelaunch() {
         let defaults = TestEnvironment.makeDefaults()
         let context = WakeContext(alarm: AlarmItem(label: "Gym"))
-        let session = WakeSession(context: context, startedAt: .distantPast, lastDismissAt: .distantPast, reRingIDs: [UUID()])
-        let check = StayAwakeCheck(id: UUID(), context: context)
+        let session = WakeSession(
+            context: context, startedAt: .distantPast, lastDismissAt: .distantPast, reRingIDs: [UUID()],
+            progress: MissionProgress(solved: 2)
+        )
+        let check = WakeCheck(
+            alarmIDs: [UUID()], context: context, asksAt: .distantPast, ringsAt: .distantFuture, recordID: UUID()
+        )
+        let entry = AlarmLedger(fingerprint: "a", dueDate: .distantFuture, answeredAt: .distantPast, backupIDs: [UUID()])
         let first = UserDefaultsWakeStateStore(defaults: defaults)
         first.session = session
-        first.stayAwakeChecks[context.alarmID] = check
-        first.oneShotFireDates[context.alarmID] = .distantFuture
+        first.wakeChecks[context.alarmID] = check
+        first.ledger[context.alarmID] = entry
+        first.timeZoneID = "Asia/Tbilisi"
 
         let second = UserDefaultsWakeStateStore(defaults: defaults)
         #expect(second.session == session)
-        #expect(second.stayAwakeChecks == [context.alarmID: check])
-        #expect(second.oneShotFireDates == [context.alarmID: .distantFuture])
+        #expect(second.wakeChecks == [context.alarmID: check])
+        #expect(second.ledger == [context.alarmID: entry])
+        #expect(second.timeZoneID == "Asia/Tbilisi")
         second.session = nil
         #expect(first.session == nil)
+    }
+
+    @Test
+    func theWakeCheckCanBeAnsweredFromTheNotification() throws {
+        let id = UUID()
+        let request = NotificationService.wakeCheckRequest(for: id, at: .now.addingTimeInterval(300))
+        let trigger = try #require(request.trigger as? UNTimeIntervalNotificationTrigger)
+        #expect(abs(trigger.timeInterval - 300) < 2)
+        #expect(request.content.categoryIdentifier == NotificationService.wakeCheckCategory)
+        #expect(request.content.userInfo[NotificationService.alarmIDKey] as? String == id.uuidString)
     }
 
     @Test
@@ -74,7 +108,7 @@ struct ServicesTests {
         let reminder = try #require(ReminderPlanner.reminders(
             for: [AlarmItem(hour: 7, weekdays: [2])], sleepGoalHours: 8, now: .now
         ).first)
-        let request = BedtimeNotificationService.request(for: reminder)
+        let request = NotificationService.request(for: reminder)
         let trigger = try #require(request.trigger as? UNCalendarNotificationTrigger)
         #expect(trigger.repeats)
         #expect(trigger.dateComponents.weekday == 1)

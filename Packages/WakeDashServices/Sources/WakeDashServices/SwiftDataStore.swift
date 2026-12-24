@@ -2,7 +2,8 @@ import Foundation
 import SwiftData
 import WakeDashCore
 
-// The class and property names below are the on-disk schema. Once released, renaming one loses user data.
+// The class and property names below are the on-disk schema. Renaming one loses user data. New properties need a
+// default or have to be optional: that is what lets SwiftData open databases written before they existed.
 
 @Model
 final class WakeAlarm {
@@ -15,9 +16,14 @@ final class WakeAlarm {
     var problemCount: Int = 3
     var difficultyRaw: String = "medium"
     var soundRaw: String = "sunrise"
+    /// Whether there is a wake-up check. `wakeCheckMinutes` was added later.
     var stayAwakeCheck: Bool = true
+    var wakeCheckMinutes: Int = 7
     var toughLove: Bool = false
     var createdAt: Date = Date()
+    var missionRaw: String = "math"
+    var barcodePayload: String?
+    var barcodeName: String?
 
     init(id: UUID) { self.id = id }
 
@@ -30,8 +36,12 @@ final class WakeAlarm {
         problemCount = item.problemCount
         difficultyRaw = item.difficulty.rawValue
         soundRaw = item.sound.rawValue
-        stayAwakeCheck = item.stayAwakeCheck
+        stayAwakeCheck = item.wakeCheckMinutes != nil
+        wakeCheckMinutes = item.wakeCheckMinutes ?? wakeCheckMinutes
         toughLove = item.toughLove
+        missionRaw = item.mission.rawValue
+        barcodePayload = item.barcode?.payload
+        barcodeName = item.barcode?.name
     }
 
     var item: AlarmItem {
@@ -42,10 +52,12 @@ final class WakeAlarm {
             label: label,
             weekdays: weekdays,
             isEnabled: isEnabled,
+            mission: Mission(rawValue: missionRaw) ?? .math,
+            barcode: barcodePayload.map { Barcode(payload: $0, name: barcodeName ?? "") },
             problemCount: problemCount,
             difficulty: Difficulty(rawValue: difficultyRaw) ?? .medium,
             sound: AlarmSound(rawValue: soundRaw) ?? .sunrise,
-            stayAwakeCheck: stayAwakeCheck,
+            wakeCheckMinutes: stayAwakeCheck ? wakeCheckMinutes : nil,
             toughLove: toughLove
         )
     }
@@ -59,24 +71,40 @@ final class WakeEvent {
     var problemCount: Int = 0
     var wrongAnswers: Int = 0
     var difficultyRaw: String = "medium"
+    var rangAt: Date?
+    var missionRaw: String = "math"
+    var reRings: Int = 0
+    var outcomeRaw: String = "solved"
+    var wakeCheckRaw: String?
 
-    init(_ record: WakeRecord) {
-        id = record.id
+    init(id: UUID) { self.id = id }
+
+    func update(from record: WakeRecord) {
         date = record.date
+        rangAt = record.rangAt
         solveSeconds = record.solveSeconds
+        missionRaw = record.mission.rawValue
         problemCount = record.problemCount
         wrongAnswers = record.wrongAnswers
         difficultyRaw = record.difficulty.rawValue
+        reRings = record.reRings
+        outcomeRaw = record.outcome.rawValue
+        wakeCheckRaw = record.wakeCheck?.rawValue
     }
 
     var record: WakeRecord {
         WakeRecord(
             id: id,
             date: date,
+            rangAt: rangAt,
             solveSeconds: solveSeconds,
+            mission: Mission(rawValue: missionRaw) ?? .math,
             problemCount: problemCount,
             wrongAnswers: wrongAnswers,
-            difficulty: Difficulty(rawValue: difficultyRaw) ?? .medium
+            difficulty: Difficulty(rawValue: difficultyRaw) ?? .medium,
+            reRings: reRings,
+            outcome: WakeOutcome(rawValue: outcomeRaw) ?? .solved,
+            wakeCheck: wakeCheckRaw.flatMap(WakeCheckResult.init)
         )
     }
 }
@@ -87,8 +115,11 @@ final class WakeEvent {
 public final class SwiftDataStore: AlarmRepository, WakeHistoryRepository {
     private let context: ModelContext
 
-    public init(inMemory: Bool = false) throws {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: inMemory)
+    public convenience init(inMemory: Bool = false) throws {
+        try self.init(configuration: ModelConfiguration(isStoredInMemoryOnly: inMemory))
+    }
+
+    init(configuration: ModelConfiguration) throws {
         context = ModelContext(try ModelContainer(for: WakeAlarm.self, WakeEvent.self, configurations: configuration))
         context.autosaveEnabled = false
     }
@@ -121,8 +152,16 @@ public final class SwiftDataStore: AlarmRepository, WakeHistoryRepository {
         try context.fetch(FetchDescriptor<WakeEvent>(sortBy: [SortDescriptor(\.date, order: .reverse)])).map(\.record)
     }
 
-    public func add(_ record: WakeRecord) throws {
-        context.insert(WakeEvent(record))
+    public func save(_ record: WakeRecord) throws {
+        let id = record.id
+        let model: WakeEvent
+        if let existing = try context.fetch(FetchDescriptor<WakeEvent>(predicate: #Predicate { $0.id == id })).first {
+            model = existing
+        } else {
+            model = WakeEvent(id: id)
+            context.insert(model)
+        }
+        model.update(from: record)
         try commit()
     }
 

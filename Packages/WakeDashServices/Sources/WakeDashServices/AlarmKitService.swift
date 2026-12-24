@@ -3,6 +3,7 @@ import AlarmKit
 import AppIntents
 import Foundation
 import SwiftUI
+import UIKit
 import WakeDashCore
 
 /// Metadata attached to every AlarmKit alarm we schedule.
@@ -45,15 +46,27 @@ public final class AlarmKitService: AlarmSystem {
 
     public func stop(id: UUID) throws { try AlarmManager.shared.stop(id: id) }
 
-    public func updates() -> AsyncStream<[SystemAlarm]> {
-        return AsyncStream { continuation in
-            let task = Task { @MainActor in
-                for await alarms in AlarmManager.shared.alarmUpdates {
-                    continuation.yield(alarms.map(Self.systemAlarm))
+    public func updates() -> AsyncStream<Void> {
+        AsyncStream { continuation in
+            let tasks = [
+                Task { @MainActor in
+                    for await _ in AlarmManager.shared.alarmUpdates { continuation.yield() }
+                },
+                Task { @MainActor in
+                    for await _ in AlarmManager.shared.authorizationUpdates { continuation.yield() }
+                },
+            ] + [
+                Notification.Name.NSSystemTimeZoneDidChange,
+                .NSSystemClockDidChange,
+                UIApplication.significantTimeChangeNotification,
+            ].map { name in
+                Task { @MainActor in
+                    for await _ in NotificationCenter.default.notifications(named: name).map({ _ in () }) {
+                        continuation.yield()
+                    }
                 }
-                continuation.finish()
             }
-            continuation.onTermination = { _ in task.cancel() }
+            continuation.onTermination = { _ in tasks.forEach { $0.cancel() } }
         }
     }
 
@@ -61,9 +74,9 @@ public final class AlarmKitService: AlarmSystem {
         let alert = AlarmPresentation.Alert(
             title: Self.title(for: context),
             secondaryButton: AlarmButton(
-                text: "Solve to wake up",
+                text: context.mission == .barcode ? "Scan to wake up" : "Solve to wake up",
                 textColor: .white,
-                systemImageName: "brain.head.profile"
+                systemImageName: context.mission.systemImage
             ),
             secondaryButtonBehavior: .custom
         )
@@ -79,13 +92,17 @@ public final class AlarmKitService: AlarmSystem {
             secondaryIntent: solveIntent(context),
             sound: .named(context.sound.fileName)
         )
-        _ = try await AlarmManager.shared.schedule(id: id, configuration: configuration)
+        do {
+            _ = try await AlarmManager.shared.schedule(id: id, configuration: configuration)
+        } catch AlarmManager.AlarmError.maximumLimitReached {
+            throw AlarmLimitReached()
+        }
     }
 
     static func title(for context: WakeContext) -> LocalizedStringResource {
         switch context.kind {
-        case .main: context.label.isEmpty ? "Time to wake up" : "\(context.label)"
-        case .reRing: "Still sleepy? Solve it to stop"
+        case .main, .backup: context.label.isEmpty ? "Time to wake up" : "\(context.label)"
+        case .reRing: "Still in bed? Your mission is waiting"
         case .stayAwake: "Quick check: are you awake?"
         }
     }

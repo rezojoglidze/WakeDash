@@ -6,8 +6,9 @@ import WakeDashCore
 public final class UserDefaultsWakeStateStore: WakeStateStoring {
     private enum Key {
         static let session = "wakedash.activeSession"
-        static let checks = "wakedash.stayAwakeChecks"
-        static let fireDates = "wakedash.oneShotFireDates"
+        static let checks = "wakedash.wakeChecks"
+        static let ledger = "wakedash.ledger"
+        static let timeZone = "wakedash.timeZone"
     }
 
     private let defaults: UserDefaults
@@ -22,14 +23,19 @@ public final class UserDefaultsWakeStateStore: WakeStateStoring {
         set { save(newValue, Key.session) }
     }
 
-    public var stayAwakeChecks: [UUID: StayAwakeCheck] {
+    public var wakeChecks: [UUID: WakeCheck] {
         get { load(Key.checks) ?? [:] }
         set { save(newValue, Key.checks) }
     }
 
-    public var oneShotFireDates: [UUID: Date] {
-        get { load(Key.fireDates) ?? [:] }
-        set { save(newValue, Key.fireDates) }
+    public var ledger: [UUID: AlarmLedger] {
+        get { load(Key.ledger) ?? [:] }
+        set { save(newValue, Key.ledger) }
+    }
+
+    public var timeZoneID: String? {
+        get { defaults.string(forKey: Key.timeZone) }
+        set { defaults.set(newValue, forKey: Key.timeZone) }
     }
 
     private func load<Value: Decodable>(_ key: String) -> Value? {
