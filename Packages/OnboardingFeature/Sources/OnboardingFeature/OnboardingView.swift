@@ -6,167 +6,131 @@ public struct OnboardingView: View {
     @State private var model: OnboardingViewModel
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .largeTitle) private var headlineSize = 44
-    @ScaledMetric(relativeTo: .largeTitle) private var demoSize = 56
+    @State private var headlineHeight: CGFloat = 220
     @State private var hasAppeared = false
+    @State private var choosesTime = false
 
     public init(model: OnboardingViewModel) {
         _model = State(initialValue: model)
     }
 
     public var body: some View {
-        ZStack {
-            SkyScene(sunrise: hasAppeared ? sunrise : 0, dash: hasAppeared ? model.progress : 0, horizon: horizon,
-                     daylight: model.isMorning ? 1 : 0)
-                .ignoresSafeArea()
-                .animation(Motion.respecting(reduceMotion, Motion.sunrise), value: sunrise)
-                .animation(Motion.respecting(reduceMotion, Motion.sunrise), value: hasAppeared)
-
-            FittingScroll {
-                VStack(spacing: Spacing.l) {
-                    headline
-                    Spacer(minLength: model.step == .firstAlarm ? Spacing.l : 150)
-                    controls
+        GeometryReader { proxy in
+            let top = proxy.safeAreaInsets.top
+            let height = proxy.size.height + top + proxy.safeAreaInsets.bottom
+            let scale = proxy.size.width / 390
+            // Very large text goes through the whole sea, so Pebble makes room for it.
+            let showsPebble = !dynamicTypeSize.isAccessibilitySize
+            let level = max(height * 0.5, top + headlineHeight + (showsPebble ? 124 * scale : 24))
+            ZStack(alignment: .top) {
+                SeaScene(look(level: hasAppeared ? level : height * 0.8, scale: showsPebble ? scale : nil))
+                    .ignoresSafeArea()
+                    .animation(Motion.respecting(reduceMotion, Motion.tide), value: hasAppeared)
+                    .animation(Motion.respecting(reduceMotion, Motion.tide), value: headlineHeight)
+                FittingScroll {
+                    VStack(alignment: .leading, spacing: 0) {
+                        headline
+                        Color.clear.frame(height: max(level - top - headlineHeight + 34, 0))
+                        Text("Pebble holds on to you. When the alarm rings, pull Pebble back before the tide does the rest.")
+                            .font(Typography.text(20, .semibold, relativeTo: .title3))
+                            .foregroundStyle(Palette.onSea)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: Spacing.l)
+                        controls
+                    }
+                    .padding(.horizontal, Spacing.l)
+                    .padding(.bottom, Spacing.xs)
                 }
-                .padding(.horizontal, Spacing.l)
-                .padding(.top, Spacing.xl + Spacing.l)
-                .padding(.bottom, Spacing.xs)
             }
         }
-        .overlay(alignment: .topTrailing) {
-            if model.step != .firstAlarm {
-                Button("Skip") { model.skip() }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .padding(.trailing, Spacing.l)
-            }
-        }
-        .foregroundStyle(Palette.text)
-        .animation(Motion.respecting(reduceMotion, Motion.step), value: model.step)
-        .environment(\.colorScheme, model.isMorning ? .light : .dark)
         .onAppear { hasAppeared = true }
-        .sensoryFeedback(.error, trigger: model.wrongTick)
-        .sensoryFeedback(trigger: model.step) { _, step in step == .solved ? .success : .selection }
+        .sheet(isPresented: $choosesTime) { timePicker }
     }
 
-    /// Large text reaches down to the horizon, so the sun stays low enough not to shine through it.
-    private var sunrise: Double {
-        dynamicTypeSize.isAccessibilitySize ? min(model.sunrise, 0.35) : model.sunrise
+    /// - Parameter scale: `nil` leaves Pebble and the sun out.
+    private func look(level: CGFloat, scale: CGFloat?) -> SeaLook {
+        let isDark = colorScheme == .dark
+        var look = SeaLook(level: level, light: isDark ? SeaLight.night : SeaLight.day)
+        look.pebble.scale = scale ?? 0.001
+        look.pebble.face = .oneEye
+        look.pebble.kelp = model.isSaving ? 1 : 0.6
+        look.sun = isDark || scale == nil ? 0 : 0.56
+        look.sunX = 0.82
+        return look
     }
-
-    /// Moves up to make room for the time picker, and out of the way of very large text.
-    private var horizon: Double {
-        if dynamicTypeSize.isAccessibilitySize { return model.step == .firstAlarm ? 0.53 : 0.72 }
-        return model.step == .firstAlarm ? 0.42 : 0.5
-    }
-
-    // MARK: - Headline
 
     private var headline: some View {
-        VStack(spacing: Spacing.s) {
-            Text(title)
-                .font(Typography.display(headlineSize))
-                .minimumScaleFactor(0.6)
-                .accessibilityAddTraits(.isHeader)
-            Text(detail)
-                .font(.title3)
-                .foregroundStyle(Palette.textSecondary)
-        }
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-        .id(model.step)
-        .transition(.opacity)
-        .accessibilityElement(children: .combine)
+        Text("Otters hold on\nso they do not\ndrift apart.")
+            .font(Typography.text(46, .semibold, relativeTo: .largeTitle))
+            .kerning(-1.6)
+            .lineHeight(.multiple(factor: 1.08))
+            .minimumScaleFactor(0.7)
+            .fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(Palette.text)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.top, Spacing.l)
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) { headlineHeight = $0 }
     }
 
-    private var title: LocalizedStringKey {
-        switch model.step {
-        case .tryIt: "Don't snooze.\nDash."
-        case .solved: "You're up."
-        case .firstAlarm: "When do you\nget up?"
-        }
-    }
-
-    private var detail: LocalizedStringKey {
-        switch model.step {
-        case .tryIt: "The alarm that keeps ringing until you solve it."
-        case .solved: "Stop it without solving, and it rings again."
-        case .firstAlarm: "Bed by \(model.bedtime) gives you \(model.sleepGoal) hours of sleep."
-        }
-    }
-
-    // MARK: - Controls
-
-    @ViewBuilder
     private var controls: some View {
-        switch model.step {
-        case .tryIt: demo.transition(.opacity)
-        case .solved: solved.transition(.opacity)
-        case .firstAlarm: firstAlarm.transition(.opacity)
-        }
-    }
-
-    private var demo: some View {
-        VStack(spacing: Spacing.m) {
-            Text("Try it. Raise the sun.")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Palette.textSecondary)
-            Text(model.demo.text)
-                .font(Typography.numerals(demoSize))
-                .accessibilityLabel(model.demo.spokenText)
-                .modifier(ShakeEffect(count: reduceMotion ? 0 : model.wrongTick))
-                .animation(.linear(duration: 0.4), value: model.wrongTick)
-            HStack(spacing: Spacing.s) {
-                ForEach(model.choices, id: \.self) { choice in
-                    Button { model.answer(choice) } label: {
-                        Text(choice, format: .number)
-                            .font(Typography.figure)
-                            .frame(maxWidth: .infinity, minHeight: 72)
-                            .keySurface()
+        let pair = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        return VStack(spacing: 10) {
+            pair {
+                Button { choosesTime = true } label: { choice(Text(model.formattedTime)) }
+                    .buttonStyle(SeaButtonStyle(.sea))
+                    .accessibilityLabel("Time")
+                    .accessibilityValue(model.formattedTime)
+                Menu {
+                    Picker("Repeat", selection: $model.rhythm) {
+                        ForEach(OnboardingViewModel.Rhythm.allCases) { Text($0.title).tag($0) }
                     }
-                    .buttonStyle(KeyButtonStyle())
-                }
+                } label: { choice(Text(model.rhythm.title)) }
+                    .buttonStyle(SeaButtonStyle(.sea))
+                    .accessibilityLabel("Repeat")
+                    .accessibilityValue(Text(model.rhythm.title))
             }
-        }
-        .padding(.bottom, Spacing.xl)
-    }
-
-    private var solved: some View {
-        VStack(spacing: Spacing.m) {
-            Text("Solve math, repeat a pattern or scan your toothpaste. You choose for every alarm.")
-                .foregroundStyle(Palette.textSecondary)
+            Button("Hold on until \(model.formattedTime)") { Task { await model.setAlarm() } }
+                .buttonStyle(SeaButtonStyle(.light))
+            Text("Next, allow alarms, so WakeDash can ring even when your iPhone is silent.")
+                .font(Typography.footnote)
+                .foregroundStyle(Palette.onSea)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Button("Set my first alarm") { model.chooseTime() }
-                .buttonStyle(PrimaryButtonStyle())
+            Button("Look around first") { model.skip() }.buttonStyle(QuietButtonStyle(Palette.onSea))
         }
-        .padding(.bottom, Spacing.xl)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .disabled(model.isSaving)
     }
 
-    private var firstAlarm: some View {
-        VStack(spacing: Spacing.s) {
+    private func choice(_ text: Text) -> some View {
+        HStack(spacing: Spacing.xs) {
+            text.lineLimit(1).minimumScaleFactor(0.7)
+            Image(systemName: "chevron.up.chevron.down").font(.footnote.weight(.semibold))
+        }
+    }
+
+    private var timePicker: some View {
+        VStack(spacing: Spacing.xs) {
+            HStack {
+                Text("When do you get up?").font(Typography.title).accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button("Done") { choosesTime = false }.buttonStyle(SeaButtonStyle(.primary, expands: false))
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             DatePicker("Time", selection: $model.time, displayedComponents: .hourAndMinute)
                 .datePickerStyle(.wheel)
                 .labelsHidden()
-                .frame(height: 150)
-                .clipped()
-            Picker("Repeat", selection: $model.rhythm) {
-                ForEach(OnboardingViewModel.Rhythm.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            Button("Wake me at \(model.formattedTime)") { Task { await model.setAlarm() } }
-                .buttonStyle(PrimaryButtonStyle())
-                .disabled(model.isSaving)
-                .padding(.top, Spacing.xxs)
-            Text("Next, allow alarms so WakeDash can ring even when your phone is on silent.")
-                .font(.footnote)
+            Text("Drift off at \(model.bedtime) for \(model.sleepGoal) hours of sleep.")
+                .font(Typography.detail)
                 .foregroundStyle(Palette.textSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            Button("Not now") { model.skip() }
-                .buttonStyle(SecondaryButtonStyle())
-                .disabled(model.isSaving)
         }
+        .foregroundStyle(Palette.text)
+        .padding(Spacing.l)
+        .presentationDetents([.height(390)])
+        .presentationBackground(Palette.canvas)
+        .presentationCornerRadius(Radius.sheet)
     }
 }
