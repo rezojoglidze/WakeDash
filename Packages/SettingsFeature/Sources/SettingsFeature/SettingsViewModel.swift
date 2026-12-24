@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import WakeDashCore
+import WakeDashDesignSystem
 
 @MainActor
 @Observable
@@ -21,6 +22,16 @@ public final class SettingsViewModel {
     var appearance: AppearanceMode {
         get { preferences.appearance }
         set { preferences.appearance = newValue }
+    }
+
+    var place: SeaPlace {
+        get { SeaPlace(rawValue: preferences.seaPlace) ?? .bay }
+        set { preferences.seaPlace = newValue.rawValue }
+    }
+
+    var usesNumberKeys: Bool {
+        get { preferences.usesNumberKeys }
+        set { preferences.usesNumberKeys = newValue }
     }
 
     var sleepGoal: Double {
