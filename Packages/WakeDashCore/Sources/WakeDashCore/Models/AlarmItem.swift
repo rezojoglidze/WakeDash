@@ -12,6 +12,8 @@ public struct AlarmItem: Identifiable, Equatable, Sendable {
     public var mission: Mission
     /// Kept when another mission is chosen, so switching back doesn't mean scanning again.
     public var barcode: Barcode?
+    /// Any barcode or QR code finishes a barcode mission, instead of only the registered one.
+    public var acceptsAnyCode: Bool
     /// Questions or memory rounds.
     public var problemCount: Int
     public var difficulty: Difficulty
@@ -30,6 +32,7 @@ public struct AlarmItem: Identifiable, Equatable, Sendable {
         isEnabled: Bool = true,
         mission: Mission = .math,
         barcode: Barcode? = nil,
+        acceptsAnyCode: Bool = false,
         problemCount: Int = 3,
         difficulty: Difficulty = .medium,
         sound: AlarmSound = .sunrise,
@@ -44,6 +47,7 @@ public struct AlarmItem: Identifiable, Equatable, Sendable {
         self.isEnabled = isEnabled
         self.mission = mission
         self.barcode = barcode
+        self.acceptsAnyCode = acceptsAnyCode
         self.problemCount = ChallengeLimits.clamp(problemCount)
         self.difficulty = difficulty
         self.sound = sound

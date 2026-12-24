@@ -197,7 +197,9 @@ struct BarcodeMissionView: View {
                     }
                 }
             Text(barcode.wrongTick == 0
-                ? "Hold the code in front of the camera."
+                ? (barcode.target == nil
+                    ? "Hold any barcode or QR code in front of the camera."
+                    : "Hold the code in front of the camera.")
                 : "That's a different code. Keep looking.")
                 .font(.subheadline)
                 .foregroundStyle(Palette.textSecondary)

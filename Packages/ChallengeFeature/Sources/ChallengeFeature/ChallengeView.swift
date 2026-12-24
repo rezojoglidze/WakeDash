@@ -125,9 +125,10 @@ struct MissionView: View {
     private var subtitle: LocalizedStringKey {
         if model.request.mode == .practice { return "Nothing rings and nothing is saved." }
         if case .barcode(let barcode) = model.mission {
-            return barcode.target.name.isEmpty
+            guard let target = barcode.target else { return "Scan any barcode or QR code to stop the alarm." }
+            return target.name.isEmpty
                 ? "Scan your code to stop the alarm."
-                : "Scan “\(barcode.target.name)” to stop the alarm."
+                : "Scan “\(target.name)” to stop the alarm."
         }
         return model.remaining == 1 ? "One more to go." : "\(model.remaining) to go."
     }

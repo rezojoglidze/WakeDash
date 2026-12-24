@@ -21,6 +21,7 @@ Unit tests cover the logic, and `WakeDashUITests` the first launch and one real 
 
 ## Missions
 - [ ] **Barcode:** scanning works in a dark room with the light, on curved packaging, and for QR codes.
+- [ ] Barcode with **Any code**: a random QR code and a product barcode each stop the alarm, without registering one.
 - [ ] Barcode with the camera denied, and while another app uses it (FaceTime): math is offered.
 - [ ] Leaving in the middle and coming back continues where it was; so does closing WakeDash in the app switcher.
 - [ ] The tone resumes after a phone call and after returning from the Home Screen.

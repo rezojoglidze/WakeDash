@@ -9,6 +9,7 @@ struct AlarmDraft: Equatable {
     var weekdays: Set<Int>
     var mission: Mission
     var barcode: Barcode?
+    var acceptsAnyCode: Bool
     var problemCount: Int
     var difficulty: Difficulty
     var sound: AlarmSound
@@ -22,6 +23,7 @@ struct AlarmDraft: Equatable {
         weekdays = Set(alarm.weekdays)
         mission = alarm.mission
         barcode = alarm.barcode
+        acceptsAnyCode = alarm.acceptsAnyCode
         problemCount = alarm.problemCount
         difficulty = alarm.difficulty
         sound = alarm.sound
@@ -44,6 +46,7 @@ struct AlarmDraft: Equatable {
             isEnabled: true,
             mission: mission,
             barcode: barcode,
+            acceptsAnyCode: acceptsAnyCode,
             problemCount: problemCount,
             difficulty: difficulty,
             sound: sound,
@@ -52,8 +55,8 @@ struct AlarmDraft: Equatable {
         )
     }
 
-    /// A barcode mission needs a code to look for.
-    var isComplete: Bool { mission != .barcode || barcode != nil }
+    /// A barcode mission needs a code to look for, unless any will do.
+    var isComplete: Bool { mission != .barcode || acceptsAnyCode || barcode != nil }
 
     mutating func toggle(_ weekday: Int) {
         if weekdays.remove(weekday) == nil { weekdays.insert(weekday) }

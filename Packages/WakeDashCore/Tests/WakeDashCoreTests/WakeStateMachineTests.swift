@@ -153,6 +153,34 @@ struct WakeStateMachineTests {
     }
 
     @Test
+    func acceptingAnyCodeNeedsNoRegisteredOne() {
+        let alarm = AlarmItem(mission: .barcode, barcode: Barcode(payload: "123"), acceptsAnyCode: true)
+        let context = WakeContext(alarm: alarm)
+        #expect(context.mission == .barcode)
+        #expect(context.barcode == nil)
+        #expect(WakeContext(json: context.json) == context)
+        #expect(!context.followUp().acceptsAnyCode)
+    }
+
+    /// The JSON is compared to notice changes, so a new key would reschedule every alarm after the update.
+    @Test
+    func alarmsThatDoNotAcceptAnyCodeKeepTheirJSON() {
+        #expect(!WakeContext(alarm: AlarmItem()).json.contains("acceptsAnyCode"))
+    }
+
+    @Test
+    func anAlarmForAnyCodeDoesNotReplaceTheOneToFind() {
+        let one = WakeContext(alarm: AlarmItem(mission: .barcode, barcode: Barcode(payload: "123")))
+        let any = WakeContext(alarm: AlarmItem(mission: .barcode, acceptsAnyCode: true))
+        for (first, second) in [(one, any), (any, one)] {
+            let session = WakeStateMachine.dismiss(first, session: nil, now: now).session
+            let merged = WakeStateMachine.dismiss(second, session: session, now: now.addingTimeInterval(60)).session
+            #expect(merged?.context.barcode?.payload == "123")
+            #expect(merged?.context.acceptsAnyCode == false)
+        }
+    }
+
+    @Test
     func aDifferentMissionDoesNotReplaceTheUnfinishedOne() {
         let first = WakeStateMachine.dismiss(
             WakeContext(alarm: AlarmItem(mission: .memory, problemCount: 5)), session: nil, now: now
