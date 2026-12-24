@@ -31,10 +31,10 @@ struct StopGuardIntent: LiveActivityIntent {
     }
 }
 
-/// Runs when the user taps **Solve to wake up** on the alarm. Opens the app straight to the challenge.
+/// Runs when the user taps **Pull it back** on the alarm. Opens the app straight to the challenge.
 /// If they never finish it, the alarm comes back.
 struct OpenChallengeIntent: LiveActivityIntent {
-    static let title: LocalizedStringResource = "Solve to wake up"
+    static let title: LocalizedStringResource = "Pull Pebble back"
     static let isDiscoverable = false
     static let openAppWhenRun = true
 

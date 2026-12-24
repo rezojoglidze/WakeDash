@@ -94,8 +94,9 @@ public final class AlarmKitService: AlarmSystem {
         let alert = AlarmPresentation.Alert(
             title: Self.title(for: context),
             secondaryButton: AlarmButton(
-                text: context.mission == .barcode ? "Scan to wake up" : "Solve to wake up",
-                textColor: .white,
+                text: context.mission == .barcode ? "Dive for it" : "Pull it back",
+                // The tint is a light amber.
+                textColor: Color(red: 0.06, green: 0.16, blue: 0.21),
                 systemImageName: context.mission.systemImage
             ),
             secondaryButtonBehavior: .custom
@@ -122,7 +123,7 @@ public final class AlarmKitService: AlarmSystem {
     static func title(for context: WakeContext) -> LocalizedStringResource {
         switch context.kind {
         case .main, .backup: context.label.isEmpty ? "Time to wake up" : "\(context.label)"
-        case .reRing: "Still in bed? Your mission is waiting"
+        case .reRing: "Pebble is drifting off"
         case .stayAwake: "Quick check: are you awake?"
         }
     }
