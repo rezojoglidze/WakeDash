@@ -40,7 +40,22 @@ final class AlarmEditorViewModel: Identifiable {
 
     var sleepGoal: String { preferences.sleepGoalHours.formatted() }
 
-    /// Minutes after midnight, for the tide.
+    var hour: Int {
+        get { minutes / 60 }
+        set { minutes = newValue * 60 + minute }
+    }
+
+    var minute: Int {
+        get { minutes % 60 }
+        set { minutes = hour * 60 + newValue }
+    }
+
+    /// How long until it rings as it is set up right now: "12 hr, 39 min".
+    func remaining(after now: Date) -> String? {
+        draft.alarm.nextFireDate(after: now).map { AlarmsViewModel.remaining($0.timeIntervalSince(now)) }
+    }
+
+    /// Minutes after midnight.
     var minutes: Int {
         get {
             let parts = ClockTime.components(of: draft.time)
