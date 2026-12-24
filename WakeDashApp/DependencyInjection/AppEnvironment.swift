@@ -29,23 +29,29 @@ final class AppEnvironment {
         #if DEBUG
         DebugLaunch.seedIfNeeded(alarms: store, history: store)
         #endif
+        let notifications = NotificationService()
+        let scanner = Self.makeScanner()
         let engine = WakeEngine(
             system: Self.makeAlarmSystem(),
             repository: store,
             history: store,
             store: UserDefaultsWakeStateStore(),
-            reminders: BedtimeNotificationService(),
+            reminders: notifications,
             preferences: preferences,
-            router: router
+            router: router,
+            storageIsTemporary: isTemporary
         )
         if isTemporary { engine.issue = .loading }
+        notifications.onAwake = { alarmID in await engine.confirmAwake(alarmID: alarmID) }
         // Intents can run before any window exists, right after the app is launched in the background.
         AppDependencyManager.shared.add(dependency: engine)
 
         self.preferences = preferences
         self.router = router
         self.engine = engine
-        alarms = AlarmsViewModel(engine: engine, preferences: preferences, router: router)
+        alarms = AlarmsViewModel(
+            engine: engine, preferences: preferences, router: router, sounds: SoundPreviewPlayer(), scanner: scanner
+        )
         insights = InsightsViewModel(engine: engine)
         settings = SettingsViewModel(
             engine: engine,
@@ -60,7 +66,7 @@ final class AppEnvironment {
         #endif
         let sound = ChallengeSoundPlayer()
         challengeWindow = ChallengeWindow { request in
-            ChallengeView(model: ChallengeViewModel(request: request, engine: engine, sound: sound)) {
+            ChallengeView(model: ChallengeViewModel(request: request, engine: engine, sound: sound, scanner: scanner)) {
                 router.close(request.id)
             }
         }
@@ -78,6 +84,13 @@ final class AppEnvironment {
         } catch {
             fatalError("SwiftData can't create even an in-memory store: \(error)")
         }
+    }
+
+    private static func makeScanner() -> any BarcodeScanning {
+        #if DEBUG
+        if let camera = DebugLaunch.demoCamera { return camera }
+        #endif
+        return CameraBarcodeScanner()
     }
 
     private static func makeAlarmSystem() -> any AlarmSystem {

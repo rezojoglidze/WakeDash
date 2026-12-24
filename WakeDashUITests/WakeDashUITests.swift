@@ -59,30 +59,81 @@ final class WakeDashUITests: XCTestCase {
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS \"Won't ring\"")).firstMatch.exists)
     }
 
-    func testThePracticeChallengeOpensAboveTheEditor() throws {
+    func testTheAlarmPreviewRunsAboveTheEditor() throws {
         launch("-hasOnboarded", "YES", "-demoAlarms", "-screen", "editor")
-        let tryIt = app.buttons["Try the challenge"]
-        XCTAssertTrue(tryIt.waitForExistence(timeout: 15))
-        if !tryIt.isHittable { app.swipeUp() }
-        tryIt.tap()
+        let preview = app.buttons["Preview this alarm"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 15))
+        preview.tap()
+        XCTAssertTrue(app.buttons["Solve to wake up"].waitForExistence(timeout: 15))
+        app.buttons["Stop"].tap()
+        XCTAssertTrue(app.staticTexts["Without the mission, it rings again in 2 min."].waitForExistence(timeout: 5))
+        app.buttons["Solve to wake up"].tap()
         for _ in 0..<3 { try solveProblem() }
         XCTAssertTrue(app.staticTexts["Nicely done"].waitForExistence(timeout: 15))
         app.buttons["Done"].tap()
         XCTAssertTrue(app.navigationBars["New alarm"].waitForExistence(timeout: 15))
     }
 
-    /// Takes up to a minute and a half: AlarmKit alarms have minute precision.
-    func testARealAlarmOpensTheChallengeAndStopsOnceSolved() throws {
+    func testABarcodeIsRegisteredAndScannedInThePreview() {
+        launch("-hasOnboarded", "YES", "-demoAlarms", "-demoCamera", "4006381333931", "-screen", "editor")
+        XCTAssertTrue(app.navigationBars["New alarm"].waitForExistence(timeout: 15))
+        app.swipeUp()
+        app.buttons["Barcode"].tap()
+        XCTAssertFalse(app.buttons["Save"].isEnabled, "A barcode mission needs a code")
+        app.buttons["Scan a code"].tap()
+        XCTAssertTrue(app.buttons["Use this code"].waitForExistence(timeout: 15))
+        app.buttons["Use this code"].tap()
+        XCTAssertTrue(app.buttons["Scan another code"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Save"].isEnabled)
+        app.buttons["Preview this alarm"].tap()
+        XCTAssertTrue(app.buttons["Scan to wake up"].waitForExistence(timeout: 15))
+        app.buttons["Scan to wake up"].tap()
+        XCTAssertTrue(app.staticTexts["Nicely done"].waitForExistence(timeout: 15))
+    }
+
+    // MARK: - Real alarms. Each takes one to three minutes, because AlarmKit works in whole minutes.
+
+    private func ringForReal() throws {
         launch("-hasOnboarded", "YES", "-ringSoon")
         try allowAlarmsIfAsked()
         XCUIDevice.shared.press(.home)
-        let solve = springboard.buttons["Solve to wake up"]
-        XCTAssertTrue(solve.waitForExistence(timeout: 90), "The alarm didn't ring")
-        solve.tap()
+        XCTAssertTrue(alarmAlert.waitForExistence(timeout: 90), "The alarm didn't ring")
+    }
+
+    private var alarmAlert: XCUIElement { springboard.buttons["Solve to wake up"] }
+
+    private func finishMission() throws {
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
         for _ in 0..<2 { try solveProblem() }
         XCTAssertTrue(app.staticTexts["Good morning!"].waitForExistence(timeout: 15))
         app.buttons["I'm up"].tap()
         XCTAssertTrue(app.navigationBars["Alarms"].waitForExistence(timeout: 15))
+    }
+
+    func testARealAlarmOpensTheMissionAndStopsOnceSolved() throws {
+        try ringForReal()
+        alarmAlert.tap()
+        try finishMission()
+    }
+
+    /// Stop runs our intent in the background, which has to bring the alarm back.
+    func testStoppingWithoutSolvingRingsAgain() throws {
+        try ringForReal()
+        springboard.buttons["Stop"].firstMatch.tap()
+        XCTAssertTrue(alarmAlert.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(alarmAlert.waitForExistence(timeout: 90), "It didn't ring again")
+        alarmAlert.tap()
+        try finishMission()
+    }
+
+    /// The app is gone and the alert is swiped away, so nothing but the scheduled backups can ring.
+    func testSwipingTheAlertAwayRingsAgain() throws {
+        try ringForReal()
+        let start = alarmAlert.coordinate(withNormalizedOffset: CGVector(dx: -1, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -200)))
+        XCTAssertTrue(alarmAlert.waitForNonExistence(timeout: 15), "The alert can't be swiped away here")
+        XCTAssertTrue(alarmAlert.waitForExistence(timeout: 90), "It didn't ring again")
+        alarmAlert.tap()
+        try finishMission()
     }
 }

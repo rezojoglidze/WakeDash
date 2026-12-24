@@ -32,7 +32,7 @@ struct RootView: View {
         }
         .animation(.smooth(duration: 0.5), value: preferences.hasOnboarded)
         .overlay { LaunchReveal() }
-        .preferredColorScheme(preferences.hasOnboarded ? preferences.appearance.colorScheme : .dark)
+        .preferredColorScheme(colorScheme)
         .alert(
             "Something went wrong",
             isPresented: Binding(get: { engine.issue != nil }, set: { if !$0 { engine.issue = nil } }),
@@ -56,6 +56,11 @@ struct RootView: View {
             DebugLaunch.openScreen(in: environment)
         }
         #endif
+    }
+
+    private var colorScheme: ColorScheme? {
+        if preferences.hasOnboarded { return preferences.appearance.colorScheme }
+        return environment.onboarding.isMorning ? .light : .dark
     }
 
     private var tabs: some View {
@@ -88,6 +93,7 @@ private extension EngineIssue {
     var message: LocalizedStringKey {
         switch self {
         case .scheduling: "iOS didn't accept the alarm, so it may not ring. Check that alarms are allowed for WakeDash in Settings, then switch it off and on again."
+        case .tooManyAlarms: "iOS doesn't accept any more alarms from one app. Delete or switch off an alarm you don't need, then try again."
         case .saving: "Your change couldn't be saved. Please try again."
         case .loading: "Your saved alarms couldn't be loaded. Restart WakeDash before relying on an alarm."
         }

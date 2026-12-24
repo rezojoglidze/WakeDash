@@ -2,6 +2,7 @@ import ChallengeFeature
 import SwiftUI
 import UIKit
 import WakeDashCore
+import WakeDashDesignSystem
 
 /// Shows the challenge in its own window above everything else.
 ///
@@ -26,9 +27,8 @@ final class ChallengeWindow {
         let isNew = window == nil
         let window = window ?? UIWindow(windowScene: scene)
         window.windowLevel = .normal + 1
-        window.overrideUserInterfaceStyle = .dark
         let controller = UIHostingController(rootView: makeView(request))
-        controller.view.backgroundColor = .black
+        controller.view.backgroundColor = UIColor(Palette.canvas)
         controller.view.accessibilityViewIsModal = true
         window.rootViewController = controller
         self.window = window

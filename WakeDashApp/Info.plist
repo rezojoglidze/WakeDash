@@ -4,6 +4,8 @@
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>WakeDash uses the camera to scan the barcode you chose for your alarm. Nothing is recorded.</string>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>WakeDash needs permission to schedule alarms that ring even when your phone is silent, so you never oversleep.</string>
 	<key>UILaunchScreen</key>
