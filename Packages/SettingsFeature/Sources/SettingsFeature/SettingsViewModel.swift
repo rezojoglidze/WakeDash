@@ -33,6 +33,11 @@ public final class SettingsViewModel {
         set { preferences.bedtimeReminders = newValue }
     }
 
+    var practiceMission: Mission {
+        get { preferences.practiceMission }
+        set { preferences.practiceMission = newValue }
+    }
+
     var practiceDifficulty: Difficulty {
         get { preferences.practiceDifficulty }
         set { preferences.practiceDifficulty = newValue }
@@ -52,5 +57,5 @@ public final class SettingsViewModel {
     }
 
     func requestAlarmPermission() async { await engine.requestAuthorization() }
-    func practice() { router.presentPreview(.practice(practiceDifficulty)) }
+    func practice() { router.practice(.practice(practiceMission, practiceDifficulty)) }
 }

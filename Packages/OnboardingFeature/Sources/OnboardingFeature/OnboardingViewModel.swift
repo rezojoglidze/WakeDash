@@ -66,6 +66,9 @@ public final class OnboardingViewModel {
         }
     }
 
+    /// The first right answer turns night into day, which is what the app is about.
+    public var isMorning: Bool { step != .tryIt }
+
     /// Highest right after the first answer, then lower to leave room for choosing a time.
     var sunrise: Double {
         switch step {

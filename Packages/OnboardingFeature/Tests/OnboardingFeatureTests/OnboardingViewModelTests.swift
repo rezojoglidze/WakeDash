@@ -31,7 +31,7 @@ struct OnboardingViewModelTests {
         #expect(env.system.permission == .notDetermined)
         await model.setAlarm()
         #expect(env.system.permission == .authorized)
-        #expect(env.system.scheduled.count == 1)
+        #expect(env.system.ids(of: .main).count == 1)
         #expect(env.engine.alarms.first?.weekdays == [2, 3, 4, 5, 6])
         #expect(env.preferences.hasOnboarded)
     }

@@ -17,7 +17,8 @@ public struct OnboardingView: View {
 
     public var body: some View {
         ZStack {
-            SkyScene(sunrise: hasAppeared ? sunrise : 0, dash: hasAppeared ? model.progress : 0, horizon: horizon)
+            SkyScene(sunrise: hasAppeared ? sunrise : 0, dash: hasAppeared ? model.progress : 0, horizon: horizon,
+                     daylight: model.isMorning ? 1 : 0)
                 .ignoresSafeArea()
                 .animation(Motion.respecting(reduceMotion, Motion.sunrise), value: sunrise)
                 .animation(Motion.respecting(reduceMotion, Motion.sunrise), value: hasAppeared)
@@ -41,9 +42,9 @@ public struct OnboardingView: View {
                     .padding(.trailing, Spacing.l)
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Palette.text)
         .animation(Motion.respecting(reduceMotion, Motion.step), value: model.step)
-        .environment(\.colorScheme, .dark)
+        .environment(\.colorScheme, model.isMorning ? .light : .dark)
         .onAppear { hasAppeared = true }
         .sensoryFeedback(.error, trigger: model.wrongTick)
         .sensoryFeedback(trigger: model.step) { _, step in step == .solved ? .success : .selection }
@@ -56,7 +57,7 @@ public struct OnboardingView: View {
 
     /// Moves up to make room for the time picker, and out of the way of very large text.
     private var horizon: Double {
-        if dynamicTypeSize.isAccessibilitySize { return 0.72 }
+        if dynamicTypeSize.isAccessibilitySize { return model.step == .firstAlarm ? 0.53 : 0.72 }
         return model.step == .firstAlarm ? 0.42 : 0.5
     }
 
@@ -70,7 +71,7 @@ public struct OnboardingView: View {
                 .accessibilityAddTraits(.isHeader)
             Text(detail)
                 .font(.title3)
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(Palette.textSecondary)
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
@@ -110,7 +111,7 @@ public struct OnboardingView: View {
         VStack(spacing: Spacing.m) {
             Text("Try it. Raise the sun.")
                 .font(.subheadline.weight(.medium))
-                .foregroundStyle(.white.opacity(0.78))
+                .foregroundStyle(Palette.textSecondary)
             Text(model.demo.text)
                 .font(Typography.numerals(demoSize))
                 .accessibilityLabel(model.demo.spokenText)
@@ -122,7 +123,7 @@ public struct OnboardingView: View {
                         Text(choice, format: .number)
                             .font(Typography.figure)
                             .frame(maxWidth: .infinity, minHeight: 72)
-                            .skySurface()
+                            .keySurface()
                     }
                     .buttonStyle(KeyButtonStyle())
                 }
@@ -133,8 +134,8 @@ public struct OnboardingView: View {
 
     private var solved: some View {
         VStack(spacing: Spacing.m) {
-            Text("Real alarms ask 2–4 questions, as easy or as hard as you like.")
-                .foregroundStyle(.white.opacity(0.78))
+            Text("Solve math, repeat a pattern or scan your toothpaste. You choose for every alarm.")
+                .foregroundStyle(Palette.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Set my first alarm") { model.chooseTime() }
@@ -160,7 +161,7 @@ public struct OnboardingView: View {
                 .padding(.top, Spacing.xxs)
             Text("Next, allow alarms so WakeDash can ring even when your phone is on silent.")
                 .font(.footnote)
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(Palette.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Not now") { model.skip() }

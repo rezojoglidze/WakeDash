@@ -30,8 +30,10 @@ struct SettingsViewModelTests {
     @Test
     func practiceOpensAPreviewAtTheChosenLevel() {
         model.practiceDifficulty = .easy
+        model.practiceMission = .memory
         model.practice()
-        #expect(env.router.challenge?.mode == .preview)
+        #expect(env.router.challenge?.mode == .practice)
+        #expect(env.router.challenge?.config.mission == .memory)
         #expect(env.router.challenge?.config.difficulty == .easy)
     }
 }

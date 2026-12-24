@@ -55,21 +55,23 @@ public struct SettingsView: View {
 
     private var challengeSection: some View {
         Section {
+            Picker("Mission", selection: $model.practiceMission) {
+                // A barcode belongs to an alarm; its preview is the place to practice it.
+                ForEach([Mission.math, .memory]) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .sensoryFeedback(.selection, trigger: model.practiceMission)
             Picker("Level", selection: $model.practiceDifficulty) {
                 ForEach(Difficulty.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
             .sensoryFeedback(.selection, trigger: model.practiceDifficulty)
-            LabeledContent("Example") {
-                Text(model.practiceDifficulty.example)
-                    .font(Typography.example)
-                    .foregroundStyle(.primary)
-            }
-            Button("Try a practice challenge", systemImage: "brain.head.profile") { model.practice() }
+            Button("Start practicing", systemImage: "play.fill") { model.practice() }
+                .foregroundStyle(Palette.accent)
         } header: {
             Text("Practice")
         } footer: {
-            Text("A quick run-through at the level you choose. Nothing rings and nothing is saved. Each alarm has its own level.")
+            Text("Nothing rings and nothing is saved. Each alarm has its own mission and level.")
         }
     }
 
@@ -91,15 +93,17 @@ public struct SettingsView: View {
                 case .denied:
                     Label("Denied", systemImage: "xmark.circle.fill").foregroundStyle(Palette.danger)
                 case .notDetermined:
-                    Text("Not asked yet").foregroundStyle(.secondary)
+                    Text("Not asked yet").foregroundStyle(Palette.textSecondary)
                 }
             }
             if model.permission == .notDetermined {
                 Button("Allow alarms") { Task { await model.requestAlarmPermission() } }
+                    .foregroundStyle(Palette.accent)
             }
             Button("Open system settings") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
+            .foregroundStyle(Palette.accent)
         }
     }
 }
