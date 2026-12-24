@@ -27,12 +27,12 @@ struct MissionStat: Identifiable, Equatable {
     var id: Mission { mission }
 }
 
-/// Everything the Insights screen shows. Only finished missions count as wake-ups.
+/// Everything the raft's screen shows. Only finished missions count as wake-ups.
 struct InsightsSummary: Equatable {
-    var streak: Int
-    var bestStreak: Int
-    var total: Int
-    var week: [WakeDay]
+    /// The otters holding on: Pebble, and one for every morning.
+    var raft: Int
+    /// How many are missing until the raft reaches the bay.
+    var missing: Int
     /// Averages and rates cover the last two weeks: old habits shouldn't hide new ones.
     var averageSecondsToGetUp: Double?
     var firstRing: (count: Int, of: Int)?
@@ -46,14 +46,11 @@ struct InsightsSummary: Equatable {
 
     init(records: [WakeRecord], now: Date, calendar: Calendar = .current) {
         let wakeUps = records.wakeUps
-        let dates = wakeUps.map(\.date)
         let today = calendar.startOfDay(for: now)
         func start(daysAgo: Int) -> Date { calendar.date(byAdding: .day, value: -daysAgo, to: today) ?? today }
 
-        streak = StreakCalculator.current(dates: dates, today: now, calendar: calendar)
-        bestStreak = StreakCalculator.longest(dates: dates, calendar: calendar)
-        total = wakeUps.count
-        week = WakeDay.week(records: records, now: now, calendar: calendar)
+        raft = Raft.size(records: records, calendar: calendar)
+        missing = Raft.missing(size: raft)
 
         let periodStart = start(daysAgo: Self.days - 1)
         let recent = wakeUps.filter { $0.date >= periodStart && $0.date <= now }
@@ -92,8 +89,7 @@ struct InsightsSummary: Equatable {
     }
 
     static func == (lhs: InsightsSummary, rhs: InsightsSummary) -> Bool {
-        lhs.streak == rhs.streak && lhs.total == rhs.total && lhs.chart == rhs.chart && lhs.week == rhs.week
-            && lhs.insight == rhs.insight && lhs.missions == rhs.missions
+        lhs.raft == rhs.raft && lhs.chart == rhs.chart && lhs.insight == rhs.insight && lhs.missions == rhs.missions
     }
 
     private static func average(_ values: [Double]) -> Double? {
@@ -124,7 +120,7 @@ struct InsightsSummary: Equatable {
 
 @MainActor
 @Observable
-public final class InsightsViewModel {
+public final class RaftViewModel {
     enum Metric: CaseIterable, Identifiable {
         case timeToGetUp
         case wakeUpTime

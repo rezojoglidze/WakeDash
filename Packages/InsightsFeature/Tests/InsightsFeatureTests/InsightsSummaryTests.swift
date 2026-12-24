@@ -28,23 +28,21 @@ struct InsightsSummaryTests {
             record(0, toGetUp: 60, check: .confirmed), record(1, toGetUp: 180, reRings: 1, check: .alarmNeeded),
             record(20, toGetUp: 900),
         ])
-        #expect(result.streak == 2)
-        #expect(result.total == 3)
+        #expect(result.raft == 4, "Pebble, and one for every morning")
+        #expect(result.missing == 11)
         #expect(result.averageSecondsToGetUp == 120, "Only the last two weeks")
         #expect(result.firstRing?.count == 1)
         #expect(result.firstRing?.of == 2)
         #expect(result.checksPassed?.count == 1)
         #expect(result.checksPassed?.of == 2)
-        #expect(result.week.map(\.wokeUp) == [false, false, false, false, false, true, true])
         #expect(result.chart.map(\.minutesToGetUp) == [3, 1])
     }
 
     @Test
     func emergencyStopsAreNoWakeUps() {
         let result = summary([record(0, outcome: .emergency), record(1)])
-        #expect(result.total == 1)
+        #expect(result.raft == 2)
         #expect(result.emergencies == 1)
-        #expect(result.week.last?.wokeUp == false)
         #expect(result.chart.count == 1)
     }
 
@@ -54,7 +52,7 @@ struct InsightsSummaryTests {
         #expect(result.averageSecondsToGetUp == nil)
         #expect(result.firstRing == nil)
         #expect(result.chart.count == 2)
-        #expect(result.streak == 2)
+        #expect(result.raft == 3)
     }
 
     @Test
@@ -89,7 +87,7 @@ struct InsightsSummaryTests {
         let result = summary([])
         #expect(result.averageSecondsToGetUp == nil)
         #expect(result.chart.isEmpty)
-        #expect(result.week.count == 7)
+        #expect(result.raft == 1)
         #expect(result.insight == .gettingStarted)
     }
 }
