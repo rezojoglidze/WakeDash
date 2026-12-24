@@ -96,7 +96,7 @@ private struct TypeTimeForm: View {
         VStack(spacing: Spacing.m) {
             if ClockStyle.hasPeriod {
                 ChoiceBar(selection: half, values: [false, true]) {
-                    Text($0 ? Calendar.current.pmSymbol : Calendar.current.amSymbol)
+                    Text($0 ? Calendar.app.pmSymbol : Calendar.app.amSymbol)
                 }
             }
             StoneKeys(
@@ -174,7 +174,7 @@ private struct MorningsForm: View {
 
     private var once: String {
         guard let date = model.nextRing(after: now) else { return "" }
-        return String(localized: "Rings on \(date.formatted(.dateTime.weekday(.wide).month(.wide).day())), and then never again.")
+        return String(app: "Rings on \(date.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(.app))), and then never again.")
     }
 
     private func column(_ weekday: Int) -> some View {
@@ -194,7 +194,7 @@ private struct MorningsForm: View {
     private var skipping: some View {
         VStack(spacing: 0) {
             if let next = model.nextRing(after: now) {
-                let day = next.formatted(.dateTime.weekday(.wide).month(.wide).day())
+                let day = next.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(.app))
                 SheetRow(Text("Skip \(day)"), detail: Text("Low tide for one day, then back by itself")) {
                     Toggle("Skip \(day)", isOn: Binding(
                         get: { model.isSkippingNext(at: now) }, set: { model.skipNext($0, now: now) }
@@ -279,7 +279,7 @@ private struct MissionForm: View {
                 Button { model.draft.mission = mission } label: {
                     VStack(spacing: Spacing.xs) {
                         MissionPicture(mission: mission).frame(height: 62)
-                        Text(mission.title).font(Typography.headline)
+                        Text(mission.title).font(Typography.headline).lineLimit(1).minimumScaleFactor(0.7)
                         Text(summary(mission))
                             .font(Typography.footnote)
                             .foregroundStyle(Palette.textSecondary)
@@ -501,7 +501,7 @@ private struct AfterForm: View {
             ForEach([nil] + ChallengeLimits.wakeCheckChoices.map(Optional.some), id: \.self) { minutes in
                 let isOn = model.draft.wakeCheckMinutes == minutes
                 Button { model.draft.wakeCheckMinutes = minutes } label: {
-                    Text(minutes.map { $0.formatted() } ?? String(localized: "Off"))
+                    Text(minutes.map { $0.formatted() } ?? String(app: LocalizedStringResource("wakeCheck.off", defaultValue: "Off")))
                         .font(Typography.headline)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
@@ -511,7 +511,7 @@ private struct AfterForm: View {
                         .contentShape(.rect)
                 }
                 .buttonStyle(PressableStyle())
-                .accessibilityLabel(minutes.map { "\($0) minutes" } ?? "Off")
+                .accessibilityLabel(minutes.map { Text("\($0) minutes") } ?? Text("Off"))
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }

@@ -53,7 +53,7 @@ struct LargeTextHome: View {
         case .empty: title("No alarm is set")
         case .calm: title("All alarms are off")
         case .dayOff(let alarm, let date):
-            title("\(date.formatted(.dateTime.weekday(.wide))) is a day off")
+            title("\(date.formatted(.dateTime.weekday(.wide).locale(.app))) is a day off")
             if let day = model.returnDay(of: alarm, after: now) { Text("Back by itself on \(day)").font(Typography.body) }
         case .frozen: title("Your alarms can’t ring")
         }

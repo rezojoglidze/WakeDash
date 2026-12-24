@@ -95,6 +95,16 @@ failures are only logged: it must never get in the way of an alarm.
 `ChallengeWindow` shows the challenge in its own `UIWindow`. A `fullScreenCover` can't be presented while a sheet or
 dialog is open, and an alarm must not depend on that.
 
+## Language
+
+English or Georgian, chosen in Settings or following the iPhone. The choice is kept where iOS keeps the language of one app
+(`AppleLanguages`), so the Settings app and WakeDash agree. iOS fixes `Locale.current` at launch, so for the change to show at
+once the views are given the locale, and everything else asks `Locale.app`.
+
+iOS stores the texts of an alert with the alarm. The language is therefore part of the fingerprint the engine compares, and
+changing it schedules every alarm and backup again. English adds nothing to it, so an update doesn't reschedule anyone's alarms.
+The widgets run in their own process and read the language from the `WidgetBoard`.
+
 ## Storage
 
 | What | Where |

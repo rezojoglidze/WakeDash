@@ -18,6 +18,7 @@ struct RootView: View {
 
     var body: some View {
         @Bindable var router = environment.router
+        let language = preferences.language
         Group {
             if preferences.hasOnboarded {
                 AlarmsView(model: environment.alarms).transition(.opacity)
@@ -25,6 +26,8 @@ struct RootView: View {
                 OnboardingView(model: environment.onboarding).transition(.opacity)
             }
         }
+        // A new one from scratch, because not every text in it is a `Text` that would notice.
+        .id(language)
         .animation(Motion.tide, value: preferences.hasOnboarded)
         .overlay { LaunchReveal() }
         .fullScreenCover(item: $router.place) { screen in
@@ -36,6 +39,7 @@ struct RootView: View {
         }
         .environment(\.seaPlace, place)
         .environment(\.seaRests, router.challenge != nil)
+        .speaking(language)
         .preferredColorScheme(preferences.appearance.colorScheme)
         .alert(
             "Something went wrong",
@@ -59,6 +63,13 @@ struct RootView: View {
             DebugLaunch.openScreen(in: environment)
         }
         #endif
+    }
+}
+
+extension View {
+    /// Everything SwiftUI resolves itself, down to the date pickers of the system.
+    func speaking(_ language: AppLanguage) -> some View {
+        environment(\.locale, language.locale).environment(\.calendar, .current.speaking(language.locale))
     }
 }
 

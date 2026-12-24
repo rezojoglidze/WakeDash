@@ -25,12 +25,17 @@ public final class AlarmKitService: AlarmSystem {
     private let tint: Color
     private let stopIntent: IntentFactory
     private let solveIntent: IntentFactory
+    private let soundFile: (AlarmSound) -> String
     private let authorization: AlarmAuthorization
     private let logger = Logger.wakedash("AlarmKit")
 
     /// `tint` must be a fixed color: the alert is drawn outside the app.
-    public init(tint: Color, stopIntent: @escaping IntentFactory, solveIntent: @escaping IntentFactory) {
+    public init(
+        tint: Color, soundFile: @escaping (AlarmSound) -> String = \.fileName,
+        stopIntent: @escaping IntentFactory, solveIntent: @escaping IntentFactory
+    ) {
         self.tint = tint
+        self.soundFile = soundFile
         self.stopIntent = stopIntent
         self.solveIntent = solveIntent
         authorization = AlarmAuthorization(
@@ -94,7 +99,7 @@ public final class AlarmKitService: AlarmSystem {
         let alert = AlarmPresentation.Alert(
             title: Self.title(for: context),
             secondaryButton: AlarmButton(
-                text: context.mission == .barcode ? "Dive for it" : "Pull it back",
+                text: Self.solveTitle(for: context),
                 // The tint is a light amber.
                 textColor: Color(red: 0.06, green: 0.16, blue: 0.21),
                 systemImageName: context.mission.systemImage
@@ -111,7 +116,7 @@ public final class AlarmKitService: AlarmSystem {
             attributes: attributes,
             stopIntent: stopIntent(context),
             secondaryIntent: solveIntent(context),
-            sound: .named(context.sound.fileName)
+            sound: .named(soundFile(context.sound))
         )
         do {
             _ = try await AlarmManager.shared.schedule(id: id, configuration: configuration)
@@ -120,12 +125,20 @@ public final class AlarmKitService: AlarmSystem {
         }
     }
 
-    static func title(for context: WakeContext) -> LocalizedStringResource {
-        switch context.kind {
+    static func title(for context: WakeContext, locale: Locale = .app) -> LocalizedStringResource {
+        var title: LocalizedStringResource = switch context.kind {
         case .main, .backup: context.label.isEmpty ? "Time to wake up" : "\(context.label)"
         case .reRing: "Pebble is drifting off"
         case .stayAwake: "Quick check: are you awake?"
         }
+        title.locale = locale
+        return title
+    }
+
+    static func solveTitle(for context: WakeContext, locale: Locale = .app) -> LocalizedStringResource {
+        var title: LocalizedStringResource = context.mission == .barcode ? "Dive for it" : "Pull it back"
+        title.locale = locale
+        return title
     }
 
     static func schedule(for trigger: AlarmTrigger) -> Alarm.Schedule {

@@ -12,10 +12,11 @@ public struct MathProblem: Equatable, Sendable {
 
     /// A VoiceOver-friendly reading of the expression.
     public var spokenText: String {
-        text
-            .replacingOccurrences(of: "×", with: " times ")
-            .replacingOccurrences(of: "−", with: " minus ")
-            .replacingOccurrences(of: "+", with: " plus ")
+        let locale = Locale.app
+        return text
+            .replacingOccurrences(of: "×", with: " \(String(app: "times", locale: locale)) ")
+            .replacingOccurrences(of: "−", with: " \(String(app: "minus", locale: locale)) ")
+            .replacingOccurrences(of: "+", with: " \(String(app: "plus", locale: locale)) ")
             .replacingOccurrences(of: "(", with: "")
             .replacingOccurrences(of: ")", with: "")
             .split(separator: " ")

@@ -87,8 +87,8 @@ public struct RaftView: View {
             ? AnyLayout(VStackLayout(spacing: Spacing.s)) : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.s))
         return layout {
             figure(summary.averageSecondsToGetUp.map(Self.format) ?? "–", "to get up")
-            figure(summary.firstRing.map { "\($0.count) of \($0.of)" } ?? "–", "first ring")
-            figure(summary.checksPassed.map { "\($0.count) of \($0.of)" } ?? "–", "stayed up")
+            figure(summary.firstRing.map { String(app: "\($0.count) of \($0.of)") } ?? "–", "first ring")
+            figure(summary.checksPassed.map { String(app: "\($0.count) of \($0.of)") } ?? "–", "stayed up")
         }
     }
 
@@ -96,7 +96,7 @@ public struct RaftView: View {
         VStack(alignment: .leading, spacing: 2) {
             Rectangle().fill(Palette.rule).frame(height: 1.5).padding(.bottom, Spacing.xs)
             Text(value).font(Typography.title).minimumScaleFactor(0.6)
-            Text(title).font(Typography.detail).foregroundStyle(Palette.textSecondary)
+            Text(title).font(Typography.detail).foregroundStyle(Palette.textSecondary).minimumScaleFactor(0.75)
         }
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -132,7 +132,7 @@ public struct RaftView: View {
         case .slower(let seconds): "Mornings took \(Self.format(seconds)) longer than the week before. A little more sleep may help."
         case .firstRing(let count, let total): "Up on the first ring \(count) of \(total) times this week."
         case .steady(let minutes, let time):
-            "Steady: always within \(minutes) minutes of \(time.formatted(date: .omitted, time: .shortened))."
+            "Steady: always within \(minutes) minutes of \(ClockTime.formatted(time))."
         case .gettingStarted: "A few more mornings, and you’ll see a pattern here."
         }
     }
@@ -153,7 +153,7 @@ public struct RaftView: View {
                 AxisMarks(values: .automatic(desiredCount: 4)) { value in
                     AxisGridLine().foregroundStyle(Palette.rule)
                     AxisValueLabel {
-                        if let minutes = value.as(Double.self) { Text("\(minutes.formatted()) min") }
+                        if let minutes = value.as(Double.self) { Text("\(minutes.formatted(.number.locale(.app))) min") }
                     }
                     .foregroundStyle(Palette.textSecondary)
                 }
@@ -209,7 +209,7 @@ public struct RaftView: View {
             Text("How you brought Pebble back").font(Typography.headline).padding(.bottom, Spacing.s)
             ForEach(summary.missions) { stat in
                 SheetRow(Text(stat.mission.title)) {
-                    Text("\(stat.count) × \(Self.format(stat.averageSeconds))")
+                    Text(verbatim: "\(stat.count) × \(Self.format(stat.averageSeconds))")
                         .font(Typography.callout.monospacedDigit())
                         .foregroundStyle(Palette.textSecondary)
                 }
@@ -222,7 +222,7 @@ public struct RaftView: View {
 
     private static func format(_ seconds: Double) -> String {
         Duration.seconds(seconds.rounded()).formatted(
-            .units(allowed: [.minutes, .seconds], width: .narrow, maximumUnitCount: 2)
+            .units(allowed: [.minutes, .seconds], width: .narrow, maximumUnitCount: 2).locale(.app)
         )
     }
 }

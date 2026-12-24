@@ -253,7 +253,14 @@ public final class WakeEngine {
         let plan = PausePlanner.plan(for: alarm, now: now(), calendar: calendar())
         // Nothing is added without a pause: a new format would reschedule every alarm after an update.
         let pause = plan.map { " \($0.weekdays) \($0.dates.map(\.timeIntervalSinceReferenceDate))" } ?? ""
-        return "\(alarm.hour):\(alarm.minute) \(alarm.weekdays.sorted()) \(WakeContext(alarm: alarm).json)\(pause)"
+        return "\(alarm.hour):\(alarm.minute) \(alarm.weekdays.sorted()) \(WakeContext(alarm: alarm).json)\(pause)\(languageMark)"
+    }
+
+    /// iOS keeps the texts of an alert as they were when it was scheduled, so another language is a change like any
+    /// other. Nothing is added for English, for the same reason as above.
+    private var languageMark: String {
+        let code = preferences.language.code
+        return code == AppLanguage.english.rawValue ? "" : " \(code)"
     }
 
     /// What the system has to ring for an alarm. The first trigger is its own, the others stand in for the
@@ -312,7 +319,7 @@ public final class WakeEngine {
                 for: alarm, depth: depth, answeredAt: entry.answeredAt, now: now(), calendar: calendar()
             )
             let context = WakeContext(alarm: alarm, kind: .backup)
-            let fingerprint = rings.map { "\($0.trigger)" }.joined(separator: "|") + context.json
+            let fingerprint = rings.map { "\($0.trigger)" }.joined(separator: "|") + context.json + languageMark
             guard fingerprint != entry.backupFingerprint else { continue }
             let isRetry = entry.backupFingerprint == nil && rings == plannedBackups[alarm.id]
             if isRetry, let retry = backupRetries[alarm.id], now() < retry { continue }
@@ -821,7 +828,8 @@ public final class WakeEngine {
             glances.publish(WidgetBoard(
                 alarms: permission == .authorized
                     ? alarms.filter { $0.isEnabled && !unscheduled.contains($0.id) } : [],
-                sleepGoalHours: preferences.sleepGoalHours, place: preferences.seaPlace, now: now(), calendar: calendar()
+                sleepGoalHours: preferences.sleepGoalHours, place: preferences.seaPlace, language: preferences.language,
+                now: now(), calendar: calendar()
             ))
             let list = preferences.bedtimeReminders
                 ? ReminderPlanner.reminders(

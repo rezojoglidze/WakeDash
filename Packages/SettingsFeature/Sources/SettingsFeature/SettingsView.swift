@@ -34,6 +34,7 @@ public struct SettingsView: View {
                         .labelsHidden()
                         .tint(Palette.text)
                     }
+                    language
                     practice
                     Text("No account, no ads. It all stays on this iPhone.\nWakeDash \(model.version)")
                         .font(Typography.footnote)
@@ -85,14 +86,14 @@ public struct SettingsView: View {
     private var sleep: some View {
         SheetRow(Text("Sleep goal")) {
             HStack(spacing: Spacing.s) {
-                Text("\(model.sleepGoal.formatted()) h")
+                Text("\(model.sleepGoal.formatted(.number.locale(.app))) h")
                     .font(Typography.callout.monospacedDigit())
                     .contentTransition(.numericText())
                     .animation(Motion.press, value: model.sleepGoal)
                     .accessibilityHidden(true)
                 Stepper("Sleep goal", value: $model.sleepGoal, in: Preferences.sleepGoalRange, step: 0.5)
                     .labelsHidden()
-                    .accessibilityValue("\(model.sleepGoal.formatted()) hours")
+                    .accessibilityValue("\(model.sleepGoal.formatted(.number.locale(.app))) hours")
             }
         }
         .sensoryFeedback(.selection, trigger: model.sleepGoal)
@@ -137,6 +138,17 @@ public struct SettingsView: View {
         case .denied: Text("Alarms are switched off, so nothing rings").foregroundStyle(Palette.danger)
         case .notDetermined: Text("Not asked yet")
         }
+    }
+
+    private var language: some View {
+        SheetRow(Text("Language")) {
+            Picker("Language", selection: $model.language) {
+                ForEach(AppLanguage.allCases) { Text($0.title).tag($0) }
+            }
+            .labelsHidden()
+            .tint(Palette.text)
+        }
+        .onChange(of: model.language) { Task { await model.languageChanged() } }
     }
 
     private var practice: some View {

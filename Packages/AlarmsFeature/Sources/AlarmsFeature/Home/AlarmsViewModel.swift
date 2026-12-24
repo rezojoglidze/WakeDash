@@ -57,7 +57,7 @@ public final class AlarmsViewModel {
     }
 
     var alarms: [AlarmItem] { engine.alarms }
-    var sleepGoal: String { preferences.sleepGoalHours.formatted() }
+    var sleepGoal: String { preferences.sleepGoalHours.formatted(.number.locale(.app)) }
 
     /// Reminders are on by default but can't be delivered until notifications are allowed.
     var offersBedtimeReminders: Bool {
@@ -131,11 +131,11 @@ public final class AlarmsViewModel {
     }
 
     static func remaining(_ seconds: TimeInterval) -> String {
-        guard seconds >= 60 else { return String(localized: "less than a minute") }
+        guard seconds >= 60 else { return String(app: "less than a minute") }
         // Whole minutes, rounded up like a clock: 7:59:30 away reads "8 hr".
         let minutes = (seconds / 60).rounded(.up)
         return Duration.seconds(minutes * 60).formatted(
-            .units(allowed: [.days, .hours, .minutes], width: .abbreviated, maximumUnitCount: 2)
+            .units(allowed: [.days, .hours, .minutes], width: .abbreviated, maximumUnitCount: 2).locale(.app)
         )
     }
 
@@ -148,7 +148,8 @@ public final class AlarmsViewModel {
     func returnDay(of alarm: AlarmItem, after now: Date) -> String? {
         guard let date = alarm.nextFireDate(after: now, calendar: calendar()) else { return nil }
         let isSoon = date.timeIntervalSince(now) < 6 * 86_400
-        return date.formatted(isSoon ? .dateTime.weekday(.wide) : .dateTime.month(.wide).day())
+        let style = isSoon ? Date.FormatStyle.dateTime.weekday(.wide) : .dateTime.month(.wide).day()
+        return date.formatted(style.locale(.app))
     }
 
     // MARK: - Actions

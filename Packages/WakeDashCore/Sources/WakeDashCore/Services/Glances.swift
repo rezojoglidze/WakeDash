@@ -24,18 +24,26 @@ public struct WidgetBoard: Codable, Equatable, Sendable {
     public var sleepGoalHours: Double
     /// Raw value of the design system's `SeaPlace`.
     public var place: String
+    /// The code of the language chosen in WakeDash, or `nil` to follow the iPhone. Older versions don't write it.
+    public var language: String?
 
     /// Enough for more than a week without opening the app.
     static let maxRings = 12
 
-    public init(rings: [Ring] = [], sleepGoalHours: Double = 8, place: String = "") {
+    public init(rings: [Ring] = [], sleepGoalHours: Double = 8, place: String = "", language: String? = nil) {
         self.rings = rings
         self.sleepGoalHours = sleepGoalHours
         self.place = place
+        self.language = language
     }
 
+    /// The widgets run in a process of their own, which doesn't know what was chosen in the app.
+    public var locale: Locale { language.map(Locale.speaking) ?? .app }
+
     /// - Parameter alarms: Only those that will really ring.
-    init(alarms: [AlarmItem], sleepGoalHours: Double, place: String, now: Date, calendar: Calendar) {
+    init(
+        alarms: [AlarmItem], sleepGoalHours: Double, place: String, language: AppLanguage, now: Date, calendar: Calendar
+    ) {
         let rings = alarms.flatMap { alarm in
             var result: [Ring] = [], date = now
             while result.count < (alarm.isRepeating ? Self.maxRings : 1),
@@ -47,7 +55,8 @@ public struct WidgetBoard: Codable, Equatable, Sendable {
         }
         self.init(
             rings: Array(rings.sorted { $0.date < $1.date }.prefix(Self.maxRings)),
-            sleepGoalHours: sleepGoalHours, place: place
+            sleepGoalHours: sleepGoalHours, place: place,
+            language: language == .system ? nil : language.rawValue
         )
     }
 

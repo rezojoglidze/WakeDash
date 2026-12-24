@@ -41,6 +41,10 @@ public final class Preferences {
     public var appearance: AppearanceMode {
         didSet { defaults.set(appearance.rawValue, forKey: Key.appearance) }
     }
+    /// Not a key of our own: see `AppLanguage.key`.
+    public var language: AppLanguage {
+        didSet { language.save(to: defaults) }
+    }
     public var sleepGoalHours: Double {
         didSet { defaults.set(sleepGoalHours, forKey: Key.sleepGoal) }
     }
@@ -69,8 +73,10 @@ public final class Preferences {
         didSet { defaults.set(usesNumberKeys, forKey: Key.usesNumberKeys) }
     }
 
-    public init(defaults: UserDefaults = .standard) {
+    /// - Parameter domain: The name `defaults` are stored under.
+    public init(defaults: UserDefaults = .standard, domain: String = Bundle.main.bundleIdentifier ?? "") {
         self.defaults = defaults
+        language = AppLanguage(defaults: defaults, domain: domain)
         appearance = defaults.string(forKey: Key.appearance).flatMap(AppearanceMode.init) ?? .system
         let goal = defaults.object(forKey: Key.sleepGoal) == nil ? 8 : defaults.double(forKey: Key.sleepGoal)
         sleepGoalHours = min(max(goal, Self.sleepGoalRange.lowerBound), Self.sleepGoalRange.upperBound)

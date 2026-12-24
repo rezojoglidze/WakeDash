@@ -122,6 +122,6 @@ final class MemoryMission {
     }
 
     func position(_ tile: Int) -> String {
-        String(localized: "Row \(tile / round.side + 1), column \(tile % round.side + 1)")
+        String(app: "Row \(tile / round.side + 1), column \(tile % round.side + 1)")
     }
 }

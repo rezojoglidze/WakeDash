@@ -7,14 +7,13 @@ enum AlarmText {
     static func mission(_ alarm: AlarmItem) -> String {
         switch alarm.mission {
         case .math:
-            return alarm.problemCount == 1 ? String(localized: "1 sum") : String(localized: "\(alarm.problemCount) sums")
+            return String(app: "\(alarm.problemCount) sums")
         case .memory:
-            return alarm.problemCount == 1
-                ? String(localized: "1 round of pearls") : String(localized: "\(alarm.problemCount) rounds of pearls")
+            return String(app: "\(alarm.problemCount) rounds of pearls")
         case .barcode:
-            if alarm.acceptsAnyCode { return String(localized: "Any barcode") }
-            guard let name = alarm.barcode?.name, !name.isEmpty else { return String(localized: "Your barcode") }
-            return String(localized: "\(name) dive")
+            if alarm.acceptsAnyCode { return String(app: "Any barcode") }
+            guard let name = alarm.barcode?.name, !name.isEmpty else { return String(app: "Your barcode") }
+            return String(app: "\(name) dive")
         }
     }
 
@@ -22,7 +21,7 @@ enum AlarmText {
     static func sentence(_ alarm: AlarmItem) -> String {
         let days = WeekdayFormatting.summary(for: alarm.weekdays)
         let name = alarm.label.isEmpty ? days : "\(alarm.label), \(days.sentenceMiddle)"
-        return String(localized: "\(name). \(mission(alarm)) to stop it.")
+        return String(app: "\(name). \(mission(alarm)) to stop it.")
     }
 
     /// The second line of a row.

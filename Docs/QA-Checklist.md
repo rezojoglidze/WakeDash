@@ -54,6 +54,13 @@ Unit tests cover the logic, and `WakeDashUITests` the first launch and one real 
 - [ ] Change the time zone, and set the clock across a daylight saving change: the shown time stays the same.
 - [ ] Update over the previous version: alarms, history and preferences survive.
 
+## Languages
+- [ ] Switch to ქართული: the next alert, its buttons, the notifications, widgets and Live Activity are in Georgian.
+- [ ] Switch back with alarms scheduled: they ring at the same time, in English.
+- [ ] Change the language of WakeDash in the Settings app: the app follows.
+- [ ] A Georgian speaker reads through every screen.
+- [ ] VoiceOver with a Georgian voice, if one is installed: labels and sums are understandable.
+
 ## Accessibility
 - [ ] VoiceOver through the first launch and a full challenge.
 - [ ] Largest text size, Reduce Motion, Increase Contrast.

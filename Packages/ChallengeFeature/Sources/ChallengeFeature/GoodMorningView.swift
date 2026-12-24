@@ -31,7 +31,7 @@ struct GoodMorningView: View {
                     if model.isWake, !model.isWakeCheck { raft }
                     Spacer(minLength: Spacing.m)
                     if let check = model.nextCheck {
-                        Text("Pebble looks for you again at \(check.formatted(date: .omitted, time: .shortened)).")
+                        Text("Pebble looks for you again at \(ClockTime.formatted(check)).")
                             .font(Typography.callout)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
@@ -55,16 +55,16 @@ struct GoodMorningView: View {
 
     private var detail: String {
         if case .rehearsal = model.request.mode {
-            return String(localized: "That's how your alarm will end. Nothing was saved.")
+            return String(app: "That's how your alarm will end. Nothing was saved.")
         }
-        guard model.isWake else { return String(localized: "That's the mission. Nothing was saved.") }
+        guard model.isWake else { return String(app: "That's the mission. Nothing was saved.") }
         guard !model.isWakeCheck, let seconds = model.secondsToGetUp else {
-            return String(localized: "Pebble can go back to sleep now.")
+            return String(app: "Pebble can go back to sleep now.")
         }
         let time = Duration.seconds(seconds.rounded()).formatted(
-            .units(allowed: [.minutes, .seconds], width: .abbreviated, maximumUnitCount: 2)
+            .units(allowed: [.minutes, .seconds], width: .abbreviated, maximumUnitCount: 2).locale(.app)
         )
-        return String(localized: "Up in \(time).")
+        return String(app: "Up in \(time).")
     }
 
     private var raft: some View {

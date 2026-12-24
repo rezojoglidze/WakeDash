@@ -57,6 +57,11 @@ public enum ClockTime {
     }
 
     public static func formatted(hour: Int, minute: Int) -> String {
-        date(hour: hour, minute: minute).formatted(date: .omitted, time: .shortened)
+        formatted(date(hour: hour, minute: minute))
+    }
+
+    /// "7:00 AM", or "07:00" where the clock has 24 hours.
+    public static func formatted(_ date: Date, locale: Locale = .app) -> String {
+        date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale))
     }
 }

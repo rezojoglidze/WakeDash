@@ -104,6 +104,7 @@ public struct StepDots: View {
 /// A clock time with small letters for AM and PM, where the user's locale has them.
 public struct BigTime: View {
     @ScaledMetric(relativeTo: .largeTitle) private var scale = 1.0
+    @Environment(\.locale) private var locale
     let date: Date
     let size: CGFloat
 
@@ -121,11 +122,11 @@ public struct BigTime: View {
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .contentTransition(.numericText())
-            .accessibilityLabel(date.formatted(date: .omitted, time: .shortened))
+            .accessibilityLabel(Text(date, format: Date.FormatStyle(date: .omitted, time: .shortened)))
     }
 
     private func styled(_ size: CGFloat) -> AttributedString {
-        var text = date.formatted(Date.FormatStyle(date: .omitted, time: .shortened).attributedStyle)
+        var text = date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale).attributedStyle)
         for run in text.runs {
             // Everything but the digits is small, also the space in between.
             let isPeriod = run.dateField == .amPM || text[run.range].characters.allSatisfy(\.isWhitespace)

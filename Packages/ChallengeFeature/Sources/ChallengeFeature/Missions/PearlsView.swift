@@ -99,6 +99,6 @@ struct PearlsView: View {
             Motion.respecting(reduceMotion, .spring(duration: 0.8, bounce: 0.2).delay(Double(index) * 0.04)), value: hasRisen
         )
         .accessibilityLabel(memory.position(index))
-        .accessibilityValue(isOpen ? "Pearl" : "")
+        .accessibilityValue(isOpen ? Text("Pearl") : Text(verbatim: ""))
     }
 }

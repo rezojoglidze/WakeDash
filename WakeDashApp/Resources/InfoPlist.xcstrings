@@ -1,0 +1,64 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "WakeDash"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "WakeDash"
+          }
+        }
+      }
+    },
+    "NSAlarmKitUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WakeDash needs permission to schedule alarms that ring even when your phone is silent, so you never oversleep."
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WakeDash-ს ნებართვა სჭირდება, რომ მაღვიძარამ მაშინაც დარეკოს, როცა ტელეფონს ხმა გამორთული აქვს, და არასდროს ჩაგეძინოს."
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WakeDash uses the camera to scan the barcode you chose for your alarm. Nothing is recorded."
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WakeDash კამერას იყენებს იმ შტრიხკოდის დასასკანერებლად, რომელიც მაღვიძარასთვის აირჩიე. არაფერი იწერება."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

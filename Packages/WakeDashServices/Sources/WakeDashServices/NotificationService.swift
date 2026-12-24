@@ -18,9 +18,14 @@ public final class NotificationService: NSObject, ReminderScheduling {
     public override init() {
         super.init()
         center.delegate = self
+        registerCategories()
+    }
+
+    /// iOS keeps the title of the button as it was, so it is registered again when the language may have changed.
+    private func registerCategories() {
         center.setNotificationCategories([UNNotificationCategory(
             identifier: Self.wakeCheckCategory,
-            actions: [UNNotificationAction(identifier: Self.confirmAction, title: String(localized: "I'm awake"))],
+            actions: [UNNotificationAction(identifier: Self.confirmAction, title: String(app: "I'm awake"))],
             intentIdentifiers: []
         )])
     }
@@ -39,8 +44,8 @@ public final class NotificationService: NSObject, ReminderScheduling {
 
     static func wakeCheckRequest(for alarmID: UUID, at date: Date) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Still up?")
-        content.body = String(localized: "Tap to confirm, or your alarm rings in 2 minutes.")
+        content.title = String(app: "Still up?")
+        content.body = String(app: "Tap to confirm, or your alarm rings in 2 minutes.")
         content.sound = .default
         content.categoryIdentifier = wakeCheckCategory
         content.userInfo = [alarmIDKey: alarmID.uuidString]
@@ -68,6 +73,7 @@ public final class NotificationService: NSObject, ReminderScheduling {
     }
 
     public func replace(with reminders: [BedtimeReminder]) async throws {
+        registerCategories()
         let pending = await center.pendingNotificationRequests().map(\.identifier)
         center.removePendingNotificationRequests(
             withIdentifiers: pending.filter { $0.hasPrefix(ReminderPlanner.identifierPrefix) }
@@ -81,9 +87,9 @@ public final class NotificationService: NSObject, ReminderScheduling {
     static func request(for reminder: BedtimeReminder) -> UNNotificationRequest {
         let bedtime = ClockTime.formatted(hour: reminder.bedtimeHour, minute: reminder.bedtimeMinute)
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Time to wind down")
+        content.title = String(app: "Time to wind down")
         content.body = String(
-            localized: "Head to bed by \(bedtime) to get \(reminder.sleepGoalHours.formatted()) hours of sleep before your alarm."
+            app: "Head to bed by \(bedtime) to get \(reminder.sleepGoalHours.formatted(.number.locale(.app))) hours of sleep before your alarm."
         )
         content.sound = .default
         return UNNotificationRequest(

@@ -50,7 +50,7 @@ public struct TimeWheel: View {
             )
             .frame(maxWidth: 116)
             .accessibilityLabel("Hour")
-            Text(":")
+            Text(verbatim: ":")
                 .font(Typography.numerals(WheelColumn.fontSize))
                 .offset(y: -6)
                 .padding(.horizontal, 3)

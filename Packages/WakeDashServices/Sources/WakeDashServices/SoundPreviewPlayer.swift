@@ -9,16 +9,18 @@ public final class SoundPreviewPlayer: NSObject, SoundPreviewing {
 
     private var player: AVAudioPlayer?
     private let bundle: Bundle
+    private let soundFile: (AlarmSound) -> String
     private let logger = Logger.wakedash("SoundPreview")
 
-    public init(bundle: Bundle = .main) {
+    public init(bundle: Bundle = .main, soundFile: @escaping (AlarmSound) -> String = \.fileName) {
         self.bundle = bundle
+        self.soundFile = soundFile
     }
 
     public func play(_ sound: AlarmSound) {
         player?.stop()
-        guard let url = bundle.url(forResource: sound.fileName, withExtension: nil) else {
-            return logger.error("Missing sound file \(sound.fileName)")
+        guard let url = bundle.url(forResource: soundFile(sound), withExtension: nil) else {
+            return logger.error("Missing sound file \(self.soundFile(sound))")
         }
         do {
             // Audible with the silent switch on, because the alarm will be too.

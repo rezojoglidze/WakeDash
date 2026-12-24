@@ -38,7 +38,7 @@ final class AlarmEditorViewModel: Identifiable {
         return ClockTime.formatted(hour: bedtime.hour, minute: bedtime.minute)
     }
 
-    var sleepGoal: String { preferences.sleepGoalHours.formatted() }
+    var sleepGoal: String { preferences.sleepGoalHours.formatted(.number.locale(.app)) }
 
     var hour: Int {
         get { minutes / 60 }

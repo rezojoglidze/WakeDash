@@ -24,6 +24,11 @@ public final class SettingsViewModel {
         set { preferences.appearance = newValue }
     }
 
+    var language: AppLanguage {
+        get { preferences.language }
+        set { preferences.language = newValue }
+    }
+
     var place: SeaPlace {
         get { SeaPlace(rawValue: preferences.seaPlace) ?? .bay }
         set { preferences.seaPlace = newValue.rawValue }
@@ -66,6 +71,9 @@ public final class SettingsViewModel {
             await engine.refreshReminders()
         }
     }
+
+    /// What iOS shows for WakeDash was written in the old language: alarms, reminders and widgets.
+    func languageChanged() async { await engine.refresh() }
 
     func requestAlarmPermission() async { await engine.requestAuthorization() }
     func practice() { router.practice(.practice(practiceMission, practiceDifficulty)) }

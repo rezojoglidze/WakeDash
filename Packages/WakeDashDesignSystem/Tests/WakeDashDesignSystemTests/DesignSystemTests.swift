@@ -12,6 +12,16 @@ struct DesignSystemTests {
         #expect(UIFont(name: weight.rawValue, size: 17)?.familyName == "Rethink Sans")
     }
 
+    /// iOS would fall back to a typeface without a medium and a semibold.
+    @Test(arguments: Typography.Weight.allCases)
+    func theTypefaceHasGeorgianLetters(weight: Typography.Weight) throws {
+        #expect(BrandFont.register())
+        let font = try #require(UIFont(name: weight.rawValue, size: 17))
+        let letters = Array("აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ„“₾".utf16)
+        var glyphs = [CGGlyph](repeating: 0, count: letters.count)
+        #expect(CTFontGetGlyphsForCharacters(font as CTFont, letters, &glyphs, letters.count))
+    }
+
     @Test
     func outlinesAreReadAsTheyWereDrawn() {
         let path = Path(outline: "M10 20L30 20H50V40C50 60 30 60 30 40Q20 30 10 40Z")

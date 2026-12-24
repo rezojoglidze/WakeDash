@@ -43,9 +43,12 @@ struct StonesView: View {
                     choice(1, width: 74, height: 54, color: .slate, feedback: .light)
                 }
                 HStack(spacing: 10) {
-                    Button("Take one") {
+                    Button {
                         withAnimation(Motion.press) { math.takeStone() }
                         note()
+                    } label: {
+                        // A long word shrinks rather than being split in the middle.
+                        Text("Take one").lineLimit(1).minimumScaleFactor(0.5)
                     }
                     .buttonStyle(SeaButtonStyle(.sea))
                     .frame(maxWidth: 124)

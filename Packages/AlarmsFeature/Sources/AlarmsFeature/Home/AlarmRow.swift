@@ -106,10 +106,10 @@ struct AlarmRow: View {
     }
 
     private var detail: String {
-        if !alarm.isEnabled { return String(localized: "Off") }
+        if !alarm.isEnabled { return String(app: "Off") }
         // In the ice nothing rings, and the text above the rows says what to do.
-        if willNotRing { return isFrozen ? String(localized: "Won’t ring") : String(localized: "Won’t ring. Open it and save again.") }
-        if isPaused, let day = model.returnDay(of: alarm, after: now) { return String(localized: "Skipped until \(day)") }
+        if willNotRing { return isFrozen ? String(app: "Won’t ring") : String(app: "Won’t ring. Open it and save again.") }
+        if isPaused, let day = model.returnDay(of: alarm, after: now) { return String(app: "Skipped until \(day)") }
         return AlarmText.detail(alarm)
     }
 }

@@ -1,0 +1,4066 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
+    "%@ alarm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაღვიძარა: %@"
+          }
+        }
+      }
+    },
+    "%@ dive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ყვინთვა: %@"
+          }
+        }
+      }
+    },
+    "%@ h" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ სთ"
+          }
+        }
+      }
+    },
+    "%@ hours" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ საათი"
+          }
+        }
+      }
+    },
+    "%@ is\na day off." : {
+      "comment" : "A weekday. Large title, so keep it short.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@\nშენია."
+          }
+        }
+      }
+    },
+    "%@ is a day off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ დასვენების დღეა"
+          }
+        }
+      }
+    },
+    "%@ is skipped" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ გამოტოვებულია"
+          }
+        }
+      }
+    },
+    "%@ left" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დარჩა %@"
+          }
+        }
+      }
+    },
+    "%@ min" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ წთ"
+          }
+        }
+      }
+    },
+    "%@, %@ In %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ დარჩა %3$@"
+          }
+        }
+      }
+    },
+    "%@, in %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, დარჩა %2$@"
+          }
+        }
+      }
+    },
+    "%@. %@ to stop it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. გასათიშად: %2$@."
+          }
+        }
+      }
+    },
+    "%lld" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
+    "%lld minutes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld წუთი"
+          }
+        }
+      }
+    },
+    "%lld more alarms" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more alarm"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more alarms"
+                }
+              }
+            }
+          }
+        },
+        "ka" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "კიდევ %lld მაღვიძარა"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "კიდევ %lld მაღვიძარა"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld more, and the raft reaches the bay." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კიდევ %lld და ტივი ყურეს მიაღწევს."
+          }
+        }
+      }
+    },
+    "%lld of %lld" : {
+      "comment" : "The first number is the part, the second the whole.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld-დან %1$lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შესრულებულია %2$lld-დან %1$lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld pearls" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld მარგალიტიდან %1$lld"
+          }
+        }
+      }
+    },
+    "%lld otters holding on" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld წავი ხელჩაკიდებული"
+          }
+        }
+      }
+    },
+    "%lld rounds of pearls" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld round of pearls"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rounds of pearls"
+                }
+              }
+            }
+          }
+        },
+        "ka" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld რაუნდი მარგალიტი"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld რაუნდი მარგალიტი"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld sums" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sum"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sums"
+                }
+              }
+            }
+          }
+        },
+        "ka" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld მაგალითი"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld მაგალითი"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "3 pearls in 9 shells" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 მარგალიტი 9 ნიჟარაში"
+          }
+        }
+      }
+    },
+    "30 minutes before the bedtime for your sleep goal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაძინების დრომდე 30 წუთით ადრე"
+          }
+        }
+      }
+    },
+    "5 pearls in 16 shells" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 მარგალიტი 16 ნიჟარაში"
+          }
+        }
+      }
+    },
+    "5 pearls in 16 shells, in order" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 მარგალიტი 16 ნიჟარაში, რიგის მიხედვით"
+          }
+        }
+      }
+    },
+    "A different sum" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სხვა მაგალითი"
+          }
+        }
+      }
+    },
+    "A few more mornings, and you’ll see a pattern here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კიდევ რამდენიმე დილა და აქ კანონზომიერებას დაინახავ."
+          }
+        }
+      }
+    },
+    "A single easy sum, wherever you are." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ერთი მარტივი მაგალითი, სადაც არ უნდა იყო."
+          }
+        }
+      }
+    },
+    "Add %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაამატე %lld"
+          }
+        }
+      }
+    },
+    "Add one" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაარქვი"
+          }
+        }
+      }
+    },
+    "After that" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ამის შემდეგ"
+          }
+        }
+      }
+    },
+    "Alarm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაღვიძარა"
+          }
+        }
+      }
+    },
+    "Alarms and camera" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაღვიძარები და კამერა"
+          }
+        }
+      }
+    },
+    "Alarms are allowed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაღვიძარები ნებადართულია"
+          }
+        }
+      }
+    },
+    "Alarms are switched off for WakeDash, so nothing can ring." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WakeDash-ს მაღვიძარების ნებართვა არ აქვს, ამიტომ ვერაფერი დარეკავს."
+          }
+        }
+      }
+    },
+    "Alarms are switched off, so nothing rings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნებართვა გამორთულია, ამიტომ არაფერი დარეკავს"
+          }
+        }
+      }
+    },
+    "All alarms\nhave sunk." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაღვიძარები\nჩაიძირა."
+          }
+        }
+      }
+    },
+    "All alarms are off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ყველა მაღვიძარა გამორთულია"
+          }
+        }
+      }
+    },
+    "Allow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაშვება"
+          }
+        }
+      }
+    },
+    "Allow alarms" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაღვიძარების დაშვება"
+          }
+        }
+      }
+    },
+    "Allow alarms and it thaws at once." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაუშვი მაღვიძარები და ზღვა მაშინვე გალღვება."
+          }
+        }
+      }
+    },
+    "Allow the camera" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კამერის დაშვება"
+          }
+        }
+      }
+    },
+    "Allow the camera in Settings to scan codes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კოდების დასასკანერებლად პარამეტრებში კამერა დაუშვი."
+          }
+        }
+      }
+    },
+    "Almost here" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "თითქმის აქაა"
+          }
+        }
+      }
+    },
+    "And after that?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მერე რა ხდება?"
+          }
+        }
+      }
+    },
+    "Another app may be using it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შეიძლება სხვა აპი იყენებს."
+          }
+        }
+      }
+    },
+    "Any barcode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნებისმიერი კოდი"
+          }
+        }
+      }
+    },
+    "Any barcode or QR code stops the alarm, so keep them out of reach of your bed. If the camera fails, you can solve sums instead." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაღვიძარას ნებისმიერი შტრიხკოდი ან QR კოდი თიშავს, ამიტომ საწოლთან ახლოს არ დატოვო. თუ კამერა არ იმუშავებს, შეგიძლია მაგალითები ამოხსნა."
+          }
+        }
+      }
+    },
+    "Any code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნებისმიერი"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "იერსახე"
+          }
+        }
+      }
+    },
+    "Arctic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "არქტიკა"
+          }
+        }
+      }
+    },
+    "Back by itself on %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "თავისით დაბრუნდება: %@"
+          }
+        }
+      }
+    },
+    "Back to the mission" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მისიაზე დაბრუნება"
+          }
+        }
+      }
+    },
+    "Bath" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "აბაზანა"
+          }
+        }
+      }
+    },
+    "Bay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ყურე"
+          }
+        }
+      }
+    },
+    "Beacon" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შუქურა"
+          }
+        }
+      }
+    },
+    "Birds at an open window" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ჩიტები ღია ფანჯარასთან"
+          }
+        }
+      }
+    },
+    "Bring Pebble back" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დააბრუნე კენჭი"
+          }
+        }
+      }
+    },
+    "Build sums from stones" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ააწყვე ჯამი ქვებით"
+          }
+        }
+      }
+    },
+    "Call me" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დამიძახე"
+          }
+        }
+      }
+    },
+    "Call me to bed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დამიძახე დასაძინებლად"
+          }
+        }
+      }
+    },
+    "Calm water" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "წყნარი წყალი"
+          }
+        }
+      }
+    },
+    "Camera" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კამერა"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გაუქმება"
+          }
+        }
+      }
+    },
+    "Carousel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კარუსელი"
+          }
+        }
+      }
+    },
+    "Change" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შეცვლა"
+          }
+        }
+      }
+    },
+    "Change the time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დროის შეცვლა"
+          }
+        }
+      }
+    },
+    "Check in %lld min" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შემოწმება: %lld წთ"
+          }
+        }
+      }
+    },
+    "Check on me" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შემამოწმე"
+          }
+        }
+      }
+    },
+    "Classic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კლასიკური"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დახურვა"
+          }
+        }
+      }
+    },
+    "Code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კოდი"
+          }
+        }
+      }
+    },
+    "Coming closer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ახლოვდება"
+          }
+        }
+      }
+    },
+    "Context" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კონტექსტი"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მუქი"
+          }
+        }
+      }
+    },
+    "Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დღე"
+          }
+        }
+      }
+    },
+    "Deep, distant bells" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ღრმა, შორეული ზარები"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "წაშლა"
+          }
+        }
+      }
+    },
+    "Delete alarm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაღვიძარას წაშლა"
+          }
+        }
+      }
+    },
+    "Delete this alarm?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "წავშალო ეს მაღვიძარა?"
+          }
+        }
+      }
+    },
+    "Dewdrop" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნამი"
+          }
+        }
+      }
+    },
+    "Different sum" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სხვა მაგალითი"
+          }
+        }
+      }
+    },
+    "Dive" : {
+      "comment" : "Mission: find a barcode with the camera.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ყვინთვა"
+          }
+        }
+      }
+    },
+    "Dive for it" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ჩაყვინთე"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მზადაა"
+          }
+        }
+      }
+    },
+    "Don’t skip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "აღარ გამოტოვო"
+          }
+        }
+      }
+    },
+    "Drift off at %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაიძინე %@-ზე"
+          }
+        }
+      }
+    },
+    "Drift off at %@ for %@ h" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაიძინე %1$@-ზე: %2$@ სთ ძილი"
+          }
+        }
+      }
+    },
+    "Drift off at %@ for %@ hours of sleep." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაიძინე %1$@-ზე და %2$@ საათს გამოიძინებ."
+          }
+        }
+      }
+    },
+    "Drift-off call" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაძინების შეხსენება"
+          }
+        }
+      }
+    },
+    "Drifting off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შორდება"
+          }
+        }
+      }
+    },
+    "Easy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მარტივი"
+          }
+        }
+      }
+    },
+    "Emergency stops in the last two weeks: %lld. Nobody joined, and nobody left." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "საგანგებო გათიშვა ბოლო ორ კვირაში: %lld. არავინ შემოგვიერთდა და არავინ წასულა."
+          }
+        }
+      }
+    },
+    "Empty.\nHere are new ones." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ცარიელია.\nაი, ახლები."
+          }
+        }
+      }
+    },
+    "English" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
+    "Every day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ყოველდღე"
+          }
+        }
+      }
+    },
+    "Every week" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ყოველ კვირას"
+          }
+        }
+      }
+    },
+    "Find a barcode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "იპოვე შტრიხკოდი"
+          }
+        }
+      }
+    },
+    "First morning back" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაბრუნების დილა"
+          }
+        }
+      }
+    },
+    "Flashlight" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ფანარი"
+          }
+        }
+      }
+    },
+    "For holidays, until a date you pick" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შვებულებისთვის, შენს არჩეულ თარიღამდე"
+          }
+        }
+      }
+    },
+    "Fresh breeze" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გრილი ბრიზი"
+          }
+        }
+      }
+    },
+    "From %@" : {
+      "comment" : "A date. The alarm is skipped before it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@-დან"
+          }
+        }
+      }
+    },
+    "From your next wake-up on, you’ll see here how long it takes you to get up." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შემდეგი გაღვიძებიდან აქ ნახავ, რამდენ ხანში დგები."
+          }
+        }
+      }
+    },
+    "Gentle rising chime" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნაზი, მზარდი წკრიალი"
+          }
+        }
+      }
+    },
+    "Get up and one more joins. Miss a morning and nobody lets go." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ადგები და კიდევ ერთი შემოგვიერთდება. დილას თუ გამოტოვებ, ხელს არავინ გაუშვებს."
+          }
+        }
+      }
+    },
+    "Give" : {
+      "comment" : "Key on a keypad, next to the digits. Very narrow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მიეცი"
+          }
+        }
+      }
+    },
+    "Give it to Pebble" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მიეცი კენჭს"
+          }
+        }
+      }
+    },
+    "Good. You're still up." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კარგია. ისევ ფეხზე ხარ."
+          }
+        }
+      }
+    },
+    "Got it" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნაპოვნია"
+          }
+        }
+      }
+    },
+    "Got you." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაგიჭირე."
+          }
+        }
+      }
+    },
+    "Gym" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ვარჯიში"
+          }
+        }
+      }
+    },
+    "Half an hour before the bedtime that gives you %@ hours of sleep." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნახევარი საათით ადრე, რომ %@ საათი გამოიძინო."
+          }
+        }
+      }
+    },
+    "Harbor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნავსადგური"
+          }
+        }
+      }
+    },
+    "Hard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "რთული"
+          }
+        }
+      }
+    },
+    "Having trouble?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გიჭირს?"
+          }
+        }
+      }
+    },
+    "Head to bed by %@ to get %@ hours of sleep before your alarm." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაწექი %1$@-მდე, რომ მაღვიძარამდე %2$@ საათი გამოიძინო."
+          }
+        }
+      }
+    },
+    "Hold Pebble’s paw for a second, or it rings again at %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ერთი წამით მოჰკიდე კენჭს თათზე ხელი, თორემ %@-ზე ისევ დარეკავს."
+          }
+        }
+      }
+    },
+    "Hold Pebble’s paw for a second, or it rings again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ერთი წამით მოჰკიდე კენჭს თათზე ხელი, თორემ ისევ დარეკავს."
+          }
+        }
+      }
+    },
+    "Hold on until %@" : {
+      "comment" : "Button that sets the first alarm. The otter holds on until this time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "არ გამიშვა %@-მდე"
+          }
+        }
+      }
+    },
+    "Hold the barcode or QR code in front of the mask." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შტრიხკოდი ან QR კოდი ნიღაბთან მიიტანე."
+          }
+        }
+      }
+    },
+    "Hour" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "საათი"
+          }
+        }
+      }
+    },
+    "How long Pebble can drift." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "რამდენ ხანს შეუძლია კენჭს დრეიფი."
+          }
+        }
+      }
+    },
+    "How many" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "რაოდენობა"
+          }
+        }
+      }
+    },
+    "How many rounds" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "რამდენი რაუნდი"
+          }
+        }
+      }
+    },
+    "How many sums" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "რამდენი მაგალითი"
+          }
+        }
+      }
+    },
+    "How you brought Pebble back" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "როგორ დააბრუნე კენჭი"
+          }
+        }
+      }
+    },
+    "I'm awake" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მღვიძავს"
+          }
+        }
+      }
+    },
+    "I've got it" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დავიმახსოვრე"
+          }
+        }
+      }
+    },
+    "If you’re only tired, hold on.\nYou’re closer than you think." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "თუ უბრალოდ დაღლილი ხარ, გაუძელი.\nიმაზე ახლოს ხარ, ვიდრე გგონია."
+          }
+        }
+      }
+    },
+    "In %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დარჩა %@"
+          }
+        }
+      }
+    },
+    "It lets go after %lld tries" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ცდის შემდეგ თავს დაგანებებს"
+          }
+        }
+      }
+    },
+    "It rings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "რეკავს"
+          }
+        }
+      }
+    },
+    "It stays off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გათიშული რჩება"
+          }
+        }
+      }
+    },
+    "It won't ring again now. Your other alarms are unchanged." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ახლა აღარ დარეკავს. სხვა მაღვიძარები არ შეცვლილა."
+          }
+        }
+      }
+    },
+    "Item" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნივთი"
+          }
+        }
+      }
+    },
+    "It’s back every minute, because the current is strong." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ყოველ წუთს ბრუნდება, რადგან დინება ძლიერია."
+          }
+        }
+      }
+    },
+    "It’s back every two minutes. In a strong current, every minute." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ყოველ ორ წუთში ბრუნდება, ძლიერ დინებაში კი ყოველ წუთს."
+          }
+        }
+      }
+    },
+    "I’m awake" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მღვიძავს"
+          }
+        }
+      }
+    },
+    "Just once" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მხოლოდ ერთხელ"
+          }
+        }
+      }
+    },
+    "Keep the alarm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაღვიძარას დატოვება"
+          }
+        }
+      }
+    },
+    "Keys instead of stones" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ღილაკები ქვების ნაცვლად"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ენა"
+          }
+        }
+      }
+    },
+    "Lantern" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ფარანი"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "comment" : "Appearance",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ღია"
+          }
+        }
+      }
+    },
+    "Like %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაგალითად, %@"
+          }
+        }
+      }
+    },
+    "Look around first" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ჯერ მიმოვიხედავ"
+          }
+        }
+      }
+    },
+    "Look through the mask" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნიღაბში გაიხედე"
+          }
+        }
+      }
+    },
+    "Low tide for one day, then back by itself" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ერთი დღე მიქცევა, მერე თავისით დაბრუნდება"
+          }
+        }
+      }
+    },
+    "Medium" : {
+      "comment" : "Difficulty",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "საშუალო"
+          }
+        }
+      }
+    },
+    "Minutes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "წუთები"
+          }
+        }
+      }
+    },
+    "Minutes after you finish" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "წუთი დასრულებიდან"
+          }
+        }
+      }
+    },
+    "Minutes from the first ring until Pebble was back, last 14 days." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "წუთები პირველი ზარიდან კენჭის დაბრუნებამდე, ბოლო 14 დღე."
+          }
+        }
+      }
+    },
+    "Morning sound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დილის ხმა"
+          }
+        }
+      }
+    },
+    "Mornings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დღეები"
+          }
+        }
+      }
+    },
+    "Mornings took %@ longer than the week before. A little more sleep may help." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ადგომას გასულ კვირასთან შედარებით %@-ით მეტი დასჭირდა. ცოტა მეტი ძილი არ გაწყენს."
+          }
+        }
+      }
+    },
+    "Name" : {
+      "comment" : "Of an alarm",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სახელი"
+          }
+        }
+      }
+    },
+    "Name of the alarm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაღვიძარას სახელი"
+          }
+        }
+      }
+    },
+    "Name of the item" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნივთის სახელი"
+          }
+        }
+      }
+    },
+    "New alarm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ახალი მაღვიძარა"
+          }
+        }
+      }
+    },
+    "Next alarm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შემდეგი მაღვიძარა"
+          }
+        }
+      }
+    },
+    "Next alarm %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შემდეგი მაღვიძარა: %@"
+          }
+        }
+      }
+    },
+    "Next, allow alarms, so WakeDash can ring even when your iPhone is silent." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შემდეგ მაღვიძარები დაუშვი, რომ WakeDash-მა მაშინაც დარეკოს, როცა iPhone-ს ხმა გამორთული აქვს."
+          }
+        }
+      }
+    },
+    "Nicely done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ყოჩაღ"
+          }
+        }
+      }
+    },
+    "No account, no ads. It all stays on this iPhone.\nWakeDash %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "არც ანგარიში, არც რეკლამა. ყველაფერი ამ iPhone-ზე რჩება.\nWakeDash %@"
+          }
+        }
+      }
+    },
+    "No alarm is set" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაღვიძარა არ აყენია"
+          }
+        }
+      }
+    },
+    "No alarm is set." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაღვიძარა არ აყენია."
+          }
+        }
+      }
+    },
+    "No answer yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "პასუხი ჯერ არ არის"
+          }
+        }
+      }
+    },
+    "No answer, it rings again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "პასუხი არ არის, ისევ რეკავს"
+          }
+        }
+      }
+    },
+    "No check" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შემოწმების გარეშე"
+          }
+        }
+      }
+    },
+    "No otter joins today. The raft stays as it is." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დღეს ახალი წავი არ შემოგვიერთდება. ტივი ისეთივე რჩება."
+          }
+        }
+      }
+    },
+    "No, thanks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "არა, მადლობა"
+          }
+        }
+      }
+    },
+    "Not a match. The tide pulls." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "არ დაემთხვა. მიქცევა ექაჩება."
+          }
+        }
+      }
+    },
+    "Not asked yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ჯერ არ უკითხავს"
+          }
+        }
+      }
+    },
+    "Nothing but\nsea and sleep." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მხოლოდ ზღვა\nდა ძილი."
+          }
+        }
+      }
+    },
+    "Nothing rings and nothing is saved." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "არაფერი რეკავს და არაფერი ინახება."
+          }
+        }
+      }
+    },
+    "Nothing rings. Pebble floats on." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "არაფერი დარეკავს. კენჭი წყნარად ტივტივებს."
+          }
+        }
+      }
+    },
+    "Notifications are switched off for WakeDash." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WakeDash-ის შეტყობინებები გამორთულია."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კარგი"
+          }
+        }
+      }
+    },
+    "Off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გამორთულია"
+          }
+        }
+      }
+    },
+    "Old-school bell" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ძველებური ზარი"
+          }
+        }
+      }
+    },
+    "On" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ჩართულია"
+          }
+        }
+      }
+    },
+    "Once" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ერთხელ"
+          }
+        }
+      }
+    },
+    "One item" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ერთი ნივთი"
+          }
+        }
+      }
+    },
+    "One more in the raft" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ტივზე კიდევ ერთი"
+          }
+        }
+      }
+    },
+    "One more, and the raft reaches the bay." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კიდევ ერთი და ტივი ყურეს მიაღწევს."
+          }
+        }
+      }
+    },
+    "Only Pebble, for now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ჯერ მხოლოდ კენჭი"
+          }
+        }
+      }
+    },
+    "Open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გახსნა"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "პარამეტრების გახსნა"
+          }
+        }
+      }
+    },
+    "Open system settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სისტემის პარამეტრების გახსნა"
+          }
+        }
+      }
+    },
+    "Open them again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ისევ მაჩვენე"
+          }
+        }
+      }
+    },
+    "Open them in\nthe same order." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გახსენი იმავე\nთანმიმდევრობით."
+          }
+        }
+      }
+    },
+    "Opens the alarm editor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ხსნის მაღვიძარას რედაქტორს"
+          }
+        }
+      }
+    },
+    "Opens the mission" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ხსნის მისიას"
+          }
+        }
+      }
+    },
+    "Otters hold on\nso they do not\ndrift apart." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "წავები ხელს\nარ უშვებენ,\nარ შორდებიან."
+          }
+        }
+      }
+    },
+    "Pearl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მარგალიტი"
+          }
+        }
+      }
+    },
+    "Pearls" : {
+      "comment" : "Mission: remember where the pearls were.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მარგალიტები"
+          }
+        }
+      }
+    },
+    "Pebble can go back to sleep now." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კენჭს ახლა შეუძლია ისევ დაიძინოს."
+          }
+        }
+      }
+    },
+    "Pebble drifts for %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კენჭი დრეიფობს %@"
+          }
+        }
+      }
+    },
+    "Pebble dropped\nyour code." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კენჭს შენი კოდი\nდაუვარდა."
+          }
+        }
+      }
+    },
+    "Pebble dropped\n“%@”." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კენჭს დაუვარდა\n„%@“."
+          }
+        }
+      }
+    },
+    "Pebble holds on to you. When the alarm rings, pull Pebble back before the tide does the rest." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კენჭი შენ გეჭიდება. როცა მაღვიძარა დარეკავს, დააბრუნე, სანამ მიქცევა წაიღებს."
+          }
+        }
+      }
+    },
+    "Pebble is drifting off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კენჭი შორდება"
+          }
+        }
+      }
+    },
+    "Pebble is drifting off." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კენჭი შორდება."
+          }
+        }
+      }
+    },
+    "Pebble looks for you again at %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კენჭი ისევ მოგძებნის %@-ზე."
+          }
+        }
+      }
+    },
+    "Pebble needs\nany barcode." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კენჭს ნებისმიერი\nშტრიხკოდი უნდა."
+          }
+        }
+      }
+    },
+    "Pick a stone to wake up to" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "აირჩიე ქვა გასაღვიძებლად"
+          }
+        }
+      }
+    },
+    "Pick something away from your bed, like your toothpaste. If the camera fails, you can solve sums instead." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "აირჩიე რამე საწოლისგან მოშორებით, მაგალითად, კბილის პასტა. თუ კამერა არ იმუშავებს, შეგიძლია მაგალითები ამოხსნა."
+          }
+        }
+      }
+    },
+    "Playful music box" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ხალისიანი მუსიკალური ყუთი"
+          }
+        }
+      }
+    },
+    "Point it at a barcode or QR code on something you’ll have to get up for." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მიუშვირე შტრიხკოდს ან QR კოდს ისეთ ნივთზე, რომლისთვისაც ადგომა მოგიწევს."
+          }
+        }
+      }
+    },
+    "Point the back of the iPhone at the code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-ის უკანა მხარე კოდს მიუშვირე"
+          }
+        }
+      }
+    },
+    "Practice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ვარჯიში"
+          }
+        }
+      }
+    },
+    "Practice with Pebble" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ივარჯიშე კენჭთან ერთად"
+          }
+        }
+      }
+    },
+    "Pull Pebble back" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კენჭის დაბრუნება"
+          }
+        }
+      }
+    },
+    "Pull it back" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დააბრუნე"
+          }
+        }
+      }
+    },
+    "Pulse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "პულსი"
+          }
+        }
+      }
+    },
+    "Quick check" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სწრაფი შემოწმება"
+          }
+        }
+      }
+    },
+    "Quick check: are you awake?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სწრაფი შემოწმება: გღვიძავს?"
+          }
+        }
+      }
+    },
+    "Rehearsal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "რეპეტიცია"
+          }
+        }
+      }
+    },
+    "Rehearse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "რეპეტიცია"
+          }
+        }
+      }
+    },
+    "Remember\nthe pearls." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაიმახსოვრე\nმარგალიტები."
+          }
+        }
+      }
+    },
+    "Remember the shells" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გაიხსენე ნიჟარები"
+          }
+        }
+      }
+    },
+    "Repeat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გამეორება"
+          }
+        }
+      }
+    },
+    "Rings again every minute and never goes below medium." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ყოველ წუთს ისევ რეკავს და საშუალოზე მარტივი არასდროსაა."
+          }
+        }
+      }
+    },
+    "Rings in %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დარეკვამდე %@"
+          }
+        }
+      }
+    },
+    "Rings now, exactly as it is set up here. Nothing is saved." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ახლავე რეკავს, ზუსტად ისე, როგორც აქ არის მითითებული. არაფერი ინახება."
+          }
+        }
+      }
+    },
+    "Rings on %@, and then never again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დარეკავს მხოლოდ ერთხელ: %@."
+          }
+        }
+      }
+    },
+    "Rough sea" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მღელვარე ზღვა"
+          }
+        }
+      }
+    },
+    "Row %lld, column %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სტრიქონი %1$lld, სვეტი %2$lld"
+          }
+        }
+      }
+    },
+    "Same level, new numbers" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "იგივე დონე, ახალი რიცხვები"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შენახვა"
+          }
+        }
+      }
+    },
+    "Scan a code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კოდის სკანირება"
+          }
+        }
+      }
+    },
+    "Scan again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "თავიდან სკანირება"
+          }
+        }
+      }
+    },
+    "Scan another code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სხვა კოდის სკანირება"
+          }
+        }
+      }
+    },
+    "Scan this code again in the morning to stop the alarm." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დილით ეს კოდი ისევ დაასკანერე, რომ მაღვიძარა გაითიშოს."
+          }
+        }
+      }
+    },
+    "Scrolls to them" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გადადის მათზე"
+          }
+        }
+      }
+    },
+    "Selects and plays the sound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ირჩევს და უკრავს ხმას"
+          }
+        }
+      }
+    },
+    "Set" : {
+      "comment" : "Key on a keypad, next to the digits. Very narrow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კარგი"
+          }
+        }
+      }
+    },
+    "Set the time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დროის დაყენება"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "პარამეტრები"
+          }
+        }
+      }
+    },
+    "Should Pebble call you to bed?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაგიძახოს კენჭმა დასაძინებლად?"
+          }
+        }
+      }
+    },
+    "Skip %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გამოტოვება: %@"
+          }
+        }
+      }
+    },
+    "Skip a longer stretch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "უფრო დიდხანს გამოტოვება"
+          }
+        }
+      }
+    },
+    "Skip once" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გამოტოვება"
+          }
+        }
+      }
+    },
+    "Skip the next ring" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შემდეგი ზარის გამოტოვება"
+          }
+        }
+      }
+    },
+    "Skipped once" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ერთხელ გამოტოვებულია"
+          }
+        }
+      }
+    },
+    "Skipped until %@" : {
+      "comment" : "A weekday or a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაბრუნდება: %@"
+          }
+        }
+      }
+    },
+    "Sleep goal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ძილის მიზანი"
+          }
+        }
+      }
+    },
+    "Sleep in. Nothing will ring." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გამოიძინე. არაფერი დარეკავს."
+          }
+        }
+      }
+    },
+    "Soft drops, slowly gathering" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "რბილი წვეთები, ნელ-ნელა რომ ხშირდება"
+          }
+        }
+      }
+    },
+    "Solve sums" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაგალითების ამოხსნა"
+          }
+        }
+      }
+    },
+    "Solve sums instead" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაგალითების ამოხსნა"
+          }
+        }
+      }
+    },
+    "Something went wrong" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "რაღაც შეფერხდა"
+          }
+        }
+      }
+    },
+    "Songbird" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მგალობელი"
+          }
+        }
+      }
+    },
+    "Sound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ხმა"
+          }
+        }
+      }
+    },
+    "Stack" : {
+      "comment" : "Mission: sums are built from stones.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ქვები"
+          }
+        }
+      }
+    },
+    "Stacked: %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაწყობილია: %lld"
+          }
+        }
+      }
+    },
+    "Start practicing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ვარჯიშის დაწყება"
+          }
+        }
+      }
+    },
+    "Stays on until you switch back" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ასე დარჩება, სანამ უკან არ გადართავ"
+          }
+        }
+      }
+    },
+    "Steady, focused beeps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "თანაბარი, მკაფიო სიგნალი"
+          }
+        }
+      }
+    },
+    "Steady: always within %lld minutes of %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სტაბილურად დგები: %2$@, სხვაობა მაქსიმუმ %1$lld წუთი."
+          }
+        }
+      }
+    },
+    "Still up?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ისევ ფეხზე ხარ?"
+          }
+        }
+      }
+    },
+    "Stones instead of keys" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ქვები ღილაკების ნაცვლად"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გაჩერება"
+          }
+        }
+      }
+    },
+    "Stop alarm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაღვიძარას გაჩერება"
+          }
+        }
+      }
+    },
+    "Stop in an emergency" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "საგანგებო გათიშვა"
+          }
+        }
+      }
+    },
+    "Stop without solving" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გაჩერება ამოხსნის გარეშე"
+          }
+        }
+      }
+    },
+    "Stopping the alarm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაღვიძარა ითიშება"
+          }
+        }
+      }
+    },
+    "Stops the sound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "აჩერებს ხმას"
+          }
+        }
+      }
+    },
+    "Strong current" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ძლიერი დინება"
+          }
+        }
+      }
+    },
+    "Submit answer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "პასუხის გაგზავნა"
+          }
+        }
+      }
+    },
+    "Submits the answer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "აგზავნის პასუხს"
+          }
+        }
+      }
+    },
+    "Sunrise" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "განთიადი"
+          }
+        }
+      }
+    },
+    "Swim off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გავცუროთ"
+          }
+        }
+      }
+    },
+    "Switch an alarm off and on again to try once more." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კიდევ რომ სცადო, მაღვიძარა გამორთე და ისევ ჩართე."
+          }
+        }
+      }
+    },
+    "Switch it off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გამორთვა"
+          }
+        }
+      }
+    },
+    "System" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სისტემური"
+          }
+        }
+      }
+    },
+    "System Default" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სისტემის ენა"
+          }
+        }
+      }
+    },
+    "Take one" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მოხსენი"
+          }
+        }
+      }
+    },
+    "Takes 10 seconds and is not a wake-up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 წამი სჭირდება და გაღვიძებად არ ითვლება"
+          }
+        }
+      }
+    },
+    "Tap to confirm, or your alarm rings in 2 minutes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დასადასტურებლად შეეხე, თორემ მაღვიძარა 2 წუთში დარეკავს."
+          }
+        }
+      }
+    },
+    "That's how your alarm will end. Nothing was saved." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ასე დასრულდება შენი მაღვიძარა. არაფერი შენახულა."
+          }
+        }
+      }
+    },
+    "That's the mission. Nothing was saved." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ეს იყო მისია. არაფერი შენახულა."
+          }
+        }
+      }
+    },
+    "That’s a different code. Keep looking." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ეს სხვა კოდია. ეძებე კიდევ."
+          }
+        }
+      }
+    },
+    "The alarm\nis off." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მაღვიძარა\nგაითიშა."
+          }
+        }
+      }
+    },
+    "The camera is off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კამერა გამორთულია"
+          }
+        }
+      }
+    },
+    "The camera isn't available. Another app may be using it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კამერა მიუწვდომელია. შეიძლება სხვა აპი იყენებს."
+          }
+        }
+      }
+    },
+    "The camera isn’t available" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კამერა მიუწვდომელია"
+          }
+        }
+      }
+    },
+    "The mask\nhas fogged up." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ნიღაბი\nდაიორთქლა."
+          }
+        }
+      }
+    },
+    "The same question comes as a notification." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "იგივე შეკითხვა შეტყობინებადაც მოგივა."
+          }
+        }
+      }
+    },
+    "The sea\nis frozen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ზღვა\nგაიყინა."
+          }
+        }
+      }
+    },
+    "They ring through Silent mode and Focus, and nobody else sees them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "უხმო რეჟიმსა და Focus-შიც რეკავს და სხვა ვერავინ ხედავს."
+          }
+        }
+      }
+    },
+    "Time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დრო"
+          }
+        }
+      }
+    },
+    "Time to get up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "რამდენ ხანში"
+          }
+        }
+      }
+    },
+    "Time to wake up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გაღვიძების დროა"
+          }
+        }
+      }
+    },
+    "Time to wind down" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაძინების დრო ახლოვდება"
+          }
+        }
+      }
+    },
+    "To stop it" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გასათიშად"
+          }
+        }
+      }
+    },
+    "Toothpaste" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კბილის პასტა"
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სცადე თავიდან"
+          }
+        }
+      }
+    },
+    "Try it" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მოსინჯე"
+          }
+        }
+      }
+    },
+    "Type" : {
+      "comment" : "Button: type the time on keys instead of turning the wheel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "აკრეფა"
+          }
+        }
+      }
+    },
+    "Type the sums" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "პასუხების აკრეფა"
+          }
+        }
+      }
+    },
+    "Type the time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "აკრიფე დრო"
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაბრუნება"
+          }
+        }
+      }
+    },
+    "Up at" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "რომელ საათზე"
+          }
+        }
+      }
+    },
+    "Up in %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ადექი %@-ში."
+          }
+        }
+      }
+    },
+    "Up on the first ring %lld of %lld times this week." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ამ კვირაში %2$lld-დან %1$lld-ჯერ პირველივე ზარზე ადექი."
+          }
+        }
+      }
+    },
+    "Urgent two-tone signal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "საგანგაშო ორტონიანი სიგნალი"
+          }
+        }
+      }
+    },
+    "Use keys" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ღილაკები"
+          }
+        }
+      }
+    },
+    "Use stones" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ქვები"
+          }
+        }
+      }
+    },
+    "Use this code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ამ კოდის გამოყენება"
+          }
+        }
+      }
+    },
+    "WakeDash can't use the camera. Solve a few sums instead, nothing is lost." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WakeDash კამერას ვერ იყენებს. სამაგიეროდ რამდენიმე მაგალითი ამოხსენი, არაფერი დაკარგულა."
+          }
+        }
+      }
+    },
+    "WakeDash can’t use the camera" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WakeDash კამერას ვერ იყენებს"
+          }
+        }
+      }
+    },
+    "WakeDash isn’t allowed to ring yet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WakeDash-ს დარეკვის ნებართვა ჯერ არ აქვს."
+          }
+        }
+      }
+    },
+    "Warm plucked melody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "თბილი, სიმებიანი მელოდია"
+          }
+        }
+      }
+    },
+    "Watch the order\nof the pearls." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დააკვირდი, რა\nრიგით ჩნდება."
+          }
+        }
+      }
+    },
+    "Weekdays" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სამუშაო დღეები"
+          }
+        }
+      }
+    },
+    "Weekends" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შაბათ-კვირა"
+          }
+        }
+      }
+    },
+    "What time?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "რომელ საათზე?"
+          }
+        }
+      }
+    },
+    "What would help?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "რა დაგეხმარება?"
+          }
+        }
+      }
+    },
+    "When do you get up?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "როდის დგები?"
+          }
+        }
+      }
+    },
+    "When you were up, last 14 days." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "როდის იყავი ფეხზე, ბოლო 14 დღე."
+          }
+        }
+      }
+    },
+    "Where does Pebble float?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სად ცურავს კენჭი?"
+          }
+        }
+      }
+    },
+    "Where were\nthe pearls?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "სად იყო\nმარგალიტები?"
+          }
+        }
+      }
+    },
+    "Which mornings?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "რომელ დღეებში?"
+          }
+        }
+      }
+    },
+    "Without an answer it rings again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "უპასუხოდ ისევ დარეკავს."
+          }
+        }
+      }
+    },
+    "Without the mission, it rings again in %lld min." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მისიის გარეშე %lld წუთში ისევ დარეკავს."
+          }
+        }
+      }
+    },
+    "Won’t ring" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "არ დარეკავს"
+          }
+        }
+      }
+    },
+    "Won’t ring. Open it and save again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "არ დარეკავს. გახსენი და ისევ შეინახე."
+          }
+        }
+      }
+    },
+    "Yes, I’m awake" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "კი, მღვიძავს"
+          }
+        }
+      }
+    },
+    "You are %lld now" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "უკვე %lld ხართ"
+          }
+        }
+      }
+    },
+    "You can always stop in an emergency." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "საგანგებო შემთხვევაში ყოველთვის შეგიძლია გათიშო."
+          }
+        }
+      }
+    },
+    "You can do them right where you are" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შეგიძლია ადგილიდან გაუნძრევლად ამოხსნა"
+          }
+        }
+      }
+    },
+    "You finish: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ასრულებ: %@"
+          }
+        }
+      }
+    },
+    "You found\nthem all." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ყველა\nიპოვე."
+          }
+        }
+      }
+    },
+    "You got up %@ faster than the week before." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გასულ კვირასთან შედარებით %@-ით სწრაფად დგები."
+          }
+        }
+      }
+    },
+    "Your alarms can’t ring" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შენი მაღვიძარები ვერ დარეკავს"
+          }
+        }
+      }
+    },
+    "Your answer %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შენი პასუხი: %@"
+          }
+        }
+      }
+    },
+    "Your barcode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შენი შტრიხკოდი"
+          }
+        }
+      }
+    },
+    "Your change couldn't be saved. Please try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ცვლილება ვერ შეინახა. სცადე თავიდან."
+          }
+        }
+      }
+    },
+    "Your raft" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შენი ტივი"
+          }
+        }
+      }
+    },
+    "Your saved alarms couldn't be loaded. Restart WakeDash before relying on an alarm." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "შენახული მაღვიძარები ვერ ჩაიტვირთა. სანამ მაღვიძარას მიენდობი, WakeDash თავიდან გახსენი."
+          }
+        }
+      }
+    },
+    "before it rings again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "და ისევ დარეკავს"
+          }
+        }
+      }
+    },
+    "before “%@” rings again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "და „%@“ ისევ დარეკავს"
+          }
+        }
+      }
+    },
+    "first ring" : {
+      "comment" : "Below “9 of 12”",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "პირველ ზარზე"
+          }
+        }
+      }
+    },
+    "iOS didn't accept the alarm, so it may not ring. Check that alarms are allowed for WakeDash in Settings, then switch it off and on again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS-მა მაღვიძარა არ მიიღო, ამიტომ შეიძლება არ დარეკოს. პარამეტრებში შეამოწმე, აქვს თუ არა WakeDash-ს მაღვიძარების ნებართვა, შემდეგ კი მაღვიძარა გამორთე და ისევ ჩართე."
+          }
+        }
+      }
+    },
+    "iOS didn’t accept your alarms, so nothing will ring." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS-მა მაღვიძარები არ მიიღო, ამიტომ არაფერი დარეკავს."
+          }
+        }
+      }
+    },
+    "iOS doesn't accept any more alarms from one app. Delete or switch off an alarm you don't need, then try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS ერთი აპიდან მეტ მაღვიძარას აღარ იღებს. წაშალე ან გამორთე ზედმეტი და სცადე თავიდან."
+          }
+        }
+      }
+    },
+    "less than a minute" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "წუთზე ნაკლები"
+          }
+        }
+      }
+    },
+    "minus" : {
+      "comment" : "Read aloud: 9 minus 4",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "მინუს"
+          }
+        }
+      }
+    },
+    "plus" : {
+      "comment" : "Read aloud: 9 plus 4",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "პლუს"
+          }
+        }
+      }
+    },
+    "stacked" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "დაწყობილია"
+          }
+        }
+      }
+    },
+    "stayed up" : {
+      "comment" : "Below “9 of 12”",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "არ ჩაგეძინა"
+          }
+        }
+      }
+    },
+    "times" : {
+      "comment" : "Read aloud: 8 times 14",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "გამრავლებული"
+          }
+        }
+      }
+    },
+    "to get up" : {
+      "comment" : "Below a duration",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ადგომამდე"
+          }
+        }
+      }
+    },
+    "until it rings again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "და ისევ დარეკავს"
+          }
+        }
+      }
+    },
+    "wakeCheck.off" : {
+      "comment" : "One of six narrow buttons: no check after the alarm.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "არა"
+          }
+        }
+      }
+    },
+    "ქართული" : {
+      "extractionState" : "manual",
+      "shouldTranslate" : false
+    },
+    "“Still up?”" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„ისევ ფეხზე ხარ?“"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

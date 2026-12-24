@@ -53,8 +53,8 @@ public final class OnboardingViewModel {
         return ClockTime.formatted(hour: bedtime.hour, minute: bedtime.minute)
     }
 
-    var formattedTime: String { time.formatted(date: .omitted, time: .shortened) }
-    var sleepGoal: String { preferences.sleepGoalHours.formatted() }
+    var formattedTime: String { ClockTime.formatted(time) }
+    var sleepGoal: String { preferences.sleepGoalHours.formatted(.number.locale(.app)) }
 
     func skip() { preferences.hasOnboarded = true }
 

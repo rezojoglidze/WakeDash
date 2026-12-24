@@ -55,14 +55,14 @@ struct HomeView: View {
             StateHeader(
                 title: "Still up?",
                 detail: check.ringsAt > check.asksAt
-                    ? "Hold Pebble’s paw for a second, or it rings again at \(check.ringsAt.formatted(date: .omitted, time: .shortened))."
+                    ? "Hold Pebble’s paw for a second, or it rings again at \(ClockTime.formatted(check.ringsAt))."
                     : "Hold Pebble’s paw for a second, or it rings again."
             )
         case .empty: StateHeader(title: "Nothing but\nsea and sleep.", detail: "No alarm is set.")
         case .calm: StateHeader(title: "All alarms\nhave sunk.", detail: "Sleep in. Nothing will ring.")
         case .dayOff(_, let date):
             StateHeader(
-                title: "\(date.formatted(.dateTime.weekday(.wide))) is\na day off.", detail: "Nothing rings. Pebble floats on."
+                title: "\(date.formatted(.dateTime.weekday(.wide).locale(.app))) is\na day off.", detail: "Nothing rings. Pebble floats on."
             )
         case .frozen(let reason):
             StateHeader(title: "The sea\nis frozen.", detail: reason == .denied
@@ -145,7 +145,7 @@ struct HomeView: View {
                         scroll.scrollTo(first.id, anchor: UnitPoint(x: 0.5, y: 0.08))
                     }
                 } label: {
-                    Label("^[\(hidden.count) more alarm](inflect: true)", systemImage: "chevron.down")
+                    Label("\(hidden.count) more alarms", systemImage: "chevron.down")
                         .font(Typography.footnote)
                         .contentTransition(.numericText())
                         .foregroundStyle(Palette.onSea)
@@ -179,7 +179,7 @@ struct HomeView: View {
         case .frozen(let reason): thaw(reason)
         case .next, .calm:
             if let check = model.upcomingCheck(at: now) {
-                Text("Pebble looks for you again at \(check.asksAt.formatted(date: .omitted, time: .shortened)).")
+                Text("Pebble looks for you again at \(ClockTime.formatted(check.asksAt)).")
                     .font(Typography.callout)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, Spacing.s)
@@ -363,14 +363,14 @@ private struct TimeStones: View {
         let date = ClockTime.date(hour: hour, minute: minute)
         return Button { onPick(hour, minute) } label: {
             Stone(color) {
-                Text(date.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute()))
+                Text(date.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute().locale(.app)))
                     .font(Typography.fixed(34, .semibold))
                     .minimumScaleFactor(0.6)
             }
             .frame(height: 78)
         }
         .buttonStyle(PressableStyle())
-        .accessibilityLabel(date.formatted(date: .omitted, time: .shortened))
+        .accessibilityLabel(ClockTime.formatted(date))
     }
 }
 

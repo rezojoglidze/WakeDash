@@ -14,8 +14,19 @@ import WakeDashCore
 ///     -demoCamera [code]       a camera that sees nothing, or this code after two seconds
 ///     -screen editor|math|memory|barcode|goodmorning|preview|wake|check
 ///     -ringSoon                set a real one-time alarm with tough love for the next minute
+///     -sound                   let a simulator be heard; without it every alarm there is silent
+///     -AppleLanguages "(ka)"   speak Georgian. Not ours: iOS reads it
 enum DebugLaunch {
     private static let arguments = ProcessInfo.processInfo.arguments
+
+    /// Simulators ring through the speakers of the Mac, in the middle of whatever its owner is doing.
+    static var isMuted: Bool {
+        #if targetEnvironment(simulator)
+        !arguments.contains("-sound")
+        #else
+        false
+        #endif
+    }
 
     static var demoAlarmSystem: DemoAlarmSystem? {
         guard arguments.contains("-demoAlarms") else { return nil }

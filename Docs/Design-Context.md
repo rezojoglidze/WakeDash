@@ -57,7 +57,8 @@ checks the contrast of every place at every hour (WCAG AA, 4.5:1).
 
 **Type.** Rethink Sans at its natural width (`Typography`, OFL license next to the font). Size sets the hierarchy, not weight:
 large times and equations are medium. Don't use expanded, heavy or black styles; they look bloated. Everything follows
-Dynamic Type. At accessibility sizes the scene gives way to plain lists (`LargeTextHome`, `LargeTextEditor`).
+Dynamic Type. Rethink Sans has no Georgian, so `Scripts/generate_font.py` adds the letters of Noto Sans Georgian, sized to
+the same x-height, with the same three weights. At accessibility sizes the scene gives way to plain lists (`LargeTextHome`, `LargeTextEditor`).
 
 **Pebble.** `PebbleArt` holds every outline and `PebblePainter` moves the joints. The app, the widgets and the icon draw from
 the same file (`Scripts/generate_icon.sh`), so change Pebble only there. Four faces: asleep, one eye, grumpy, awake.
@@ -84,3 +85,6 @@ the same file (`Scripts/generate_icon.sh`), so change Pebble only there. Four fa
 
 Short, dry, on your side. "Pebble drifts for 9 hr, 4 min." "Got you." "The sea is frozen." No exclamation marks. A button says
 what happens; Pebble may be in the sentence above it.
+
+In Georgian, Pebble is **კენჭი** and speaks to the user with შენ. Say what a Georgian would say, not what the English says:
+"Friday is a day off." is "პარასკევი შენია."

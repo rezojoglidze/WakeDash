@@ -11,7 +11,8 @@ final class WakeDashUITests: XCTestCase {
     }
 
     private func launch(_ arguments: String...) {
-        app.launchArguments = arguments
+        // The simulator may speak another language, or have been left in one by a test.
+        app.launchArguments = arguments + (arguments.contains("-AppleLanguages") ? [] : ["-AppleLanguages", "(en)"])
         app.launch()
     }
 
@@ -271,6 +272,81 @@ final class WakeDashUITests: XCTestCase {
         XCTAssertTrue(marker.waitForNonExistence(timeout: 5))
         XCTAssertTrue(button(startingWith: "7:00").isHittable)
         snap("alarms-brought-up")
+    }
+
+    // MARK: - Languages
+
+    /// Without arguments for the language: those would win over what is chosen in the app.
+    private func launchAsChosen() {
+        app.launchArguments = ["-hasOnboarded", "YES", "-demoAlarms", "-seedDemoData"]
+        app.launch()
+    }
+
+    private func choose(language: String, in settings: String) {
+        app.buttons[settings].tap()
+        let picker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Language' OR label BEGINSWITH 'ენა'")).firstMatch
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        while !picker.isHittable { app.swipeUp(velocity: .slow) }
+        picker.tap()
+        app.buttons[language].tap()
+    }
+
+    func testAnotherLanguageIsSpokenAtOnceAndAfterARestart() {
+        launchAsChosen()
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 15), "The simulator has to be in English")
+        choose(language: "ქართული", in: "Settings")
+        XCTAssertTrue(app.staticTexts["პარამეტრები"].waitForExistence(timeout: 5))
+        snap("ka-settings-switched")
+        app.buttons["დახურვა"].tap()
+        XCTAssertTrue(app.buttons["ახალი მაღვიძარა"].waitForExistence(timeout: 5))
+        XCTAssertTrue(text(startingWith: "კენჭი დრეიფობს").exists, "Also what isn't a plain text of SwiftUI")
+        snap("ka-home-switched")
+
+        launchAsChosen()
+        XCTAssertTrue(app.buttons["ახალი მაღვიძარა"].waitForExistence(timeout: 15))
+        choose(language: "სისტემის ენა", in: "პარამეტრები")
+        XCTAssertTrue(app.staticTexts["Settings"].waitForExistence(timeout: 5))
+    }
+
+    /// Opens what `Scripts/screenshots.sh` can't reach. Look at the pictures: only an eye sees a text that is cut off.
+    func testEverySheetInGeorgian() {
+        launch("-hasOnboarded", "YES", "-demoAlarms", "-seedDemoData", "-demoCamera", "4006381333931", "-AppleLanguages", "(ka)")
+        XCTAssertTrue(app.buttons["ახალი მაღვიძარა"].waitForExistence(timeout: 15))
+        app.buttons["ახალი მაღვიძარა"].tap()
+        for (index, stone) in ["დღეები", "გასათიშად", "ხმა", "ამის შემდეგ"].enumerated() {
+            XCTAssertTrue(button(startingWith: stone).waitForExistence(timeout: 5))
+            button(startingWith: stone).tap()
+            XCTAssertTrue(app.buttons["მზადაა"].waitForExistence(timeout: 5))
+            snap("ka-sheet-\(index)")
+            if stone == "გასათიშად" {
+                button(startingWith: "ყვინთვა").tap()
+                snap("ka-sheet-dive")
+                app.buttons["კოდის სკანირება"].tap()
+                XCTAssertTrue(app.buttons["ამ კოდის გამოყენება"].waitForExistence(timeout: 10))
+                snap("ka-scan")
+                app.buttons["ამ კოდის გამოყენება"].tap()
+            }
+            app.buttons["მზადაა"].tap()
+        }
+        app.buttons["აკრიფე დრო"].tap()
+        XCTAssertTrue(app.buttons["მზადაა"].waitForExistence(timeout: 5))
+        snap("ka-type")
+        app.buttons["მზადაა"].tap()
+        snap("ka-editor")
+    }
+
+    func testTheWayOutInGeorgian() {
+        launch("-hasOnboarded", "YES", "-demoAlarms", "-seedDemoData", "-screen", "wake", "-AppleLanguages", "(ka)")
+        XCTAssertTrue(app.buttons["გიჭირს?"].waitForExistence(timeout: 15))
+        snap("ka-mission")
+        app.buttons["გიჭირს?"].tap()
+        XCTAssertTrue(button(startingWith: "საგანგებო გათიშვა").waitForExistence(timeout: 5))
+        snap("ka-help")
+        button(startingWith: "საგანგებო გათიშვა").tap()
+        XCTAssertTrue(app.buttons["მაღვიძარას დატოვება"].waitForExistence(timeout: 5))
+        snap("ka-emergency")
+        XCTAssertTrue(app.buttons["დახურვა"].waitForExistence(timeout: 20))
+        snap("ka-stopped")
     }
 
     // MARK: - Real alarms. Each takes one to three minutes, because AlarmKit works in whole minutes.

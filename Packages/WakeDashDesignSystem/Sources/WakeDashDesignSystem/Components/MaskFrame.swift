@@ -28,7 +28,7 @@ public struct MaskFrame: View {
         .animation(Motion.step, value: isMatched)
         .accessibilityElement()
         .accessibilityLabel(isFogged ? "The camera is off" : "Camera")
-        .accessibilityHint(isFogged ? "" : "Point the back of the iPhone at the code")
+        .accessibilityHint(isFogged ? Text(verbatim: "") : Text("Point the back of the iPhone at the code"))
     }
 
     private var camera: some View {
@@ -99,7 +99,7 @@ public struct TorchButton: View {
     public init(isOn: Binding<Bool>) { _isOn = isOn }
 
     public var body: some View {
-        IconButton("Light", systemImage: isOn ? "flashlight.on.fill" : "flashlight.off.fill", role: .sea) { isOn.toggle() }
+        IconButton("Flashlight", systemImage: isOn ? "flashlight.on.fill" : "flashlight.off.fill", role: .sea) { isOn.toggle() }
             .accessibilityValue(isOn ? "On" : "Off")
     }
 }

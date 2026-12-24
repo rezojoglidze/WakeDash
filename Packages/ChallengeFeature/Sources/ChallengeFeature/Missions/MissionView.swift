@@ -158,6 +158,8 @@ private struct HelpSheet: View {
             }
             .frame(maxWidth: .infinity, minHeight: 70, alignment: .leading)
             .padding(.horizontal, 20)
+            // A second line of detail, as in Georgian, still clears the edges.
+            .padding(.vertical, Spacing.xs)
             .background {
                 if isDestructive {
                     RoundedRectangle(cornerRadius: Radius.card).strokeBorder(Palette.danger, lineWidth: 2)

@@ -52,7 +52,7 @@ final class AppEnvironment {
         self.router = router
         self.engine = engine
         alarms = AlarmsViewModel(
-            engine: engine, preferences: preferences, router: router, sounds: SoundPreviewPlayer(), scanner: scanner
+            engine: engine, preferences: preferences, router: router, sounds: SoundPreviewPlayer(soundFile: Self.soundFile), scanner: scanner
         )
         raft = RaftViewModel(engine: engine)
         settings = SettingsViewModel(
@@ -62,7 +62,7 @@ final class AppEnvironment {
             version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         )
         onboarding = OnboardingViewModel(engine: engine, preferences: preferences)
-        let sound = ChallengeSoundPlayer()
+        let sound = ChallengeSoundPlayer(soundFile: Self.soundFile)
         challengeWindow = ChallengeWindow { request in
             let model = ChallengeViewModel(
                 request: request, engine: engine, preferences: preferences, sound: sound, scanner: scanner
@@ -70,7 +70,15 @@ final class AppEnvironment {
             // A window of its own doesn't inherit the environment of the main one.
             return ChallengeView(model: model) { router.close(request.id) }
                 .environment(\.seaPlace, SeaPlace(rawValue: preferences.seaPlace) ?? .bay)
+                .speaking(preferences.language)
         }
+    }
+
+    private static func soundFile(_ sound: AlarmSound) -> String {
+        #if DEBUG
+        if DebugLaunch.isMuted { return "silence.wav" }
+        #endif
+        return sound.fileName
     }
 
     private static func makeWakeStateStore() -> UserDefaultsWakeStateStore {
@@ -110,6 +118,7 @@ final class AppEnvironment {
         #endif
         return AlarmKitService(
             tint: Palette.alarmAlert,
+            soundFile: soundFile,
             stopIntent: { StopGuardIntent(context: $0) },
             solveIntent: { OpenChallengeIntent(context: $0) }
         )

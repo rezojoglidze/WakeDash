@@ -9,6 +9,7 @@ struct NextAlarmEntry: TimelineEntry {
     var board: WidgetBoard
 
     var ring: WidgetBoard.Ring? { board.next(after: date) }
+    var locale: Locale { board.locale }
 }
 
 struct NextAlarmProvider: TimelineProvider {
@@ -44,6 +45,7 @@ struct NextAlarmWidget: Widget {
         StaticConfiguration(kind: "NextAlarm", provider: NextAlarmProvider()) { entry in
             NextAlarmView(entry: entry)
                 .environment(\.seaPlace, SeaPlace(rawValue: entry.board.place) ?? .bay)
+                .environment(\.locale, entry.locale)
         }
         .configurationDisplayName("Next alarm")
         .description("How long Pebble can drift.")
@@ -68,24 +70,26 @@ private struct NextAlarmView: View {
         }
     }
 
-    private var time: Text {
-        Text(entry.ring.map { $0.date.formatted(date: .omitted, time: .shortened) } ?? "–")
+    private var clock: String {
+        entry.ring.map { ClockTime.formatted($0.date, locale: entry.locale) } ?? "–"
     }
 
     /// Today and tomorrow go without saying at night, everything later doesn't.
     private var day: String? {
         guard let ring = entry.ring, ring.date.timeIntervalSince(entry.date) > 24 * 3600 else { return nil }
-        return ring.date.formatted(.dateTime.weekday(.wide))
+        return ring.date.formatted(.dateTime.weekday(.wide).locale(entry.locale))
     }
 
     private var caption: String {
-        guard let ring = entry.ring else { return String(localized: "No alarm is set") }
+        guard let ring = entry.ring else { return String(app: "No alarm is set", locale: entry.locale) }
         return [day, ring.label.isEmpty ? nil : ring.label].compactMap(\.self).joined(separator: ", ")
     }
 
     private var bedtime: String? {
         entry.ring.map { ring in
-            String(localized: "Drift off at \(entry.board.bedtime(for: ring).formatted(date: .omitted, time: .shortened))")
+            String(
+                app: "Drift off at \(ClockTime.formatted(entry.board.bedtime(for: ring), locale: entry.locale))", locale: entry.locale
+            )
         }
     }
 
@@ -138,7 +142,7 @@ private struct NextAlarmView: View {
 
     private func bigTime(_ size: CGFloat) -> some View {
         Group {
-            if let ring = entry.ring { BigTime(ring.date, size: size) } else { Text("–").font(Typography.numerals(size)) }
+            if let ring = entry.ring { BigTime(ring.date, size: size) } else { Text(verbatim: "–").font(Typography.numerals(size)) }
         }
         .dynamicTypeSize(.large)
         .contentTransition(.numericText())
@@ -157,7 +161,7 @@ private struct NextAlarmView: View {
 
     private var inline: some View {
         Label {
-            Text(entry.ring == nil ? "No alarm is set" : "\(time) \(caption)")
+            Text(entry.ring == nil ? caption : "\(clock) \(caption)")
         } icon: {
             Image(systemName: "alarm")
         }
@@ -168,7 +172,7 @@ private struct NextAlarmView: View {
         ZStack {
             AccessoryWidgetBackground()
             WaterShape(wavelength: 34, amplitude: 3).frame(height: 20).frame(maxHeight: .infinity, alignment: .bottom).opacity(0.8)
-            Text(entry.ring.map { $0.date.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute()) } ?? "–")
+            Text(entry.ring.map { $0.date.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute().locale(entry.locale)) } ?? "–")
                 .font(Typography.fixed(20, .semibold))
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
@@ -179,12 +183,12 @@ private struct NextAlarmView: View {
         .clipShape(.circle)
         .containerBackground(.clear, for: .widget)
         .accessibilityElement()
-        .accessibilityLabel("Next alarm \(time)")
+        .accessibilityLabel("Next alarm \(clock)")
     }
 
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text("\(time) \(caption)").font(Typography.fixed(17, .semibold)).lineLimit(1).minimumScaleFactor(0.7).widgetAccentable()
+            Text(verbatim: "\(clock) \(caption)").font(Typography.fixed(17, .semibold)).lineLimit(1).minimumScaleFactor(0.7).widgetAccentable()
             if let bedtime { Text(bedtime).font(Typography.fixed(15)).lineLimit(1).minimumScaleFactor(0.7) }
             WaveLine().stroke(style: .init(lineWidth: 3, lineCap: .round)).frame(height: 9).padding(.top, 3)
         }

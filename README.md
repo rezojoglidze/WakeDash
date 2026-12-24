@@ -7,7 +7,7 @@
   <img src="Docs/Screenshots/first-launch.png" width="180" alt="First launch"> <img src="Docs/Screenshots/mission.png" width="180" alt="Stacking stones to solve a sum"> <img src="Docs/Screenshots/alarms.png" width="180" alt="The next alarm above the sea"> <img src="Docs/Screenshots/raft.png" width="180" alt="The raft">
 </p>
 
-iPhone only · iOS 26.1+ · Swift 6 · SwiftUI · AlarmKit · SwiftData · no third-party code (one bundled typeface, Rethink Sans)
+iPhone only · iOS 26.1+ · Swift 6 · SwiftUI · AlarmKit · SwiftData · English and Georgian · no third-party code (one bundled typeface, Rethink Sans)
 
 ## Getting started
 
@@ -18,6 +18,7 @@ on an iPhone. Of the simulators, iOS 27.0 shows the AlarmKit prompt; 27.2 and 27
 Scripts/test.sh <simulator-udid>              # unit tests
 Scripts/test.sh <simulator-udid> --ui         # end-to-end, including a real alarm
 Scripts/screenshots.sh <simulator-udid> <dir> # every screen, light and dark
+Scripts/strings.py                            # adds new strings to the catalog, checks the translations
 Scripts/check-metadata.sh                     # App Store text limits
 ```
 
@@ -38,6 +39,9 @@ Scripts/check-metadata.sh                     # App Store text limits
 [App Store](Docs/App-Store.md) · [Privacy policy](Docs/Privacy-Policy.md)
 
 `Scripts/generate_sounds.py`, `generate_assets.py` and `generate_icon.sh` regenerate the tones, colors, icon and launch image.
+`generate_font.py` adds the Georgian letters to Rethink Sans.
+
+Alarms are silent in a simulator (Debug builds), so testing doesn't ring through your speakers. Launch with `-sound` to hear them.
 
 The app and its widgets share an App Group (`group.com.joglika.wakedash`). With automatic signing Xcode registers it, and the
 widgets' App ID, for your team on the first build for an iPhone.

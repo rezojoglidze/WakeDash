@@ -11,10 +11,12 @@ public final class ChallengeSoundPlayer: ChallengeSoundPlaying {
     private var token: UUID?
     private var observers: [Task<Void, Never>] = []
     private let bundle: Bundle
+    private let soundFile: (AlarmSound) -> String
     private let logger = Logger.wakedash("Sound")
 
-    public init(bundle: Bundle = .main) {
+    public init(bundle: Bundle = .main, soundFile: @escaping (AlarmSound) -> String = \.fileName) {
         self.bundle = bundle
+        self.soundFile = soundFile
     }
 
     public func start(_ sound: AlarmSound) -> UUID {
@@ -22,8 +24,8 @@ public final class ChallengeSoundPlayer: ChallengeSoundPlaying {
         self.token = token
         player?.stop()
         player = nil
-        guard let url = bundle.url(forResource: sound.fileName, withExtension: nil) else {
-            logger.error("Missing sound file \(sound.fileName)")
+        guard let url = bundle.url(forResource: soundFile(sound), withExtension: nil) else {
+            logger.error("Missing sound file \(self.soundFile(sound))")
             return token
         }
         do {

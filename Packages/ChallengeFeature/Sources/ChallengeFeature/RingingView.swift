@@ -32,7 +32,12 @@ struct RingingView: View {
                         .padding(.bottom, Spacing.xs)
                 }
                 HStack(spacing: 10) {
-                    Button("Stop") { model.pressStop() }.buttonStyle(SeaButtonStyle(.sea)).frame(maxWidth: 124)
+                    Button { model.pressStop() } label: {
+                        // A long word shrinks rather than being split in the middle.
+                        Text("Stop").lineLimit(1).minimumScaleFactor(0.5)
+                    }
+                    .buttonStyle(SeaButtonStyle(.sea))
+                    .frame(maxWidth: 124)
                     Button(model.request.config.mission == .barcode ? "Dive for it" : "Pull it back") {
                         model.startMission()
                     }

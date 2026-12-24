@@ -191,15 +191,15 @@ struct EditorPanel: View {
                 stone("To stop it", mission, icon: model.draft.mission.systemImage, isMissing: !model.draft.isComplete) { sheet = .mission }
             }
             row {
-                stone("Sound", String(localized: model.draft.sound.title), icon: "speaker.wave.2.fill") { sheet = .sound }
+                stone("Sound", String(app: model.draft.sound.title), icon: "speaker.wave.2.fill") { sheet = .sound }
                 stone("After that", after, icon: "bell.badge.fill") { sheet = .after }
             }
             row {
-                stone("Name", model.draft.label.isEmpty ? String(localized: "Add one") : model.draft.label, icon: "pencil") {
+                stone("Name", model.draft.label.isEmpty ? String(app: "Add one") : model.draft.label, icon: "pencil") {
                     name = model.draft.label
                     editsName = true
                 }
-                stone("Try it", String(localized: "Rehearse"), icon: "play.fill") {
+                stone("Try it", String(app: "Rehearse"), icon: "play.fill") {
                     // Without a code there is nothing to rehearse yet.
                     if model.draft.isComplete { model.preview() } else { sheet = .mission }
                 }
@@ -216,17 +216,17 @@ struct EditorPanel: View {
 
     private var mornings: String {
         if let end = model.stretchEnd(at: .now) {
-            return String(localized: "From \(end.formatted(.dateTime.month(.abbreviated).day()))")
+            return String(app: "From \(end.formatted(.dateTime.month(.abbreviated).day().locale(.app)))")
         }
         return WeekdayFormatting.summary(for: model.draft.weekdays.sorted())
     }
 
     private var mission: String {
-        model.draft.isComplete ? AlarmText.mission(model.draft.alarm) : String(localized: "Scan a code")
+        model.draft.isComplete ? AlarmText.mission(model.draft.alarm) : String(app: "Scan a code")
     }
 
     private var after: String {
-        model.draft.wakeCheckMinutes.map { String(localized: "Check in \($0) min") } ?? String(localized: "No check")
+        model.draft.wakeCheckMinutes.map { String(app: "Check in \($0) min") } ?? String(app: "No check")
     }
 
     private func row(@ViewBuilder _ content: () -> some View) -> some View {

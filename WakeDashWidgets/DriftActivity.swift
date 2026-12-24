@@ -8,10 +8,14 @@ import WidgetKit
 ///
 /// Opening the app is enough to get to the mission, so the whole activity is the button.
 struct DriftActivity: Widget {
+    /// The one the other widgets speak.
+    private static var locale: Locale { WidgetBoardStore.defaults.flatMap(WidgetBoardStore.load)?.locale ?? .app }
+
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: DriftAttributes.self) { context in
             DriftCard(drift: context.state, isStale: context.isStale)
                 .environment(\.seaPlace, SeaPlace(rawValue: context.attributes.place) ?? .bay)
+                .environment(\.locale, Self.locale)
                 .activityBackgroundTint(nil)
         } dynamicIsland: { context in
             DynamicIsland {
@@ -23,9 +27,10 @@ struct DriftActivity: Widget {
                         Text("until it rings again").font(Typography.fixed(15))
                     }
                     .padding(.leading, 6)
+                    .environment(\.locale, Self.locale)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    PullBack().padding(.top, 6)
+                    PullBack().padding(.top, 6).environment(\.locale, Self.locale)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     SeaPicture(face: .oneEye, pebble: 0.34, x: DriftCard.place(of: context.state), water: 0.26, isOnBlack: true)
@@ -81,7 +86,7 @@ private struct DriftCountdown: View {
 
     var body: some View {
         if isStale {
-            Text("0:00")
+            Text(verbatim: "0:00")
         } else {
             Text(timerInterval: min(drift.ringsAt, .now)...drift.ringsAt, countsDown: true)
                 .multilineTextAlignment(.leading)
