@@ -67,14 +67,19 @@ public struct Stone<Content: View>: View {
 /// Number keys made of stones: the alternative to stacking them. Large enough to hit while half asleep.
 public struct StoneKeys: View {
     let canSubmit: Bool
+    let submitTitle: LocalizedStringKey
+    let submitLabel: LocalizedStringKey
     let onDigit: (Int) -> Void
     let onDelete: () -> Void
     let onSubmit: () -> Void
 
     public init(
-        canSubmit: Bool, onDigit: @escaping (Int) -> Void, onDelete: @escaping () -> Void, onSubmit: @escaping () -> Void
+        canSubmit: Bool, submitTitle: LocalizedStringKey = "Give", submitLabel: LocalizedStringKey = "Submit answer",
+        onDigit: @escaping (Int) -> Void, onDelete: @escaping () -> Void, onSubmit: @escaping () -> Void
     ) {
         self.canSubmit = canSubmit
+        self.submitTitle = submitTitle
+        self.submitLabel = submitLabel
         self.onDigit = onDigit
         self.onDelete = onDelete
         self.onSubmit = onSubmit
@@ -91,10 +96,10 @@ public struct StoneKeys: View {
             .buttonStyle(SeaButtonStyle(.sea))
             .accessibilityLabel("Delete")
             key(0)
-            Button("Give", action: onSubmit)
+            Button(submitTitle, action: onSubmit)
                 .buttonStyle(SeaButtonStyle(.amber))
                 .disabled(!canSubmit)
-                .accessibilityLabel("Submit answer")
+                .accessibilityLabel(submitLabel)
         }
     }
 

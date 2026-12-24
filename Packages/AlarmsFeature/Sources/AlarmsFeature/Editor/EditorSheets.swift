@@ -10,6 +10,10 @@ struct EditorSheetView: View {
     let height: CGFloat?
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Very large text gets the system's wheel, because there the time isn't one itself.
+    private var typesTime: Bool { !dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -43,13 +47,13 @@ struct EditorSheetView: View {
     }
 
     private var detents: Set<PresentationDetent> {
-        if sheet == .time { return [.height(330)] }
+        if sheet == .time { return [.height(typesTime ? ClockStyle.hasPeriod ? 484 : 422 : 330)] }
         return height.map { [.height($0), .large] } ?? [.large]
     }
 
     private var title: LocalizedStringKey {
         switch sheet {
-        case .time: "What time?"
+        case .time: typesTime ? "Type the time" : "What time?"
         case .mornings: "Which mornings?"
         case .mission: "Bring Pebble back"
         case .sound: "Morning sound"
@@ -60,6 +64,7 @@ struct EditorSheetView: View {
     @ViewBuilder
     private var content: some View {
         switch sheet {
+        case .time where typesTime: TypeTimeForm(model: model) { dismiss() }
         case .time:
             DatePicker("Time", selection: $model.draft.time, displayedComponents: .hourAndMinute)
                 .datePickerStyle(.wheel)
@@ -70,6 +75,64 @@ struct EditorSheetView: View {
         case .sound: SoundForm(model: model)
         case .after: AfterForm(model: model)
         }
+    }
+}
+
+// MARK: - Type the time
+
+/// The exact way to set a time. The one above the sheet changes with every digit.
+private struct TypeTimeForm: View {
+    @Bindable var model: AlarmEditorViewModel
+    let onDone: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var typed = TypedTime(hasPeriod: ClockStyle.hasPeriod)
+    /// The time and the half of the day when the first digit was typed.
+    @State private var before: Int?
+    @State private var isAfternoon = false
+    @State private var mistakes = 0
+
+    var body: some View {
+        VStack(spacing: Spacing.m) {
+            if ClockStyle.hasPeriod {
+                ChoiceBar(selection: half, values: [false, true]) {
+                    Text($0 ? Calendar.current.pmSymbol : Calendar.current.amSymbol)
+                }
+            }
+            StoneKeys(
+                canSubmit: true, submitTitle: "Set", submitLabel: "Set the time",
+                onDigit: { digit in if typed.add(digit) { apply() } else { mistakes += 1 } },
+                onDelete: {
+                    typed.deleteLast()
+                    apply()
+                },
+                onSubmit: onDone
+            )
+            .modifier(ShakeEffect(count: reduceMotion ? 0 : mistakes))
+            .animation(.linear(duration: 0.4), value: mistakes)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .onAppear {
+            guard before == nil else { return }
+            before = model.minutes
+            isAfternoon = model.hour >= 12
+        }
+        .sensoryFeedback(.impact(weight: .light), trigger: typed)
+        .sensoryFeedback(.error, trigger: mistakes)
+    }
+
+    private var half: Binding<Bool> {
+        Binding {
+            model.hour >= 12
+        } set: {
+            isAfternoon = $0
+            model.hour = model.hour % 12 + ($0 ? 12 : 0)
+        }
+    }
+
+    private func apply() {
+        guard let minutes = typed.minutes(isAfternoon: isAfternoon) ?? before else { return }
+        model.minutes = minutes
     }
 }
 
