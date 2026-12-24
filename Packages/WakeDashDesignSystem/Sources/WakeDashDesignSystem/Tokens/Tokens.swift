@@ -1,60 +1,35 @@
+import CoreText
 import SwiftUI
 
-/// Warm neutrals with terracotta and peach. Adaptive colors live in the asset catalog
-/// (`Scripts/generate_assets.py`).
+/// Interface colors. They adapt to dark mode and live in the asset catalog (`Scripts/generate_assets.py`).
+/// The colors of the sea are in `SeaLight`, because they follow the time of day instead.
 public enum Palette {
+    /// Actions: ink by day, amber by night.
     public static let accent = Color.accentColor
     public static let onAccent = Color("OnAccent", bundle: .module)
+    /// The background of sheets and plain screens.
     public static let canvas = Color("Canvas", bundle: .module)
-    public static let card = Color("Card", bundle: .module)
-    /// Fills on top of a card: chips, tiles, unselected choices.
+    /// Fills on the canvas: chips, unselected choices, quiet buttons.
     public static let raised = Color("Raised", bundle: .module)
+    public static let rule = Color("Rule", bundle: .module)
     public static let text = Color("TextPrimary", bundle: .module)
     public static let textSecondary = Color("TextSecondary", bundle: .module)
+    /// What is switched on, and what went well.
     public static let success = Color("Success", bundle: .module)
     public static let danger = Color("Danger", bundle: .module)
 
+    /// Buttons that float in the sea. The same by day and by night, because the sea stays dark enough for both.
+    public static let inTheSea = Color(hex: 0x0A2C39)
+    public static let onSea = Color(hex: 0xF7F6EE)
+    public static let onSeaSecondary = Color(hex: 0xDDEFEC)
+    /// The main action on a dark scene.
+    public static let amber = Color(hex: 0xFFB35C)
+    public static let onAmber = Color(hex: 0x0F2A35)
+    public static let coral = Color(hex: 0xFF9A78)
+
     /// The accent for the system's alarm alert. A fixed color, because iOS draws the alert in another
     /// process, where the app's asset catalog isn't available and the accent would turn blue.
-    public static let alarmAlert = Color(red: 0.94, green: 0.64, blue: 0.42)
-
-    /// The sky of `SkyScene`: each color before (`from`) and at (`to`) sunrise.
-    struct Sky {
-        var zenith: (from: Color, to: Color)
-        var middle: (from: Color, to: Color)
-        var horizon: (from: Color, to: Color)
-        var ground: Color
-        var sunTop: Color
-        var sunBottom: Color
-        var dash: Color
-
-        static let dusk = Sky(
-            zenith: (hex(0x1C1519), hex(0x3D2A36)),
-            middle: (hex(0x33252A), hex(0x7E4B52)),
-            horizon: (hex(0x553A34), hex(0xE79C69)),
-            ground: hex(0x1A1412),
-            sunTop: hex(0xFFDDA6),
-            sunBottom: hex(0xEE9558),
-            dash: hex(0xFBE9D3)
-        )
-        static let morning = Sky(
-            zenith: (hex(0xFBEEDC), hex(0xFBE3C6)),
-            middle: (hex(0xFAE6CF), hex(0xF9D7B4)),
-            horizon: (hex(0xF8DABB), hex(0xF5BE8E)),
-            ground: hex(0xFBF4EA),
-            sunTop: hex(0xFFE2AE),
-            sunBottom: hex(0xEE9458),
-            dash: hex(0xB9592F)
-        )
-
-        private static func hex(_ value: UInt32) -> Color {
-            Color(
-                red: Double((value >> 16) & 0xFF) / 255,
-                green: Double((value >> 8) & 0xFF) / 255,
-                blue: Double(value & 0xFF) / 255
-            )
-        }
-    }
+    public static let alarmAlert = Color(red: 1, green: 0.70, blue: 0.36)
 }
 
 public enum Spacing {
@@ -67,32 +42,66 @@ public enum Spacing {
 }
 
 public enum Radius {
-    public static let control: CGFloat = 18
-    public static let card: CGFloat = 26
+    public static let control: CGFloat = 20
+    public static let card: CGFloat = 24
+    public static let sheet: CGFloat = 36
 }
 
-/// San Francisco at its natural width throughout. Size sets the hierarchy, not weight: large text stays light.
+/// Rethink Sans at its natural width. Size sets the hierarchy, not weight: large times stay medium.
 public enum Typography {
-    public static let hero = Font.system(.title, weight: .semibold)
-    public static let title = Font.system(.title3, weight: .semibold)
-    public static let figure = Font.system(.title2, weight: .medium)
-    public static let example = Font.system(.body, weight: .medium)
-
-    /// The large headline of the first launch. Pass a `@ScaledMetric` size.
-    public static func display(_ size: CGFloat) -> Font {
-        .system(size: size, weight: .semibold)
+    public enum Weight: String, CaseIterable, Sendable {
+        case regular = "RethinkSans-Regular"
+        case medium = "RethinkSans-Regular_Medium"
+        case semibold = "RethinkSans-Regular_SemiBold"
     }
 
-    /// Clock times and equations. Pass a `@ScaledMetric` size.
-    public static func numerals(_ size: CGFloat) -> Font {
-        .system(size: size, weight: .regular).monospacedDigit()
+    public static let hero = text(34, .semibold, relativeTo: .largeTitle)
+    public static let title = text(24, .semibold, relativeTo: .title2)
+    public static let headline = text(18, .semibold, relativeTo: .headline)
+    public static let body = text(18, .regular, relativeTo: .body)
+    public static let callout = text(17, .medium, relativeTo: .callout)
+    public static let detail = text(16, .regular, relativeTo: .subheadline)
+    public static let footnote = text(15, .regular, relativeTo: .footnote)
+
+    public static func text(_ size: CGFloat, _ weight: Weight, relativeTo style: Font.TextStyle) -> Font {
+        BrandFont.register()
+        return .custom(weight.rawValue, size: size, relativeTo: style)
     }
+
+    /// A size that doesn't follow Dynamic Type. Pass a `@ScaledMetric` value, or use it for drawings.
+    public static func fixed(_ size: CGFloat, _ weight: Weight = .medium) -> Font {
+        BrandFont.register()
+        return .custom(weight.rawValue, fixedSize: size)
+    }
+
+    /// Clock times and equations: digits keep their place while they change. Pass a `@ScaledMetric` size.
+    public static func numerals(_ size: CGFloat, _ weight: Weight = .medium) -> Font {
+        fixed(size, weight).monospacedDigit()
+    }
+}
+
+/// Makes the bundled typeface available. Fonts in a package aren't found through Info.plist.
+enum BrandFont {
+    private static let isRegistered: Bool = {
+        guard let url = Bundle.module.url(forResource: "RethinkSans", withExtension: "ttf") else { return false }
+        return CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    }()
+
+    @discardableResult
+    static func register() -> Bool { isRegistered }
 }
 
 public enum Motion {
-    public static let sunrise = Animation.smooth(duration: 1.4)
+    /// The sea moving to another level, and the light changing with it.
+    public static let tide = Animation.smooth(duration: 1.3)
+    /// Night turning into day.
+    public static let dawn = Animation.smooth(duration: 2.2)
+    /// Something light coming up.
+    public static let rise = Animation.spring(duration: 1.0, bounce: 0.38)
+    /// Pebble being pulled back.
+    public static let pull = Animation.spring(duration: 0.8, bounce: 0.32)
     public static let step = Animation.smooth(duration: 0.45)
-    public static let press = Animation.snappy(duration: 0.14)
+    public static let press = Animation.spring(duration: 0.25, bounce: 0.4)
 
     /// Movement becomes a short fade-like change when the user asked for less of it.
     public static func respecting(_ reduceMotion: Bool, _ animation: Animation) -> Animation {
