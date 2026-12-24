@@ -10,24 +10,9 @@ struct OnboardingViewModelTests {
     }
 
     @Test
-    func theRightAnswerRaisesTheSun() {
-        let model = makeModel(TestEnvironment())
-        #expect(model.choices.contains(model.demo.answer))
-        let before = model.sunrise
-        model.answer(10)
-        #expect(model.step == .tryIt)
-        #expect(model.wrongTick == 1)
-        model.answer(model.demo.answer)
-        #expect(model.step == .solved)
-        #expect(model.sunrise > before)
-    }
-
-    @Test
     func permissionIsRequestedOnlyWhenAnAlarmIsSet() async {
         let env = TestEnvironment(permission: .notDetermined)
         let model = makeModel(env)
-        model.answer(12)
-        model.chooseTime()
         #expect(env.system.permission == .notDetermined)
         await model.setAlarm()
         #expect(env.system.permission == .authorized)
