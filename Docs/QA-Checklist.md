@@ -29,6 +29,7 @@ Unit tests cover the logic, and `WakeDashUITests` the first launch and one real 
 - [ ] Haptics feel right on keys, tiles, mistakes and success.
 
 ## Permissions
+- [ ] Fresh install, first alarm set to **Once**, "Allow": the alarm list appears at once. Repeat a few times.
 - [ ] Deny alarms, then allow them in Settings: "Won't ring" disappears and the alarm rings.
 - [ ] Deny notifications: Settings explains why reminders don't arrive.
 - [ ] A bedtime reminder arrives at the right time.

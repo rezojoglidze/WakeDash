@@ -25,6 +25,30 @@ struct ServicesTests {
             == .relative(.init(time: .init(hour: 7, minute: 5), repeats: .weekly([.monday]))))
     }
 
+    /// Reading AlarmKit's state right after the prompt was answered deadlocks with the alarm daemon.
+    @Test
+    func theAnswerToThePromptIsRememberedInsteadOfReadAgain() async throws {
+        let authorization = AlarmAuthorization(initial: .notDetermined, ask: { .authorized })
+        #expect(try await authorization.request() == .authorized)
+        #expect(authorization.permission == .authorized)
+    }
+
+    @Test
+    func recheckingThePermissionNoticesSettingsButNeverPrompts() async throws {
+        var asked = 0
+        let undecided = AlarmAuthorization(initial: .notDetermined) {
+            asked += 1
+            return .authorized
+        }
+        #expect(try await !undecided.recheck())
+        #expect(asked == 0)
+
+        let changed = AlarmAuthorization(initial: .authorized, ask: { .denied })
+        #expect(try await changed.recheck())
+        #expect(changed.permission == .denied)
+        #expect(try await !changed.recheck())
+    }
+
     @Test
     func alarmsRoundTripThroughTheDatabase() throws {
         let store = try SwiftDataStore(inMemory: true)

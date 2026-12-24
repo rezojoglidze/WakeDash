@@ -53,6 +53,8 @@ Memory and Barcode can always be exchanged for math ("Having trouble?"), and a m
 - **Unfinished demands add up.** A second alarm merges into the unfinished mission; it never makes it easier.
 - **Unknown isn't empty.** If the system can't list its alarms, nothing is switched off. If the database can't be read,
   no unknown alarm is cancelled.
+- **Never read AlarmKit's authorization synchronously while running.** `authorizationState` deadlocks with the alarm
+  daemon if the permission has just changed, and freezes the app. `AlarmAuthorization` reads it once at launch.
 - **Say when it won't ring.** Alarms the system refused are marked "Won't ring" and don't count as the next alarm.
 
 ## Reconciliation
