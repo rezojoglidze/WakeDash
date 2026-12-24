@@ -1,6 +1,6 @@
 # WakeDash
 
-iPhone alarm that only stays off after the user solves math problems. Swift 6, SwiftUI, Observation, AlarmKit, SwiftData.
+iPhone alarm that only stays off after the user finishes a mission: math, memory or a barcode. Swift 6, SwiftUI, Observation, AlarmKit, SwiftData.
 iOS 26.1+, iPhone only. Never add a macOS, Catalyst, iPad or visionOS destination.
 
 ## Git rules (mandatory)
@@ -30,19 +30,20 @@ xcodebuild -project WakeDash.xcodeproj -scheme WakeDash -configuration Release \
 WakeDashCore           models, service protocols, WakeStateMachine, WakeEngine, Preferences, AppRouter
   └ WakeDashTestSupport  mocks of every protocol, TestEnvironment (test targets only)
 WakeDashDesignSystem   tokens, BrandMark, SkyScene, components
-WakeDashServices       AlarmKit / UserNotifications / AVFoundation / SwiftData         → Core
+WakeDashServices       AlarmKit / UserNotifications / AVFoundation / camera / SwiftData → Core
 *Feature               Alarms, Challenge, Insights, Settings, Onboarding               → Core, DesignSystem
 WakeDashApp (Xcode)    AppEnvironment (composition root), App Intents, ChallengeWindow → everything
 ```
 
 - Features never import each other or `WakeDashServices`. Only `AppEnvironment` creates live services.
 - `WakeEngine` is the single source of alarm state. Read `Docs/How-It-Works.md` before changing it, above all the
-  rules on serialized operations and re-rings. A bug there makes someone oversleep.
+  rules on serialized operations, re-rings and backups. A bug there makes someone oversleep.
 - MVVM: views hold no logic; view models are `@MainActor @Observable final class` and take dependencies in `init`.
 
 ## Must stay as they are once released
 
-- `WakeAlarm` / `WakeEvent` and their properties (SwiftData schema), `UserDefaults` keys, `WakeContext` coding keys.
+- `WakeAlarm` / `WakeEvent` and their properties (SwiftData schema), `UserDefaults` keys, `WakeContext` coding keys,
+  `AlarmSound` and `Mission` raw values. New stored properties need a default; extend `MigrationTests`.
 - Intent type and parameter names: alarms that are already scheduled refer to them.
 - App Intents, the sounds and `AccentColor` live in the app target: the system only looks for them there.
 

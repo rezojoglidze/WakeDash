@@ -1,28 +1,32 @@
 Don't snooze. Dash.
 
-WakeDash is the alarm clock for people who turn alarms off in their sleep. To stop it, you solve a few quick math problems. Tap Stop without solving, and it rings again.
+WakeDash is the alarm clock for people who turn alarms off in their sleep. To stop it, you finish a small mission. Tap Stop without it, and the alarm rings again.
 
-Every answer moves the dash along the horizon and lifts the sun a little higher. By the time it's up, so are you.
+Every step moves the dash along the horizon and lifts the sun a little higher. When you're done, it's morning on your screen, too.
 
-HOW IT WORKS
-• Your alarm rings, even in Silent mode or with a Focus on.
-• Solve 2 to 4 problems to switch it off.
-• Dismiss it any other way and it's back in two minutes.
+PICK A MISSION FOR EVERY ALARM
+• Math: from easy sums up to 30 to problems that need a clear head.
+• Memory: tiles light up. Tap them from memory.
+• Barcode: scan the toothpaste, the coffee, anything that gets you out of bed.
+• Choose the level and how many rounds. Try everything first with a full preview.
 
-MAKE IT YOURS
-• Easy, medium or hard problems, with an example before you choose.
-• Tough love: rings again every minute and never goes easy on you.
-• Stay-awake check: one more question seven minutes later, in case you lay back down.
-• Three alarm sounds, repeat days and labels.
-• Practice any time. Nothing rings and nothing is saved.
+IT KNOWS THE TRICKS
+• Stop it without finishing, and it's back in two minutes.
+• Tough love: back every minute, and never the easy level.
+• Wake-up check: a few minutes later it asks if you're still up. No answer, and the alarm rings again.
+• Rings in Silent mode and with a Focus on.
+
+NINE ORIGINAL SOUNDS
+From soft drops and birdsong to a signal that's hard to ignore. Listen first, then choose one for each alarm.
 
 SLEEP ENOUGH, TOO
-• See when to go to bed for the hours you want.
-• Get a gentle reminder 30 minutes before bedtime.
+See when to go to bed for the hours you want, and get a gentle reminder 30 minutes before.
 
 WATCH MORNINGS GET EASIER
-• Keep a streak of mornings you got up.
-• See how fast you solved each one over the last two weeks.
+Your streak, how long it takes you to get up, and how often the first ring is enough.
+
+FOR EVERYONE
+VoiceOver, Dynamic Type and Reduce Motion are supported. If a mission isn't possible, solve math instead. In an emergency you can always stop the alarm.
 
 PRIVATE BY DESIGN
 No account, no ads, no tracking. Your alarms and history stay on your iPhone.

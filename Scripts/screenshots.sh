@@ -21,7 +21,7 @@ shot() { # name appearance args...
   local name=$1 mode=$2; shift 2
   xcrun simctl terminate "$SIM" "$BUNDLE_ID" 2>/dev/null || true
   xcrun simctl ui "$SIM" appearance "$mode"
-  xcrun simctl launch "$SIM" "$BUNDLE_ID" -demoAlarms "$@" >/dev/null
+  xcrun simctl launch "$SIM" "$BUNDLE_ID" -demoAlarms -demoCamera "$@" >/dev/null
   sleep 4
   xcrun simctl io "$SIM" screenshot "$OUT/$name-$mode.png" >/dev/null 2>&1
 }
@@ -33,7 +33,7 @@ for mode in light dark; do
   shot insights $mode "${ready[@]}" -startTab insights
   shot settings $mode "${ready[@]}" -startTab settings
 done
-shot challenge light "${ready[@]}" -screen challenge
+for screen in math memory barcode preview; do shot $screen light "${ready[@]}" -screen $screen; done
 shot goodmorning light "${ready[@]}" -screen goodmorning
 xcrun simctl ui "$SIM" content_size large
 xcrun simctl ui "$SIM" appearance light

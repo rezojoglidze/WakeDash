@@ -1,10 +1,10 @@
 <p align="center"><img src="WakeDashApp/Resources/Assets.xcassets/AppIcon.appiconset/icon-light.png" width="120" alt="WakeDash icon: a sun rising behind a dash"></p>
 
 <h1 align="center">WakeDash</h1>
-<p align="center"><strong>Don't snooze. Dash.</strong><br>An iPhone alarm that keeps coming back until you solve 2–4 math problems.</p>
+<p align="center"><strong>Don't snooze. Dash.</strong><br>An iPhone alarm that keeps coming back until you finish its mission: math, memory or a barcode.</p>
 
 <p align="center">
-  <img src="Docs/Screenshots/first-launch.png" width="180" alt="First launch"> <img src="Docs/Screenshots/challenge.png" width="180" alt="Challenge"> <img src="Docs/Screenshots/alarms.png" width="180" alt="Alarms"> <img src="Docs/Screenshots/insights.png" width="180" alt="Insights in dark mode">
+  <img src="Docs/Screenshots/first-launch.png" width="180" alt="First launch"> <img src="Docs/Screenshots/mission.png" width="180" alt="A math mission"> <img src="Docs/Screenshots/alarms.png" width="180" alt="Alarms"> <img src="Docs/Screenshots/insights.png" width="180" alt="Insights">
 </p>
 
 iPhone only · iOS 26.1+ · Swift 6 · SwiftUI · AlarmKit · SwiftData · no third-party code
