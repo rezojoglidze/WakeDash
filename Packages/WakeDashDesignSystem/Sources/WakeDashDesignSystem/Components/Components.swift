@@ -1,104 +1,138 @@
 import SwiftUI
 
-/// The one prominent action on a screen.
-public struct PrimaryButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
+/// A row of choices of which one is taken.
+public struct ChoiceBar<Value: Hashable, Label: View>: View {
+    @Binding var selection: Value
+    let values: [Value]
+    let label: (Value) -> Label
 
-    public init() {}
-
-    public func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline)
-            .multilineTextAlignment(.center)
-            .foregroundStyle(Palette.onAccent)
-            .padding(.horizontal, Spacing.m)
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Palette.accent.opacity(isEnabled ? 1 : 0.4), in: .capsule)
-            .contentShape(.capsule)
-            .opacity(configuration.isPressed ? 0.88 : 1)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(Motion.press, value: configuration.isPressed)
-    }
-}
-
-/// An action that matters, next to the primary one.
-public struct SoftButtonStyle: ButtonStyle {
-    public init() {}
-
-    public func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline)
-            .multilineTextAlignment(.center)
-            .foregroundStyle(Palette.accent)
-            .padding(.horizontal, Spacing.m)
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Palette.raised, in: .capsule)
-            .contentShape(.capsule)
-            .opacity(configuration.isPressed ? 0.8 : 1)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(Motion.press, value: configuration.isPressed)
-    }
-}
-
-/// A quiet text button for secondary actions.
-public struct SecondaryButtonStyle: ButtonStyle {
-    public init() {}
-
-    public func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.subheadline.weight(.medium))
-            .multilineTextAlignment(.center)
-            .foregroundStyle(Palette.textSecondary)
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(.rect)
-            .opacity(configuration.isPressed ? 0.6 : 1)
-    }
-}
-
-/// A key that reacts under the finger.
-public struct KeyButtonStyle: ButtonStyle {
-    public init() {}
-
-    public func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .contentShape(.rect(cornerRadius: Radius.control))
-            .scaleEffect(configuration.isPressed ? 0.94 : 1)
-            .opacity(configuration.isPressed ? 0.75 : 1)
-            .animation(Motion.press, value: configuration.isPressed)
-    }
-}
-
-extension View {
-    public func cardBackground(cornerRadius: CGFloat = Radius.card) -> some View {
-        background(Palette.card, in: .rect(cornerRadius: cornerRadius))
-    }
-
-    /// A surface for controls that sit on the ground of the sky scene.
-    public func keySurface(cornerRadius: CGFloat = Radius.control) -> some View {
-        background(Palette.card, in: .rect(cornerRadius: cornerRadius))
-            .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(Palette.text.opacity(0.07)))
-    }
-}
-
-public struct Chip: View {
-    let text: Text
-    let systemImage: String
-
-    public init(_ text: Text, systemImage: String) {
-        self.text = text
-        self.systemImage = systemImage
+    public init(selection: Binding<Value>, values: [Value], @ViewBuilder label: @escaping (Value) -> Label) {
+        _selection = selection
+        self.values = values
+        self.label = label
     }
 
     public var body: some View {
         HStack(spacing: Spacing.xxs) {
-            Image(systemName: systemImage).imageScale(.small)
-            text
+            ForEach(values, id: \.self) { value in
+                let isOn = value == selection
+                Button { selection = value } label: {
+                    label(value)
+                        .font(Typography.headline)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .foregroundStyle(isOn ? Palette.onAccent : Palette.text)
+                        .frame(maxWidth: .infinity, minHeight: 46)
+                        .background { if isOn { RoundedRectangle(cornerRadius: 17).fill(Palette.accent) } }
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
         }
-        .font(.caption.weight(.medium))
-        .foregroundStyle(Palette.textSecondary)
-        .padding(.horizontal, Spacing.xs)
-        .padding(.vertical, Spacing.xxs)
-        .background(Palette.raised, in: .capsule)
+        .padding(Spacing.xxs)
+        .background(Palette.raised, in: .rect(cornerRadius: Radius.control))
+        .animation(Motion.press, value: selection)
+        .sensoryFeedback(.selection, trigger: selection)
+    }
+}
+
+/// A line of a sheet: a title, what it means, and its control.
+public struct SheetRow<Control: View>: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let title: Text
+    let detail: Text?
+    let control: Control
+
+    public init(_ title: Text, detail: Text? = nil, @ViewBuilder control: () -> Control) {
+        self.title = title
+        self.detail = detail
+        self.control = control()
+    }
+
+    public var body: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs)) : AnyLayout(HStackLayout(spacing: Spacing.s))
+        VStack(spacing: 0) {
+            Rectangle().fill(Palette.rule).frame(height: 1.5)
+            layout {
+                VStack(alignment: .leading, spacing: 2) {
+                    title.font(Typography.headline).foregroundStyle(Palette.text)
+                    if let detail { detail.font(Typography.footnote).foregroundStyle(Palette.textSecondary) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                control
+            }
+            .padding(.vertical, 10)
+            .frame(minHeight: 60)
+        }
+    }
+}
+
+extension SheetRow where Control == EmptyView {
+    public init(_ title: Text, detail: Text? = nil) {
+        self.init(title, detail: detail) { EmptyView() }
+    }
+}
+
+/// How many of a few steps are done.
+public struct StepDots: View {
+    let done: Int
+    let total: Int
+
+    public init(done: Int, total: Int) {
+        self.done = done
+        self.total = total
+    }
+
+    public var body: some View {
+        HStack(spacing: total > 5 ? 5 : 8) {
+            ForEach(0..<total, id: \.self) { index in
+                Capsule()
+                    .fill(index < done ? Palette.amber : .clear)
+                    .strokeBorder(Palette.amber, lineWidth: 2.5)
+                    .frame(width: total > 5 ? 16 : 28, height: total > 5 ? 14 : 18)
+            }
+        }
+        .animation(Motion.step, value: done)
+        .accessibilityElement()
+        .accessibilityLabel("\(done) of \(total) done")
+    }
+}
+
+/// A clock time with small letters for AM and PM, where the user's locale has them.
+public struct BigTime: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var scale = 1.0
+    let date: Date
+    let size: CGFloat
+
+    /// - Parameter date: Only the time of day is shown.
+    public init(_ date: Date, size: CGFloat) {
+        self.date = date
+        self.size = size
+    }
+
+    public var body: some View {
+        // Large already: it grows with Dynamic Type, but not beyond the screen.
+        let size = size * min(scale, 1.25)
+        Text(styled(size))
+            .kerning(-size * 0.04)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .contentTransition(.numericText())
+            .accessibilityLabel(date.formatted(date: .omitted, time: .shortened))
+    }
+
+    private func styled(_ size: CGFloat) -> AttributedString {
+        var text = date.formatted(Date.FormatStyle(date: .omitted, time: .shortened).attributedStyle)
+        for run in text.runs {
+            // Everything but the digits is small, also the space in between.
+            let isPeriod = run.dateField == .amPM || text[run.range].characters.allSatisfy(\.isWhitespace)
+            text[run.range].font = isPeriod ? Typography.fixed(max(size * 0.23, 14), .medium) : Typography.numerals(size)
+            if isPeriod { text[run.range].kern = 0 }
+        }
+        return text
     }
 }
 
