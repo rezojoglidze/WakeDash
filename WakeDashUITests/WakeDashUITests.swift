@@ -25,7 +25,23 @@ final class WakeDashUITests: XCTestCase {
         }
     }
 
-    private func solveProblem() throws {
+    /// Kept with the test results, to look at the screens a test went through.
+    private func snap(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func button(startingWith text: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch
+    }
+
+    private func text(startingWith text: String) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch
+    }
+
+    private func currentAnswer() throws -> Int {
         let problem = app.staticTexts.matching(
             NSPredicate(format: "label MATCHES %@", "[0-9]+( (plus|minus|times) [0-9]+)+")
         ).firstMatch
@@ -40,80 +56,182 @@ final class WakeDashUITests: XCTestCase {
             default: result *= value
             }
         }
-        for digit in String(result) { app.buttons[String(digit)].tap() }
-        app.buttons["Submit answer"].tap()
+        return result
     }
+
+    private func solveProblem(snapping name: String? = nil) throws {
+        var rest = try currentAnswer()
+        for stone in [50, 10, 1] {
+            while rest >= stone {
+                app.buttons["Add \(stone)"].tap()
+                rest -= stone
+            }
+        }
+        if let name { snap(name) }
+        app.buttons["Give it to Pebble"].tap()
+    }
+
+    // MARK: - First launch
 
     func testFirstLaunchEndsWithAnAlarmSet() throws {
         launch("-hasOnboarded", "NO")
-        app.buttons["10"].tap()
-        XCTAssertTrue(app.buttons["12"].exists, "A wrong answer must not move on")
-        app.buttons["12"].tap()
-        app.buttons["Set my first alarm"].tap()
-        try setFirstAlarm("Weekdays")
+        try setFirstAlarm()
     }
 
     /// Setting an alarm used to freeze the app after "Allow", with the button disabled. It was a matter of timing,
     /// so one pass proves little: repeat this on a fresh install after changing how the permission is read.
     func testFirstLaunchCanSetAOneTimeAlarm() throws {
-        launch("-hasOnboarded", "NO", "-onboardingStep", "alarm")
-        try setFirstAlarm("Once")
+        launch("-hasOnboarded", "NO")
+        XCTAssertTrue(app.buttons["Repeat"].waitForExistence(timeout: 15))
+        app.buttons["Repeat"].tap()
+        app.buttons["Once"].tap()
+        try setFirstAlarm()
     }
 
-    private func setFirstAlarm(_ rhythm: String) throws {
-        let confirm = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Wake me at'")).firstMatch
+    private func setFirstAlarm() throws {
+        let confirm = button(startingWith: "Hold on until")
         XCTAssertTrue(confirm.waitForExistence(timeout: 15))
-        app.buttons[rhythm].tap()
         confirm.tap()
         try allowAlarmsIfAsked()
-        XCTAssertTrue(app.navigationBars["Alarms"].waitForExistence(timeout: 15))
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Next alarm'")).firstMatch.exists)
-        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS \"Won't ring\"")).firstMatch.exists)
+        XCTAssertTrue(text(startingWith: "Pebble drifts for").waitForExistence(timeout: 15))
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS \"Won’t ring\"")).firstMatch.exists)
     }
 
-    func testTheAlarmPreviewRunsAboveTheEditor() throws {
-        launch("-hasOnboarded", "YES", "-demoAlarms", "-screen", "editor")
-        let preview = app.buttons["Preview this alarm"]
-        XCTAssertTrue(preview.waitForExistence(timeout: 15))
-        preview.tap()
-        XCTAssertTrue(app.buttons["Solve to wake up"].waitForExistence(timeout: 15))
+    // MARK: - The editor
+
+    private func openEditor(_ arguments: String...) {
+        app.launchArguments = ["-hasOnboarded", "YES", "-demoAlarms", "-screen", "editor"] + arguments
+        app.launch()
+        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 15))
+    }
+
+    func testDraggingTheSeaSetsTheTime() {
+        openEditor()
+        let time = app.buttons["Time"]
+        let before = time.value as? String
+        // The empty water between Pebble and the settings, away from the buttons.
+        let sea = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.62))
+        sea.press(forDuration: 0.1, thenDragTo: sea.withOffset(CGVector(dx: 0, dy: -100)))
+        snap("editor-dragged")
+        let dragged = time.value as? String
+        XCTAssertNotEqual(before, dragged)
+        app.buttons["Later"].tap()
+        XCTAssertNotEqual(time.value as? String, dragged)
+        app.buttons["Earlier"].tap()
+        XCTAssertEqual(time.value as? String, dragged)
+        time.tap()
+        XCTAssertTrue(app.datePickers.firstMatch.waitForExistence(timeout: 5))
+        snap("editor-time")
+    }
+
+    func testEverySettingOpensFromTheEditor() {
+        openEditor()
+        for (stone, title) in [
+            ("Mornings", "Which mornings?"), ("To stop it", "Bring Pebble back"), ("Sound", "Morning sound"),
+            ("After that", "And after that?"),
+        ] {
+            button(startingWith: stone).tap()
+            XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5))
+            if stone == "Mornings" {
+                app.buttons["Every week"].tap()
+                let skip = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Skip '")).firstMatch
+                XCTAssertTrue(skip.waitForExistence(timeout: 5))
+                skip.switches.firstMatch.tap()
+            }
+            snap("sheet-\(stone)")
+            app.buttons["Done"].tap()
+            XCTAssertTrue(app.staticTexts[title].waitForNonExistence(timeout: 5))
+        }
+        button(startingWith: "Name").tap()
+        app.textFields.firstMatch.typeText("Gym")
+        app.alerts.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Name, Gym"].waitForExistence(timeout: 5))
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 5), "The next morning was skipped")
+        snap("home-skipped")
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(text(startingWith: "Pebble drifts for").waitForExistence(timeout: 5))
+    }
+
+    func testTheAlarmRehearsalRunsAboveTheEditor() throws {
+        openEditor()
+        button(startingWith: "Try it").tap()
+        XCTAssertTrue(app.buttons["Pull it back"].waitForExistence(timeout: 15))
         app.buttons["Stop"].tap()
         XCTAssertTrue(app.staticTexts["Without the mission, it rings again in 2 min."].waitForExistence(timeout: 5))
-        app.buttons["Solve to wake up"].tap()
-        for _ in 0..<3 { try solveProblem() }
+        snap("ringing-stopped")
+        app.buttons["Pull it back"].tap()
+        XCTAssertTrue(app.buttons["Add 1"].waitForExistence(timeout: 5))
+        app.buttons["Add 1"].tap()
+        app.buttons["Give it to Pebble"].tap()
+        for index in 0..<3 { try solveProblem(snapping: "stones-\(index)") }
         XCTAssertTrue(app.staticTexts["Nicely done"].waitForExistence(timeout: 15))
         app.buttons["Done"].tap()
-        XCTAssertTrue(app.navigationBars["New alarm"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 15))
     }
 
-    func testABarcodeIsRegisteredAndScannedInThePreview() {
-        launch("-hasOnboarded", "YES", "-demoAlarms", "-demoCamera", "4006381333931", "-screen", "editor")
-        XCTAssertTrue(app.navigationBars["New alarm"].waitForExistence(timeout: 15))
-        app.swipeUp()
-        app.buttons["Barcode"].tap()
-        XCTAssertFalse(app.buttons["Save"].isEnabled, "A barcode mission needs a code")
+    func testSumsCanBeTyped() throws {
+        launch("-hasOnboarded", "YES", "-demoAlarms", "-screen", "math", "-usesNumberKeys", "YES")
+        XCTAssertTrue(app.buttons["Use stones"].waitForExistence(timeout: 15))
+        for digit in String(try currentAnswer()) { app.buttons[String(digit)].tap() }
+        snap("keys")
+        app.buttons["Submit answer"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["1 of 3 done"].waitForExistence(timeout: 5))
+        app.buttons["Use stones"].tap()
+        XCTAssertTrue(app.buttons["Add 50"].waitForExistence(timeout: 5))
+    }
+
+    func testABarcodeIsRegisteredAndScannedInTheRehearsal() {
+        openEditor("-demoCamera", "4006381333931")
+        button(startingWith: "To stop it").tap()
+        button(startingWith: "Dive").tap()
+        snap("sheet-dive")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["To stop it, Scan a code"].waitForExistence(timeout: 5))
+        // Saving without a code leads to where it is missing.
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Scan a code"].waitForExistence(timeout: 5))
         app.buttons["Scan a code"].tap()
         XCTAssertTrue(app.buttons["Use this code"].waitForExistence(timeout: 15))
+        snap("code-found")
         app.buttons["Use this code"].tap()
         XCTAssertTrue(app.buttons["Scan another code"].waitForExistence(timeout: 15))
-        XCTAssertTrue(app.buttons["Save"].isEnabled)
-        app.buttons["Preview this alarm"].tap()
-        XCTAssertTrue(app.buttons["Scan to wake up"].waitForExistence(timeout: 15))
-        app.buttons["Scan to wake up"].tap()
-        XCTAssertTrue(app.staticTexts["Nicely done"].waitForExistence(timeout: 15))
+        app.buttons["Done"].tap()
+        scanInTheRehearsal()
     }
 
     func testAnyCodeNeedsNoRegistration() {
-        launch("-hasOnboarded", "YES", "-demoAlarms", "-demoCamera", "https://example.com", "-screen", "editor")
-        XCTAssertTrue(app.navigationBars["New alarm"].waitForExistence(timeout: 15))
-        app.swipeUp()
-        app.buttons["Barcode"].tap()
+        openEditor("-demoCamera", "https://example.com")
+        button(startingWith: "To stop it").tap()
+        button(startingWith: "Dive").tap()
         app.buttons["Any code"].tap()
-        XCTAssertTrue(app.buttons["Save"].isEnabled)
-        app.buttons["Preview this alarm"].tap()
-        XCTAssertTrue(app.buttons["Scan to wake up"].waitForExistence(timeout: 15))
-        app.buttons["Scan to wake up"].tap()
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["To stop it, Any barcode"].waitForExistence(timeout: 5))
+        scanInTheRehearsal()
+    }
+
+    private func scanInTheRehearsal() {
+        button(startingWith: "Try it").tap()
+        XCTAssertTrue(app.buttons["Dive for it"].waitForExistence(timeout: 15))
+        app.buttons["Dive for it"].tap()
         XCTAssertTrue(app.staticTexts["Nicely done"].waitForExistence(timeout: 15))
+    }
+
+    func testTheRaftAndSettingsOpenFromTheSand() {
+        launch("-hasOnboarded", "YES", "-demoAlarms", "-seedDemoData")
+        XCTAssertTrue(app.buttons["Your raft"].waitForExistence(timeout: 15))
+        app.buttons["Your raft"].tap()
+        XCTAssertTrue(app.staticTexts["Your raft"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        snap("raft-chart")
+        app.buttons["Close"].tap()
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.buttons["Arctic"].waitForExistence(timeout: 5))
+        app.buttons["Arctic"].tap()
+        snap("settings-arctic")
+        app.buttons["Bay"].tap()
+        app.buttons["Close"].tap()
+        XCTAssertTrue(app.buttons["New alarm"].waitForExistence(timeout: 5))
     }
 
     // MARK: - Real alarms. Each takes one to three minutes, because AlarmKit works in whole minutes.
@@ -125,14 +243,15 @@ final class WakeDashUITests: XCTestCase {
         XCTAssertTrue(alarmAlert.waitForExistence(timeout: 90), "The alarm didn't ring")
     }
 
-    private var alarmAlert: XCUIElement { springboard.buttons["Solve to wake up"] }
+    private var alarmAlert: XCUIElement { springboard.buttons["Pull it back"] }
 
     private func finishMission() throws {
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
         for _ in 0..<2 { try solveProblem() }
-        XCTAssertTrue(app.staticTexts["Good morning!"].waitForExistence(timeout: 15))
-        app.buttons["I'm up"].tap()
-        XCTAssertTrue(app.navigationBars["Alarms"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Got you."].waitForExistence(timeout: 15))
+        snap("got-you")
+        app.buttons["Swim off"].tap()
+        XCTAssertTrue(app.buttons["New alarm"].waitForExistence(timeout: 15))
     }
 
     func testARealAlarmOpensTheMissionAndStopsOnceSolved() throws {

@@ -21,20 +21,26 @@ shot() { # name appearance args...
   local name=$1 mode=$2; shift 2
   xcrun simctl terminate "$SIM" "$BUNDLE_ID" 2>/dev/null || true
   xcrun simctl ui "$SIM" appearance "$mode"
-  xcrun simctl launch "$SIM" "$BUNDLE_ID" -demoAlarms -demoCamera "$@" >/dev/null
-  sleep 4
+  xcrun simctl launch "$SIM" "$BUNDLE_ID" ${DEMO:--demoAlarms} -demoCamera "$@" >/dev/null
+  sleep 3
   xcrun simctl io "$SIM" screenshot "$OUT/$name-$mode.png" >/dev/null 2>&1
 }
 ready=(-hasOnboarded YES -seedDemoData)
-for step in try solved alarm; do shot "onboarding-$step" light -hasOnboarded NO -onboardingStep $step; done
 for mode in light dark; do
-  shot alarms $mode "${ready[@]}"
+  shot first-launch $mode -hasOnboarded NO
+  shot home $mode "${ready[@]}"
+  shot home-skipped $mode "${ready[@]}" -sea skipped
   shot editor $mode "${ready[@]}" -screen editor
-  shot insights $mode "${ready[@]}" -startTab insights
-  shot settings $mode "${ready[@]}" -startTab settings
+  shot raft $mode "${ready[@]}" -place raft
+  shot settings $mode "${ready[@]}" -place settings
 done
-for screen in math memory barcode preview; do shot $screen light "${ready[@]}" -screen $screen; done
-shot goodmorning light "${ready[@]}" -screen goodmorning
+DEMO="-demoAlarms denied" shot home-frozen light "${ready[@]}"
+shot home-empty light -hasOnboarded YES
+shot home-off light "${ready[@]}" -sea calm
+shot home-check light "${ready[@]}" -sea check
+for screen in stack:math pearls:memory dive:barcode rehearsal:preview goodmorning:goodmorning; do
+  shot "${screen%%:*}" light "${ready[@]}" -screen "${screen##*:}"
+done
 xcrun simctl ui "$SIM" content_size large
 xcrun simctl ui "$SIM" appearance light
 echo "Saved to $OUT"
